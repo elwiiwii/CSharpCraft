@@ -1,4 +1,5 @@
 ﻿using CSharpCraft.Input;
+using CSharpCraft.Network;
 using CSharpCraft.PcraftScenes;
 using CSharpCraft.Settings;
 using Microsoft.Xna.Framework;
@@ -83,6 +84,8 @@ internal class FnaGame : Game
         _settingsManager!.Update();
         _orchestrator!.UpdateInput(gameTime.ElapsedGameTime);
         _orchestrator!.Update(gameTime.ElapsedGameTime);
+
+        RoomNetworkManager.Current.PollEvents();
     }
 
     protected override void Draw(GameTime gameTime)

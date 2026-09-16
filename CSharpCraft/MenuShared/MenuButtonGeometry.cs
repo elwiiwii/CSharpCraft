@@ -4,8 +4,7 @@ namespace CSharpCraft.MenuShared;
 
 internal static class MenuButtonGeometry
 {
-    private const int CharWidth = 4;
-    private const int CharHeight = 6;
+    private const char LineSeparator = '\n';
 
     internal static Vector2[] GetRectCorners(int x, int y, int w, int h)
     {
@@ -19,11 +18,25 @@ internal static class MenuButtonGeometry
     }
 
     internal static (int X, int Y, int W, int H)? GetLabelBounds(string label, int labelX, int labelY)
+        => GetLabelBounds(label, labelX, labelY, 0);
+
+    internal static (int X, int Y, int W, int H)? GetLabelBounds(
+        string label, int labelX, int labelY, int lineSpacing)
     {
         if (string.IsNullOrEmpty(label))
             return null;
 
-        return (labelX, labelY, label.Length * CharWidth, CharHeight);
+        string[] lines = label.Split(LineSeparator);
+
+        int widest = 0;
+        foreach (string line in lines)
+            widest = Math.Max(widest, line.Length);
+
+        if (widest == 0)
+            return null;
+
+        int height = ((lines.Length - 1) * lineSpacing) + MenuChrome.CharHeight;
+        return (labelX, labelY, widest * MenuChrome.CharWidth, height);
     }
 
     internal static Vector2[] ConvexHull(ReadOnlySpan<Vector2> points)

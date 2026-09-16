@@ -1,31 +1,22 @@
 using CSharpCraft.MainMenu;
+using CSharpCraft.MenuShared;
 using PSharp8.Audio;
-using PSharp8.Scene;
 
 namespace CSharpCraft.PcraftScenes;
 
-internal class MainScene : IScene
+internal class MainScene : MenuSceneBase
 {
-    public string Name => "Pcraft Base";
+    public override string Name => "Pcraft Base";
 
-    private readonly MainMenuObj _menu = new();
+    private readonly SpriteMenu _menu = new(MainMenuDefs.All);
 
-    public void Init(ISceneSetup setup)
-    {
-        setup.Resolution = (141, 141);
-    }
+    public override void Update() => _menu.Update();
 
-    public void Update() => _menu.Update();
+    public override void Draw() => _menu.Draw();
 
-    public void Draw() => _menu.Draw();
+    public override string SpritesPath => "Spritesheet_Main";
 
-    public string SpritesPath => "Spritesheet_Main";
-
-    public string? MapPath => null;
-
-    public string? FlagData => null;
-
-    public IReadOnlyList<Soundtrack> Music => [
+    public override IReadOnlyList<Soundtrack> Music => [
         new(name: "original",
         tracks: [
             new Track(parts: [new(filename: "pcraft_og_cave_0", loop: false),
@@ -74,7 +65,7 @@ internal class MainScene : IScene
         )
     ];
 
-    public IReadOnlyList<SfxPack> Sfx => [
+    public override IReadOnlyList<SfxPack> Sfx => [
         new(name: "original", prefix: "pcraft_og_"),
         new(name: "soft", prefix: "pcraft_soft_"),
         new(name: "pog edition", prefix: "pcraft_pe_")

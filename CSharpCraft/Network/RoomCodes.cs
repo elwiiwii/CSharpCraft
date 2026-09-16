@@ -4,7 +4,7 @@ namespace CSharpCraft.Network;
 
 internal static class RoomCodes
 {
-    private const string AllowedChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private const string AllowedChars = "abcdefghjklmnpqrstuvwxyz23456789";
 
     internal static string Create(int length = NetworkConfig.RoomCodeLength)
     {
@@ -13,7 +13,9 @@ internal static class RoomCodes
         return RandomNumberGenerator.GetString(AllowedChars, length);
     }
 
-    internal static string Normalize(string? code) => (code ?? string.Empty).Trim().ToUpperInvariant();
+    internal static string Normalize(string? code) => (code ?? string.Empty).Trim().ToLowerInvariant();
+
+    internal static bool IsAllowedCharacter(char c) => AllowedChars.IndexOf(c) >= 0;
 
     internal static bool IsValid(string? code, int length = NetworkConfig.RoomCodeLength)
     {
@@ -21,7 +23,7 @@ internal static class RoomCodes
 
         foreach (char c in code)
         {
-            if (AllowedChars.IndexOf(c) < 0) return false;
+            if (!IsAllowedCharacter(c)) return false;
         }
 
         return true;

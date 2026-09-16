@@ -49,6 +49,32 @@ public sealed class MainMenuHoverTests
         MenuButtonGeometry.GetLabelBounds("", 0, 0).Should().BeNull();
     }
 
+    [Fact]
+    public void GetLabelBounds_SizesAMultiLineLabel_FromItsWidestLine()
+    {
+        // "join" / "hidden" / "room" — "hidden" is the widest line at 6 characters
+        var bounds = MenuButtonGeometry.GetLabelBounds("join\nhidden\nroom", 10, 20, 7);
+
+        bounds.Should().NotBeNull();
+        bounds.Value.W.Should().Be(24);  // 6 chars * 4 px
+        bounds.Value.H.Should().Be(20);  // 3 lines: 2 gaps of 7 px + 6 px glyphs
+    }
+
+    [Fact]
+    public void GetLabelBounds_IgnoresLineSpacing_ForASingleLine()
+    {
+        var spaced = MenuButtonGeometry.GetLabelBounds("ranked", 37, 30, 7);
+        var plain = MenuButtonGeometry.GetLabelBounds("ranked", 37, 30);
+
+        spaced.Should().Be(plain);
+    }
+
+    [Fact]
+    public void GetLabelBounds_ReturnsNull_WhenEveryLineIsBlank()
+    {
+        MenuButtonGeometry.GetLabelBounds("\n", 0, 0, 7).Should().BeNull();
+    }
+
     // --------------------------------------------------------------------------
     #endregion
     // --------------------------------------------------------------------------
