@@ -1,10 +1,12 @@
 using CSharpCraft.MenuShared;
+using CSharpCraft.Network;
 using CSharpCraft.RoomScenes;
 using CSharpCraft.Tests.Infrastructure;
 using FluentAssertions;
 using PSharp8;
 using PSharp8.Audio;
 using PSharp8.Scene;
+using RoomNet;
 using Xunit;
 
 namespace CSharpCraft.Tests.RoomScenes;
@@ -45,9 +47,19 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
         act.Should().NotThrow();
     }
 
-    private static RoomListing[] Rooms(int count)
-        => [.. Enumerable.Range(0, count).Select(i =>
-            new RoomListing($"CUSTOM-ROOM-{1111 + i}", RequiresCode: i % 2 == 0, PlayerCount: i, MaxPlayers: 10))];
+    /// <summary>Published rooms shaped like real ones, so the rows exercise the lock, name and count.</summary>
+    private static RoomAdvertisement[] Rooms(int count)
+        => [.. Enumerable.Range(0, count).Select(i => new RoomAdvertisement(
+            Token: $"code{1111 + i}",
+            Name: $"CUSTOM-ROOM-{1111 + i}",
+            PlayerCount: i,
+            MaxPlayers: 10,
+            RequiresCode: i % 2 == 0))];
+
+    /// <summary>A browser pointed at a directory the test controls, so every list state can be drawn.</summary>
+    private static RoomBrowserScene Browser(
+        RoomDirectoryStatus status = RoomDirectoryStatus.Connected, int rooms = 0)
+        => new(new FakeRoomDirectory(status, Rooms(rooms)));
 
     // --------------------------------------------------------------------------
     #region Level 1 - room browser
@@ -56,7 +68,27 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     [Fact]
     public void RoomBrowserScene_DrawsWithoutThrowing_WithNoPublicRooms()
     {
-        using GameOrchestrator orchestrator = BuildOrchestrator(new RoomBrowserScene());
+        using GameOrchestrator orchestrator = BuildOrchestrator(Browser());
+
+        var act = () => orchestrator.Draw(TimeSpan.Zero);
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void RoomBrowserScene_DrawsWithoutThrowing_WhenNoDirectoryIsConfigured()
+    {
+        using GameOrchestrator orchestrator = BuildOrchestrator(Browser(RoomDirectoryStatus.NotConfigured));
+
+        var act = () => orchestrator.Draw(TimeSpan.Zero);
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void RoomBrowserScene_DrawsWithoutThrowing_WhenTheDirectoryCannotBeReached()
+    {
+        using GameOrchestrator orchestrator = BuildOrchestrator(Browser(RoomDirectoryStatus.Failed));
 
         var act = () => orchestrator.Draw(TimeSpan.Zero);
 
@@ -69,7 +101,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     [InlineData(12)]  // overflowing, so the scrollbar is drawn
     public void RoomBrowserScene_DrawsWithoutThrowing_WithRoomsListed(int roomCount)
     {
-        using GameOrchestrator orchestrator = BuildOrchestrator(new RoomBrowserScene(Rooms(roomCount)));
+        using GameOrchestrator orchestrator = BuildOrchestrator(Browser(rooms: roomCount));
 
         var act = () => orchestrator.Draw(TimeSpan.Zero);
 

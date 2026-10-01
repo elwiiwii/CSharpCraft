@@ -49,7 +49,7 @@ internal static class RoomProtocol
     #region Welcome -- host tells a joiner which player number it got
     // --------------------------------------------------------------------------
 
-    internal static void WriteWelcome(NetDataWriter writer, int playerNumber)
+    internal static void WriteWelcome(NetDataWriter writer, int playerNumber, RoomInfo room)
     {
         ArgumentNullException.ThrowIfNull(writer);
         if (playerNumber is < 1 or > MaxPlayers)
@@ -58,21 +58,44 @@ internal static class RoomProtocol
                 $"Player number must be between 1 and {MaxPlayers}.");
         }
 
+        ThrowIfRoomNameUnsendable(room.Name);
+
         writer.Reset();
         writer.Put(WelcomeType);
         writer.Put((byte)playerNumber);
+        writer.Put(room.Name);
+        writer.Put(room.RequiresCode);
     }
 
-    internal static bool TryReadWelcome(NetDataReader reader, out int playerNumber)
+    internal static bool TryReadWelcome(NetDataReader reader, out int playerNumber, out RoomInfo room)
     {
         ArgumentNullException.ThrowIfNull(reader);
         playerNumber = 0;
+        room = default;
 
         if (!reader.TryGetByte(out byte type) || type != WelcomeType) return false;
         if (!reader.TryGetByte(out byte number)) return false;
+        if (!reader.TryGetString(out string name)) return false;
+        if (!reader.TryGetBool(out bool requiresCode)) return false;
+
+        // TryGetString allocates whatever length the sender claimed, so bound it before trusting it.
+        if (!IsSendableRoomName(name)) return false;
 
         playerNumber = number;
+        room = new RoomInfo(name, requiresCode);
         return true;
+    }
+
+    private static bool IsSendableRoomName(string? name)
+        => !string.IsNullOrWhiteSpace(name) && name.Length <= NetworkConfig.MaxRoomNameLength;
+
+    private static void ThrowIfRoomNameUnsendable(string name)
+    {
+        if (!IsSendableRoomName(name))
+        {
+            throw new ArgumentException(
+                $"A room name must be 1-{NetworkConfig.MaxRoomNameLength} characters.", nameof(name));
+        }
     }
 
     // --------------------------------------------------------------------------

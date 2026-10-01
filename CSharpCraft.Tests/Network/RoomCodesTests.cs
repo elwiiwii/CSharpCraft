@@ -27,23 +27,23 @@ public sealed class RoomCodesTests
     [Fact]
     public void Create_OmitsVisuallyAmbiguousCharacters()
     {
-        // I, O, 0 and 1 are excluded so a code can be read aloud and retyped reliably.
+        // i, o, 0 and 1 are excluded so a code can be read aloud and retyped reliably.
         for (int i = 0; i < 200; i++)
         {
             string code = RoomCodes.Create();
 
-            code.Should().NotContainAny("I", "O", "0", "1");
+            code.Should().NotContainAny("i", "o", "0", "1");
         }
     }
 
     [Fact]
-    public void Create_ReturnsUppercaseAlphanumericCode()
+    public void Create_ReturnsLowercaseAlphanumericCode()
     {
         for (int i = 0; i < 200; i++)
         {
             string code = RoomCodes.Create();
 
-            code.Should().MatchRegex("^[A-Z2-9]+$");
+            code.Should().MatchRegex("^[a-z2-9]+$");
         }
     }
 
@@ -72,10 +72,10 @@ public sealed class RoomCodesTests
     [Theory]
     [InlineData(null)]      // missing
     [InlineData("")]        // empty
-    [InlineData("ABC")]     // too short
-    [InlineData("ABCDEFG")] // too long
-    [InlineData("ABCDE0")]  // contains an excluded character
-    [InlineData("abcdef")]  // lowercase is not normalised yet
+    [InlineData("abc")]     // too short
+    [InlineData("abcdefg")] // too long
+    [InlineData("abcde0")]  // contains an excluded character
+    [InlineData("ABCDEF")]  // uppercase is not a code; codes are lowercase
     public void IsValid_ReturnsFalse_ForMalformedCode(string? code)
     {
         RoomCodes.IsValid(code).Should().BeFalse();
@@ -88,20 +88,20 @@ public sealed class RoomCodesTests
     // --------------------------------------------------------------------------
 
     [Theory]
-    [InlineData("  abcdef  ", "ABCDEF")] // trims and uppercases
-    [InlineData("ABCDEF", "ABCDEF")]     // already normal
+    [InlineData("  ABCDEF  ", "abcdef")] // trims and lowercases
+    [InlineData("abcdef", "abcdef")]     // already normal
     [InlineData(null, "")]               // missing becomes empty
-    public void Normalize_TrimsAndUppercases(string? input, string expected)
+    public void Normalize_TrimsAndLowercases(string? input, string expected)
     {
         RoomCodes.Normalize(input).Should().Be(expected);
     }
 
     [Fact]
-    public void Normalize_MakesLowercaseCodeValid()
+    public void Normalize_MakesUppercaseCodeValid()
     {
         string code = RoomCodes.Create();
 
-        RoomCodes.IsValid(RoomCodes.Normalize(code.ToLowerInvariant())).Should().BeTrue();
+        RoomCodes.IsValid(RoomCodes.Normalize(code.ToUpperInvariant())).Should().BeTrue();
     }
 
     // --------------------------------------------------------------------------

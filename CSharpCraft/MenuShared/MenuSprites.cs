@@ -24,7 +24,7 @@ internal static class MenuSprites
 
         Pico8.Pal();
         Pico8.PaltAll(Alpha(t));
-        Pico8.Palt(PicoColor._00Black, true);
+        //Pico8.Palt(PicoColor._00Black, true);
         Blit(pair.Color, x, y);
         Reset();
     }
@@ -34,7 +34,7 @@ internal static class MenuSprites
         Pico8.Pal();
         Pico8.PalAll(tint);
         Pico8.PaltAll(alpha);
-        Pico8.Palt(PicoColor._00Black, true);
+        //Pico8.Palt(PicoColor._00Black, true);
         Blit(sprite, x, y);
         Reset();
     }
@@ -44,7 +44,7 @@ internal static class MenuSprites
         Pico8.Pal();
         Pico8.PalAll(PicoColor._17DarkerBlue);
         Pico8.PaltAll(200);
-        Pico8.Palt(PicoColor._00Black, true);
+        //Pico8.Palt(PicoColor._00Black, true);
         Blit(sprite, x, y);
         Reset();
     }

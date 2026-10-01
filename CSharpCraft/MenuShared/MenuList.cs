@@ -6,6 +6,7 @@ internal sealed class MenuList
 {
     internal const int ScrollBarGap = -2;
     internal const int ScrollBarWidth = 1;
+    internal const int ThumbInset = 1;
 
     private float[] _hover = [];
     private int _rowCount;
@@ -50,12 +51,13 @@ internal sealed class MenuList
     internal int ScrollBarX => X + Width + ScrollBarGap;
     
     internal int ThumbHeight => HasOverflow
-        ? Math.Max(1, (Height - 2) * VisibleRows / RowCount)
-        : Height - 2;
+        ? Math.Max(1, (Height - 2 * ThumbInset) * VisibleRows / RowCount)
+        : Height - 2 * ThumbInset;
 
     internal int ThumbY => !HasOverflow
-        ? FirstRowY + 1
-        : FirstRowY + 1 + ((Height - ThumbHeight) * ScrollOffset / MaxScrollOffset);
+        ? FirstRowY + ThumbInset
+        : FirstRowY + ThumbInset
+          + ((Height - 2 * ThumbInset - ThumbHeight) * ScrollOffset / MaxScrollOffset);
 
     internal bool Contains(Vector2 cursor)
         => cursor.X >= X
@@ -71,6 +73,17 @@ internal sealed class MenuList
 
         return index < RowCount ? index : -1;
     }
+
+    /// <summary>
+    /// The row a click means, or -1 for a click that is not on a row.
+    /// </summary>
+    /// <remarks>
+    /// Not the same as <see cref="RowAt"/>, which includes the scrollbar column sharing the list's
+    /// right edge: pointing at the scrollbar should light up the row it belongs to, but clicking it
+    /// must not act on that row.
+    /// </remarks>
+    internal int ClickRow(Vector2 cursor)
+        => Contains(cursor) && cursor.X < ScrollBarX ? RowAt(cursor) : -1;
 
     internal int RowY(int index) => FirstRowY + ((index - ScrollOffset) * RowHeight);
     internal bool IsVisible(int index) => index >= ScrollOffset && index < ScrollOffset + VisibleRows;

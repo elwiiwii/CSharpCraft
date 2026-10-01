@@ -1,8 +1,19 @@
 using System.Net;
+using System.Net.Sockets;
 using LiteNetLib;
 using LiteNetLib.Utils;
+using RoomNet;
 
 namespace CSharpCraft.Network;
+
+/// <summary>
+/// How often a host re-asserts itself so neither of its leases lapses. Shortened by tests, which
+/// cannot sit through the real intervals.
+/// </summary>
+internal readonly record struct RoomLeases(TimeSpan Room, TimeSpan Punch)
+{
+    internal static RoomLeases Default => new(RoomLink.RoomRefreshInterval, RoomLink.PunchRefreshInterval);
+}
 
 /// <summary>
 /// Owns a room's UDP transport. Whoever creates the room is the authoritative host: it assigns
@@ -16,21 +27,55 @@ namespace CSharpCraft.Network;
 /// </remarks>
 internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
 {
+    /// <summary>
+    /// How long a join is given before it is called a failure.
+    /// </summary>
+    /// <remarks>
+    /// Needed because a punched join may never send anything at all: if the other end has gone, no
+    /// punch comes back, so there is no connection for LiteNetLib to time out and the lobby would sit
+    /// on "joining room..." forever.
+    /// </remarks>
+    private const int JoinTimeoutMs = 6000;
+
     private static RoomNetworkManager? _instance;
 
-    private readonly RoomNetworkSettings _settings;
     private readonly EventBasedNetListener _listener = new();
     private readonly NetManager _manager;
     private readonly NetDataWriter _writer = new();
     private readonly RoomState _room = new();
     private readonly Dictionary<NetPeer, int> _playerNumbers = [];
+    private readonly Func<RoomNetworkSettings, IRoomDirectory> _directoryFactory;
+    private readonly RoomLeases _leases;
+    private RoomNetworkSettings _settings;
+    private IRoomDirectory _directory;
+    private IPEndPoint? _directoryEndPoint;
+    private IPEndPoint? _punchOffer;
+    private IPEndPoint? _joinTarget;
     private bool _running;
     private bool _everJoined;
+    private long _joinStartedMs;
+    private long _lastPublishedMs;
+    private long _lastPunchRequestMs;
 
-    internal RoomNetworkManager(RoomNetworkSettings? settings = null)
+    /// <param name="directoryFactory">
+    /// Builds the directory connection for a given settings object. Tests supply a fake; the game uses
+    /// the real socket. A factory rather than an instance because changing the server address has to
+    /// replace the connection, and that is decided by the settings.
+    /// </param>
+    /// <param name="leases">How often to refresh the room's leases. Defaults to the shared timings.</param>
+    internal RoomNetworkManager(
+        RoomNetworkSettings? settings = null,
+        Func<RoomNetworkSettings, IRoomDirectory>? directoryFactory = null,
+        RoomLeases? leases = null)
     {
         _settings = settings ?? new RoomNetworkSettings();
-        _manager = new NetManager(_listener) { AutoRecycle = true };
+        _leases = leases ?? RoomLeases.Default;
+        _directoryFactory = directoryFactory ?? DefaultDirectory;
+        _directory = _directoryFactory(_settings);
+        ResolveDirectoryEndPoint();
+        // NatPunchEnabled is off by default and LiteNetLib drops punch packets without it, which would
+        // leave both introductions and the punch that follows them silently ignored.
+        _manager = new NetManager(_listener) { AutoRecycle = true, NatPunchEnabled = true };
 
         _listener.ConnectionRequestEvent += OnConnectionRequest;
         _listener.PeerConnectedEvent += OnPeerConnected;
@@ -38,15 +83,80 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
         _listener.NetworkReceiveEvent += OnNetworkReceive;
     }
 
+    private static IRoomDirectory DefaultDirectory(RoomNetworkSettings settings)
+        => new RoomDirectoryClient(settings.DirectoryHost, settings.DirectoryPort);
+
     internal static RoomNetworkManager Current => _instance ??= new RoomNetworkManager();
 
     internal RoomNetworkStatus Status { get; private set; } = RoomNetworkStatus.Idle;
     internal string? RoomCode { get; private set; }
+    internal string? RoomName { get; private set; }
+    internal bool RequiresCode { get; private set; }
     internal string? FailureReason { get; private set; }
     internal bool IsHost { get; private set; }
     internal int? LocalPlayerNumber { get; private set; }
     internal IReadOnlyList<PlayerSlot> Players => _room.Slots;
     internal int LocalPort => _manager.LocalPort;
+
+    /// <summary>The shared room server, for browsing public rooms and for publishing this one.</summary>
+    internal IRoomDirectory Directory => _directory;
+
+    // --------------------------------------------------------------------------
+    #region Settings
+    // --------------------------------------------------------------------------
+
+    /// <summary>
+    /// Points the session at the room server named in the settings file, leaving everything else about
+    /// the session alone. Called at startup and on every hot reload, so it has to cope with the address
+    /// changing underneath a room that is already open.
+    /// </summary>
+    internal void ApplyDirectory(string? host, int port)
+    {
+        if (host == _settings.DirectoryHost && port == _settings.DirectoryPort) return;
+
+        _settings = _settings with { DirectoryHost = host, DirectoryPort = port };
+
+        ResolveDirectoryEndPoint();
+        _directory.Withdraw();
+        _directory = _directoryFactory(_settings);
+        _lastPublishedMs = 0;
+        _lastPunchRequestMs = 0;
+
+        // A room that is already up has to appear in the new directory straight away, and the new
+        // server has never heard of the room code, so both halves of the announcement are redone.
+        if (IsHost)
+        {
+            SendPunchRequest();
+            PublishRoom();
+        }
+    }
+
+    /// <summary>
+    /// Turns the configured address into an endpoint once, up front.
+    /// </summary>
+    /// <remarks>
+    /// Not done per request: LiteNetLib resolves a host name by throwing, so an unreachable or
+    /// mistyped address would take the game down at room-creation time rather than simply leaving the
+    /// room unlisted. Resolving here means an unusable address is a state the game can report.
+    /// </remarks>
+    private void ResolveDirectoryEndPoint()
+    {
+        _directoryEndPoint = null;
+
+        if (_settings.DirectoryHost is not { Length: > 0 } host || _settings.DirectoryPort <= 0) return;
+
+        try
+        {
+            _directoryEndPoint = NetUtils.MakeEndPoint(host, _settings.DirectoryPort);
+        }
+        catch (Exception exception) when (exception is SocketException or ArgumentException)
+        {
+            _directoryEndPoint = null;
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    #endregion
 
     // --------------------------------------------------------------------------
     #region Lifecycle
@@ -58,15 +168,24 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
 
         string code = roomCode is null ? RoomCodes.Create() : RoomCodes.Normalize(roomCode);
         if (!RoomCodes.IsValid(code)) return Fail($"'{roomCode}' is not a valid room code.");
-        if (!_manager.Start(port)) return Fail($"Could not bind UDP port {port}.");
+        if (string.IsNullOrWhiteSpace(_settings.RoomName)
+            || _settings.RoomName.Length > NetworkConfig.MaxRoomNameLength)
+        {
+            return Fail($"room name must be 1-{NetworkConfig.MaxRoomNameLength} characters.");
+        }
+
+        if (!_manager.Start(port)) return Fail($"could not bind udp port {port}.");
 
         _running = true;
         IsHost = true;
         RoomCode = code;
+        RoomName = _settings.RoomName;
+        RequiresCode = _settings.RequiresCode;
         LocalPlayerNumber = _room.AddPlayer();
         Status = RoomNetworkStatus.Hosting;
 
-        RegisterWithPunchServer(code);
+        SendPunchRequest();
+        PublishRoom();
         return true;
     }
 
@@ -76,7 +195,7 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
 
         if (!StartClient()) return false;
 
-        _manager.Connect(hostEndPoint, NetworkConfig.ConnectionKey);
+        _manager.Connect(hostEndPoint, RoomLink.ConnectionKey);
         return true;
     }
 
@@ -85,44 +204,112 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
         string code = RoomCodes.Normalize(roomCode);
         if (!RoomCodes.IsValid(code)) return Fail($"'{roomCode}' is not a valid room code.");
 
-        if (_settings.PunchServerHost is null || _settings.PunchServerPort == 0)
-            return Fail("No NAT punch server is configured.");
+        if (_directoryEndPoint is null)
+            return Fail("no usable room directory is configured");
 
         if (!StartClient()) return false;
 
         RoomCode = code;
-        RegisterWithPunchServer(code);
+        SendPunchRequest();
         return true;
     }
 
     internal void Leave()
     {
+        // Only a host has a listing to remove; a player who was browsing keeps the directory link.
+        if (IsHost) _directory.Withdraw();
+
         if (_running) _manager.Stop();
 
         _running = false;
         _everJoined = false;
         IsHost = false;
         RoomCode = null;
+        RoomName = null;
+        RequiresCode = false;
         FailureReason = null;
         LocalPlayerNumber = null;
         _playerNumbers.Clear();
         _room.ApplySnapshot([]);
+        _punchOffer = null;
+        _joinTarget = null;
         Status = RoomNetworkStatus.Idle;
     }
 
     // Dispatches queued socket events, call once per frame
     internal void PollEvents()
     {
-        if (!_running) return;
+        // Polled even outside a room: browsing the directory does not require being in one.
+        _directory.Poll();
 
-        _manager.PollEvents();
-        _manager.NatPunchModule.PollEvents();
+        if (_running)
+        {
+            _manager.PollEvents();
+            _manager.NatPunchModule.PollEvents();
+        }
+
+        if (IsHost) MaintainLeases();
+        else MaintainJoin();
+    }
+
+    /// <summary>
+    /// Turns the addresses a punch offered into a single join attempt, and gives up on a host that
+    /// never answers.
+    /// </summary>
+    private void MaintainJoin()
+    {
+        long now = Environment.TickCount64;
+
+        if (Status is RoomNetworkStatus.Connecting && now - _joinStartedMs >= JoinTimeoutMs)
+        {
+            Fail("could not reach the host.");
+            return;
+        }
+
+        // Running only after this frame's punch events have all been delivered is what lets the
+        // external address win, because it arrives immediately after the internal one.
+        if (_joinTarget is not null || _punchOffer is not { } target) return;
+
+        _joinTarget = target;
+        _manager.Connect(target, RoomLink.ConnectionKey);
+    }
+
+    /// <summary>
+    /// Keeps the room's leases alive by repeating the requests that started them. A directory that
+    /// restarts, or a punch entry that expires while the room is still open, recovers on its own.
+    /// </summary>
+    private void MaintainLeases()
+    {
+        long now = Environment.TickCount64;
+
+        if (now - _lastPublishedMs >= _leases.Room.TotalMilliseconds) PublishRoom();
+        if (now - _lastPunchRequestMs >= _leases.Punch.TotalMilliseconds) SendPunchRequest();
+    }
+
+    /// <summary>
+    /// Tells the directory our room exists so players can find it. Also the heartbeat, which is why
+    /// it stamps the time: the player count in a browser is therefore up to one interval out of date.
+    /// </summary>
+    private void PublishRoom()
+    {
+        if (RoomCode is not { } code) return;
+
+        _lastPublishedMs = Environment.TickCount64;
+
+        _directory.Publish(new RoomAdvertisement(
+            Token: code,
+            Name: RoomName ?? NetworkConfig.DefaultRoomName,
+            PlayerCount: _room.PlayerCount,
+            MaxPlayers: _settings.MaxPlayers,
+            RequiresCode: RequiresCode));
     }
 
     public void Dispose()
     {
         if (_running) _manager.Stop();
         _running = false;
+
+        _directory.Withdraw();
     }
 
     // --------------------------------------------------------------------------
@@ -160,7 +347,7 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
             return;
         }
 
-        request.AcceptIfKey(NetworkConfig.ConnectionKey);
+        request.AcceptIfKey(RoomLink.ConnectionKey);
     }
 
     private void OnPeerConnected(NetPeer peer)
@@ -170,7 +357,7 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
         int number = _room.AddPlayer();
         _playerNumbers[peer] = number;
 
-        RoomProtocol.WriteWelcome(_writer, number);
+        RoomProtocol.WriteWelcome(_writer, number, new RoomInfo(RoomName!, RequiresCode));
         peer.Send(_writer, 0, DeliveryMethod.ReliableOrdered);
 
         BroadcastSnapshot();
@@ -213,9 +400,11 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
         }
 
         if (type == RoomProtocol.WelcomeType
-            && RoomProtocol.TryReadWelcome(reader, out int playerNumber))
+            && RoomProtocol.TryReadWelcome(reader, out int playerNumber, out RoomInfo room))
         {
             LocalPlayerNumber = playerNumber;
+            RoomName = room.Name;
+            RequiresCode = room.RequiresCode;
             return;
         }
 
@@ -240,19 +429,31 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
     #region NAT punch
     // --------------------------------------------------------------------------
 
-    private void RegisterWithPunchServer(string roomCode)
+    /// <summary>
+    /// Announces this room to the punch coordinator. For a host this is what makes it the peer that
+    /// joiners are introduced to; for a joiner it is the request that brings back the host's address.
+    /// </summary>
+    private void SendPunchRequest()
     {
-        if (_settings.PunchServerHost is null || _settings.PunchServerPort == 0) return;
+        if (_directoryEndPoint is not { } directory) return;
+        if (RoomCode is not { } code) return;
 
-        _manager.NatPunchModule.SendNatIntroduceRequest(
-            _settings.PunchServerHost, _settings.PunchServerPort, roomCode);
+        _lastPunchRequestMs = Environment.TickCount64;
+
+        _manager.NatPunchModule.SendNatIntroduceRequest(directory, code);
     }
 
     public void OnNatIntroductionSuccess(IPEndPoint targetEndPoint, NatAddressType type, string token)
     {
         if (IsHost) return;
 
-        _manager.Connect(targetEndPoint, NetworkConfig.ConnectionKey);
+        // A peer is reachable at every address its punch arrived from - always both when two instances
+        // share a machine, often both on one network - and LiteNetLib reports each punch separately.
+        // Only one of them is ever tried, so one player can never look like two on the roster.
+        if (_joinTarget is not null) return;
+        if (_punchOffer is not null && type is not NatAddressType.External) return;
+
+        _punchOffer = targetEndPoint;
     }
 
     public void OnNatIntroductionRequest(IPEndPoint remoteEndPoint, IPEndPoint localEndPoint, string token)
@@ -269,11 +470,12 @@ internal sealed class RoomNetworkManager : INatPunchListener, IDisposable
     {
         Leave();
 
-        if (!_manager.Start(0)) return Fail("Could not open a local UDP port.");
+        if (!_manager.Start(0)) return Fail("could not open a local udp port.");
 
         _running = true;
         IsHost = false;
         _manager.NatPunchModule.Init(this);
+        _joinStartedMs = Environment.TickCount64;
         Status = RoomNetworkStatus.Connecting;
         return true;
     }

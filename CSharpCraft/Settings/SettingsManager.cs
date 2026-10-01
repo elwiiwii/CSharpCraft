@@ -1,3 +1,4 @@
+using CSharpCraft.Network;
 using Microsoft.Xna.Framework;
 using PSharp8.Settings;
 
@@ -53,7 +54,15 @@ public class SettingsManager : IDisposable
         _orchestrator.ApplyInputSettings(settings.InputBindings, settings.BtnpConfig);
         _orchestrator.ApplyAudioSettings(settings.MusicVolume, settings.SfxVolume);
         ApplyWindowSettings(settings);
+        ApplyRoomServerSettings(settings);
     }
+
+    /// <summary>
+    /// Points the room session at the configured directory. Only the address is taken from here: the
+    /// room's own name and limits belong to the lobby, which owns them while a room is open.
+    /// </summary>
+    private static void ApplyRoomServerSettings(GeneralSettings settings)
+        => RoomNetworkManager.Current.ApplyDirectory(settings.RoomServerHost, settings.RoomServerPort);
 
     private void ApplyWindowSettings(GeneralSettings settings)
     {

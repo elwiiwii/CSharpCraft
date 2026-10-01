@@ -15,7 +15,7 @@ internal static class RoomRoster
 {
     internal static RosterRow Describe(PlayerSlot slot, int? localPlayerNumber)
         => new(
-            Name: RoomDisplay.PlayerName,
+            Name: RoomDisplay.PlayerLabel(slot.Number),
             IsSelf: slot.Number == localPlayerNumber,
             IsReady: slot.IsReady,
             IsCreator: slot.IsHost,

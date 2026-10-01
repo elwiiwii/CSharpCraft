@@ -58,6 +58,33 @@ public sealed class RoomRosterTests
     // --------------------------------------------------------------------------
     #endregion
     // --------------------------------------------------------------------------
+    #region Names
+    // --------------------------------------------------------------------------
+
+    [Fact]
+    public void Describe_NamesEachPlayerByTheirJoinOrderNumber()
+    {
+        var slot = new PlayerSlot(3, IsHost: false, IsReady: false);
+
+        RoomRoster.Describe(slot, localPlayerNumber: null).Name.Should().Be("player 3");
+    }
+
+    [Fact]
+    public void Describe_GivesEveryRowADistinctName()
+    {
+        List<PlayerSlot> slots =
+        [
+            new(1, IsHost: true, IsReady: false),
+            new(2, IsHost: false, IsReady: true),
+        ];
+
+        RoomRoster.Describe(slots, localPlayerNumber: 2)
+            .Select(row => row.Name).Should().Equal("player 1", "player 2");
+    }
+
+    // --------------------------------------------------------------------------
+    #endregion
+    // --------------------------------------------------------------------------
     #region Self and readiness
     // --------------------------------------------------------------------------
 
@@ -88,13 +115,6 @@ public sealed class RoomRosterTests
         RoomRoster.Describe(slot, localPlayerNumber: null).IsReady.Should().Be(isReady);
     }
 
-    [Fact]
-    public void Describe_UsesThePlaceholderName_UntilNamesReachTheWire()
-    {
-        var slot = new PlayerSlot(1, IsHost: true, IsReady: true);
-
-        RoomRoster.Describe(slot, localPlayerNumber: 1).Name.Should().Be(RoomDisplay.PlayerName);
-    }
 
     // --------------------------------------------------------------------------
     #endregion

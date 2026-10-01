@@ -45,6 +45,7 @@
 	  <ProjectReference Include="../../../../FixPointCS/Examples/FixMath/FixMath.csproj" />
 	  <ProjectReference Include="../../PSharp8/PSharp8/PSharp8.csproj" />
 	  <ProjectReference Include="..\..\..\..\FNA\FNA.Core.csproj" />
+	  <ProjectReference Include="..\RoomNet\RoomNet.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -32,13 +32,27 @@ public sealed class RoomDisplayTests
     [Fact]
     public void HiddenCode_ReplacesEveryCharacterOfTheCode()
     {
-        RoomDisplay.HiddenCode(6).Should().Be("XXXXXX");
+        RoomDisplay.HiddenCode(6).Should().Be("******");
     }
 
     [Fact]
     public void HiddenCode_IsEmpty_ForAZeroLengthCode()
     {
         RoomDisplay.HiddenCode(0).Should().BeEmpty();
+    }
+
+    // --------------------------------------------------------------------------
+    #endregion
+    // --------------------------------------------------------------------------
+    #region Player labels
+    // --------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(1, "player 1")]   // the host is player 1
+    [InlineData(10, "player 10")] // double digits are not padded here
+    public void PlayerLabel_NamesAPlayerByTheirNumber(int number, string expected)
+    {
+        RoomDisplay.PlayerLabel(number).Should().Be(expected);
     }
 
     // --------------------------------------------------------------------------

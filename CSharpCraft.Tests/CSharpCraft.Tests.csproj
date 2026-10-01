@@ -25,6 +25,9 @@
 	<ItemGroup>
 		<ProjectReference Include="../../../../FixPointCS/Examples/FixMath/FixMath.csproj" />
 		<ProjectReference Include="..\CSharpCraft\CSharpCraft.csproj" />
+		<!-- Only for the loopback tests: the game's directory client is proven against the real
+		     server rather than a stand-in that could drift from it. -->
+		<ProjectReference Include="..\RoomServer\RoomServer.csproj" />
 		<ProjectReference Include="../../../../FNA/FNA.Core.csproj" />
 	    <ProjectReference Include="../../PSharp8/PSharp8/PSharp8.csproj" />
 	</ItemGroup>

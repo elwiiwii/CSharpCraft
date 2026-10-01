@@ -17,7 +17,7 @@ public sealed class MenuListTests
     private const int RowHeight = 10;
     private const int VisibleRows = 5;
 
-    /// <summary>A 10-row list showing 5 rows at y 30..79, with its scrollbar at x 113..115.</summary>
+    /// <summary>A 10-row list showing 5 rows at y 30..79, with its 1px scrollbar at x 108.</summary>
     private static MenuList List(int rowCount = 10)
         => new(rowCount, X, FirstRowY, Width, RowHeight, VisibleRows);
 
@@ -109,12 +109,20 @@ public sealed class MenuListTests
     [InlineData(50, 39, 0)]   // last pixel of the first row
     [InlineData(50, 40, 1)]   // first pixel of the second row
     [InlineData(50, 79, 4)]   // last pixel of the last visible row
-    [InlineData(113, 50, 2)]  // over the scrollbar, which belongs to the row it is level with
     public void RowAt_ReturnsTheRowUnderTheCursor(int cursorX, int cursorY, int expected)
     {
         MenuList sut = List();
 
         sut.RowAt(new Vector2(cursorX, cursorY)).Should().Be(expected);
+    }
+
+    [Fact]
+    public void RowAt_ReturnsTheRowLevelWithTheScrollbar_ForACursorOnTheScrollbar()
+    {
+        MenuList sut = List();
+
+        // The scrollbar sits over the rows, so it resolves to whichever row it is level with.
+        sut.RowAt(new Vector2(sut.ScrollBarX, FirstRowY + 20)).Should().Be(2);
     }
 
     [Theory]
@@ -162,6 +170,64 @@ public sealed class MenuListTests
 
         sut.Contains(new Vector2(sut.ScrollBarX, 50)).Should().BeTrue();
         sut.Contains(new Vector2(sut.ScrollBarX + MenuList.ScrollBarWidth, 50)).Should().BeFalse();
+    }
+
+    // --------------------------------------------------------------------------
+    #endregion
+    // --------------------------------------------------------------------------
+    #region Click hit testing
+    // --------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(50, 30, 0)]   // first pixel of the first row
+    [InlineData(50, 39, 0)]   // last pixel of the first row
+    [InlineData(50, 40, 1)]   // first pixel of the second row
+    [InlineData(50, 79, 4)]   // last pixel of the last visible row
+    public void ClickRow_ReturnsTheRowUnderTheCursor(int cursorX, int cursorY, int expected)
+    {
+        MenuList sut = List();
+
+        sut.ClickRow(new Vector2(cursorX, cursorY)).Should().Be(expected);
+    }
+
+    [Fact]
+    public void ClickRow_ReturnsMinusOne_OverTheScrollbar()
+    {
+        MenuList sut = List();
+
+        // RowAt resolves this to the row it is level with, but clicking the scrollbar must do nothing.
+        sut.RowAt(new Vector2(sut.ScrollBarX, FirstRowY + 20)).Should().Be(2);
+        sut.ClickRow(new Vector2(sut.ScrollBarX, FirstRowY + 20)).Should().Be(-1);
+    }
+
+    [Theory]
+    [InlineData(50, 29)]   // above the list
+    [InlineData(50, 80)]   // below the list
+    [InlineData(9, 50)]    // left of the list
+    [InlineData(116, 50)]  // right of the scrollbar
+    public void ClickRow_ReturnsMinusOne_OutsideTheList(int cursorX, int cursorY)
+    {
+        MenuList sut = List();
+
+        sut.ClickRow(new Vector2(cursorX, cursorY)).Should().Be(-1);
+    }
+
+    [Fact]
+    public void ClickRow_ReturnsMinusOne_OverTheEmptySpaceBelowAPartlyFilledList()
+    {
+        MenuList sut = List(rowCount: 2);
+
+        // Third row band, which exists on screen but holds no row.
+        sut.ClickRow(new Vector2(50, 60)).Should().Be(-1);
+    }
+
+    [Fact]
+    public void ClickRow_CountsFromTheScrollOffset()
+    {
+        MenuList sut = List();
+        sut.ScrollBy(2);
+
+        sut.ClickRow(new Vector2(50, 30)).Should().Be(2);
     }
 
     // --------------------------------------------------------------------------
@@ -326,12 +392,12 @@ public sealed class MenuListTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void ThumbHeight_IsTheFullTrack_WhenNothingIsHidden()
+    public void ThumbHeight_IsTheTrackInsetAtBothEnds_WhenNothingIsHidden()
     {
         MenuList sut = List(rowCount: VisibleRows);
 
-        sut.ThumbHeight.Should().Be(sut.Height);
-        sut.ThumbY.Should().Be(FirstRowY);
+        sut.ThumbHeight.Should().Be(sut.Height - 2 * MenuList.ThumbInset);
+        sut.ThumbY.Should().Be(FirstRowY + MenuList.ThumbInset);
     }
 
     [Fact]
@@ -339,8 +405,8 @@ public sealed class MenuListTests
     {
         MenuList sut = List();
 
-        // half the rows are hidden, so the thumb is half the track
-        sut.ThumbHeight.Should().Be(sut.Height / 2);
+        // half the rows are hidden, so the thumb is half of the (inset) track
+        sut.ThumbHeight.Should().Be((sut.Height - 2 * MenuList.ThumbInset) / 2);
     }
 
     [Fact]
@@ -358,7 +424,22 @@ public sealed class MenuListTests
 
         sut.ScrollBy(sut.MaxScrollOffset);
 
-        (sut.ThumbY + sut.ThumbHeight).Should().Be(sut.FirstRowY + sut.Height);
+        (sut.ThumbY + sut.ThumbHeight).Should().Be(sut.FirstRowY + sut.Height - MenuList.ThumbInset);
+    }
+
+    [Fact]
+    public void Thumb_StaysInsideTheTrack_AtEveryScrollOffset()
+    {
+        MenuList sut = List();
+
+        for (int offset = 0; offset <= sut.MaxScrollOffset; offset++)
+        {
+            sut.ThumbY.Should().BeGreaterThanOrEqualTo(sut.FirstRowY + MenuList.ThumbInset);
+            (sut.ThumbY + sut.ThumbHeight).Should()
+                .BeLessThanOrEqualTo(sut.FirstRowY + sut.Height - MenuList.ThumbInset);
+
+            sut.ScrollBy(1);
+        }
     }
 
     [Fact]

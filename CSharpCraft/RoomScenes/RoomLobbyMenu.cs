@@ -100,7 +100,8 @@ internal sealed class RoomLobbyMenu
 
     private void DrawHeader()
     {
-        MenuChrome.Centered(RoomDisplay.RoomName, RoomLobbyDefs.NameY, PicoColor._07White);
+        MenuChrome.Centered(_network.RoomName ?? RoomDisplay.RoomName, RoomLobbyDefs.NameY,
+            PicoColor._07White);
 
         string code = _network.RoomCode ?? RoomDisplay.HiddenCode(NetworkConfig.RoomCodeLength);
         string shown = _codeRevealed ? code : RoomDisplay.HiddenCode(code.Length);
@@ -112,13 +113,26 @@ internal sealed class RoomLobbyMenu
             MenuChrome.Centered(status.Text, RoomLobbyDefs.StatusY, status.Color);
     }
 
-    private (string Text, PicoColor Color)? StatusLine() => _network.Status switch
+    internal (string Text, PicoColor Color)? StatusLine()
     {
-        RoomNetworkStatus.Connecting => ("joining room...", PicoColor._06LightGrey),
-        RoomNetworkStatus.Failed => (_network.FailureReason ?? "connection failed", PicoColor._08Red),
-        RoomNetworkStatus.Closed => ("host disconnected", PicoColor._08Red),
-        _ => null,
-    };
+        // A host with no working listing is hosting a room nobody can find, and there is no fallback:
+        // joining is done by looking the code up, so it has to say so. Only the settled failures are
+        // reported - while the first publish is still in flight the lobby stays quiet rather than
+        // flashing a warning that is about to be untrue.
+        if (_network.IsHost && (NotListed || _network.Directory.PublishRejected))
+            return ("room is not listed", PicoColor._10Yellow);
+
+        return _network.Status switch
+        {
+            RoomNetworkStatus.Connecting => ("joining room...", PicoColor._06LightGrey),
+            RoomNetworkStatus.Failed => (_network.FailureReason ?? "connection failed", PicoColor._08Red),
+            RoomNetworkStatus.Closed => ("host disconnected", PicoColor._08Red),
+            _ => null,
+        };
+    }
+
+    private bool NotListed => _network.Directory.Status is RoomDirectoryStatus.NotConfigured
+        or RoomDirectoryStatus.Failed;
 
     private void DrawRoster()
     {

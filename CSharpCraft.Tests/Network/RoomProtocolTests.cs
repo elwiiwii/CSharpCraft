@@ -30,15 +30,31 @@ public sealed class RoomProtocolTests
     #region Welcome
     // --------------------------------------------------------------------------
 
+    private static readonly RoomInfo Room = new("custom room", RequiresCode: true);
+
     [Fact]
-    public void Welcome_RoundTripsPlayerNumber()
+    public void Welcome_RoundTripsPlayerNumberAndRoomInfo()
     {
         var writer = new NetDataWriter();
 
-        RoomProtocol.WriteWelcome(writer, 3);
+        RoomProtocol.WriteWelcome(writer, 3, Room);
 
-        RoomProtocol.TryReadWelcome(ReadBack(writer), out int playerNumber).Should().BeTrue();
+        RoomProtocol.TryReadWelcome(ReadBack(writer), out int playerNumber, out RoomInfo room)
+            .Should().BeTrue();
         playerNumber.Should().Be(3);
+        room.Should().Be(Room);
+    }
+
+    [Fact]
+    public void Welcome_RoundTripsAnOpenRoom()
+    {
+        var writer = new NetDataWriter();
+        var open = new RoomInfo("open lobby", RequiresCode: false);
+
+        RoomProtocol.WriteWelcome(writer, 2, open);
+
+        RoomProtocol.TryReadWelcome(ReadBack(writer), out _, out RoomInfo room).Should().BeTrue();
+        room.Should().Be(open);
     }
 
     [Theory]
@@ -49,9 +65,43 @@ public sealed class RoomProtocolTests
     {
         var writer = new NetDataWriter();
 
-        var act = () => RoomProtocol.WriteWelcome(writer, playerNumber);
+        var act = () => RoomProtocol.WriteWelcome(writer, playerNumber, Room);
 
         act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData("")]    // a room must be named
+    [InlineData("   ")] // whitespace is not a name
+    public void WriteWelcome_ThrowsArgumentException_ForUnnamedRoom(string name)
+    {
+        var writer = new NetDataWriter();
+
+        var act = () => RoomProtocol.WriteWelcome(writer, 1, new RoomInfo(name, RequiresCode: true));
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void WriteWelcome_ThrowsArgumentException_ForRoomNameAboveTheLimit()
+    {
+        var writer = new NetDataWriter();
+        string tooLong = new('a', NetworkConfig.MaxRoomNameLength + 1);
+
+        var act = () => RoomProtocol.WriteWelcome(writer, 1, new RoomInfo(tooLong, RequiresCode: true));
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void WriteWelcome_AcceptsARoomNameAtTheLimit()
+    {
+        var writer = new NetDataWriter();
+        string atLimit = new('a', NetworkConfig.MaxRoomNameLength);
+
+        var act = () => RoomProtocol.WriteWelcome(writer, 1, new RoomInfo(atLimit, RequiresCode: true));
+
+        act.Should().NotThrow();
     }
 
     [Fact]
@@ -60,7 +110,7 @@ public sealed class RoomProtocolTests
         var writer = new NetDataWriter();
         RoomProtocol.WriteSetReady(writer, ready: true);
 
-        RoomProtocol.TryReadWelcome(ReadBack(writer), out int playerNumber).Should().BeFalse();
+        RoomProtocol.TryReadWelcome(ReadBack(writer), out int playerNumber, out _).Should().BeFalse();
         playerNumber.Should().Be(0);
     }
 
@@ -70,7 +120,30 @@ public sealed class RoomProtocolTests
         var writer = new NetDataWriter();
         writer.Put(RoomProtocol.WelcomeType); // type byte with no player number
 
-        RoomProtocol.TryReadWelcome(ReadBack(writer), out _).Should().BeFalse();
+        RoomProtocol.TryReadWelcome(ReadBack(writer), out _, out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void TryReadWelcome_ReturnsFalse_WhenTruncatedAfterThePlayerNumber()
+    {
+        var writer = new NetDataWriter();
+        writer.Put(RoomProtocol.WelcomeType);
+        writer.Put((byte)1); // player number, but no room info follows
+
+        RoomProtocol.TryReadWelcome(ReadBack(writer), out _, out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void TryReadWelcome_ReturnsFalse_WhenTheRoomNameIsAboveTheLimit()
+    {
+        // Hand-built, because the writer refuses to produce this - a hostile peer might not.
+        var writer = new NetDataWriter();
+        writer.Put(RoomProtocol.WelcomeType);
+        writer.Put((byte)1);
+        writer.Put(new string('a', NetworkConfig.MaxRoomNameLength + 1));
+        writer.Put(true);
+
+        RoomProtocol.TryReadWelcome(ReadBack(writer), out _, out _).Should().BeFalse();
     }
 
     // --------------------------------------------------------------------------
@@ -129,7 +202,7 @@ public sealed class RoomProtocolTests
     public void TryReadSnapshot_ReturnsFalse_WhenMessageTypeIsNotSnapshot()
     {
         var writer = new NetDataWriter();
-        RoomProtocol.WriteWelcome(writer, 1);
+        RoomProtocol.WriteWelcome(writer, 1, Room);
 
         RoomProtocol.TryReadSnapshot(ReadBack(writer), out _).Should().BeFalse();
     }
@@ -172,14 +245,14 @@ public sealed class RoomProtocolTests
     public void TryPeekType_ReturnsType_WithoutConsumingTheMessage()
     {
         var writer = new NetDataWriter();
-        RoomProtocol.WriteWelcome(writer, 4);
+        RoomProtocol.WriteWelcome(writer, 4, Room);
         NetDataReader reader = ReadBack(writer);
 
         RoomProtocol.TryPeekType(reader, out byte type).Should().BeTrue();
         type.Should().Be(RoomProtocol.WelcomeType);
 
         // The peek must not have advanced the reader, or the matching reader would misparse.
-        RoomProtocol.TryReadWelcome(reader, out int playerNumber).Should().BeTrue();
+        RoomProtocol.TryReadWelcome(reader, out int playerNumber, out _).Should().BeTrue();
         playerNumber.Should().Be(4);
     }
 
@@ -223,9 +296,9 @@ public sealed class RoomProtocolTests
         var writer = new NetDataWriter();
         RoomProtocol.WriteSnapshot(writer, TwoSlots);
 
-        RoomProtocol.WriteWelcome(writer, 7);
+        RoomProtocol.WriteWelcome(writer, 7, Room);
 
-        RoomProtocol.TryReadWelcome(ReadBack(writer), out int playerNumber).Should().BeTrue();
+        RoomProtocol.TryReadWelcome(ReadBack(writer), out int playerNumber, out _).Should().BeTrue();
         playerNumber.Should().Be(7);
     }
 

@@ -6,7 +6,7 @@ namespace CSharpCraft.Tests.MenuShared;
 
 /// <summary>
 /// A fixed-length text field. The rule for which characters are accepted is injected, so these tests
-/// use a room-code-like rule (uppercase, no letters that look like digits) without the field itself
+/// use a room-code-like rule (lowercase, no letters that look like digits) without the field itself
 /// knowing anything about room codes.
 /// </summary>
 public sealed class TextInputModelTests
@@ -15,8 +15,8 @@ public sealed class TextInputModelTests
 
     private static readonly char[] Excluded = ['i', 'o', '0', '1'];
 
-    /// <summary>Uppercases letters and digits, rejects anything outside A-Z and 0-9, and rejects
-    /// the characters room codes omit.</summary>
+    /// <summary>Lowercases letters, rejects anything outside a-z and 0-9, and rejects the
+    /// characters room codes omit.</summary>
     private static char? AcceptRoomCodeChar(char c)
     {
         char lower = char.ToLowerInvariant(c);
@@ -153,7 +153,7 @@ public sealed class TextInputModelTests
         TextInputModel sut = Filled("AB");
 
         sut.Backspace().Should().BeTrue();
-        sut.Text.Should().Be("A");
+        sut.Text.Should().Be("a");
     }
 
     [Fact]

@@ -31,9 +31,9 @@ internal sealed class RoomCodeEntryMenu
 
     internal static char? AcceptCodeChar(char typed)
     {
-        char upper = char.ToLowerInvariant(typed);
+        char lower = char.ToLowerInvariant(typed);
 
-        return RoomCodes.IsAllowedCharacter(upper) ? upper : null;
+        return RoomCodes.IsAllowedCharacter(lower) ? lower : null;
     }
 
     internal void Update()
