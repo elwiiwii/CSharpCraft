@@ -2,7 +2,7 @@ using PSharp8.Graphics;
 
 namespace CSharpCraft.PcraftA;
 
-internal class Character(int x, int y, int health, string paletteKey)
+internal class Character(int x, int y, int health)
 {
     internal F32 X = F32.FromInt(x);
     internal F32 Y = F32.FromInt(y);
@@ -10,16 +10,17 @@ internal class Character(int x, int y, int health, string paletteKey)
     internal F32 Vy = default;
     internal F32 Health = F32.FromInt(health);
     internal F32 Rotation = default;
-    internal F32 LerpRotation = default;
+    internal F32 LerpRot = default;
     internal F32 WalkFrame = default;
     internal F32 SwingFrame = default;
-    internal CharacterPalette Palette = CharacterPalettes.All.GetValueOrDefault(paletteKey, CharacterPalettes.All["player"]);
+    internal InventorySlot? CurItem = null;
     internal Level? CurLevel = null;
     //internal F32 DeltaX 
     //internal F32 DeltaY 
 
     internal void Draw()
     {
+        CharacterPalette palette = GetPalette();
         F32 cosRot = Pico8.Cos(Rotation);
         F32 sinRot = Pico8.Sin(Rotation);
         F32 cosPerp = -sinRot;
@@ -53,23 +54,23 @@ internal class Character(int x, int y, int health, string paletteKey)
         {
             Pico8.Circfill(x + (cosPerp * 2) - (cosRot * walkOffset),
                            y + 3 + (sinPerp * 2) - (sinRot * walkOffset),
-                           F32.FromInt(3), Palette.Leg);
+                           F32.FromInt(3), palette.Leg);
             Pico8.Circfill(x - (cosPerp * 2) + (cosRot * walkOffset),
                            y + 3 - (sinPerp * 2) + (sinRot * walkOffset),
-                           F32.FromInt(3), Palette.Leg);
+                           F32.FromInt(3), palette.Leg);
         }
 
         const int handSpr = 75;
-        Pico8.Pal(Palette.Arm, Palette.Hand, Palette.Outline);
+        Pico8.Pal([palette.Arm, palette.Hand, palette.Outline]);
         
         if (curGround.Type != GrWater)
         {
             Pico8.Circfill(x + (cosPerp * 3) + (cosRot * walkOffset),
                            y + (sinPerp * 3) + (sinRot * walkOffset),
-                           F32.FromInt(3), Palette.Shoulder);
+                           F32.FromInt(3), palette.Shoulder);
             Pico8.Circfill(x - (cosPerp * 3) - (cosRot * walkOffset),
                            y - (sinPerp * 3) - (sinRot * walkOffset),
-                           F32.FromInt(3), Palette.Shoulder);
+                           F32.FromInt(3), palette.Shoulder);
 
             F32 lHandRot = (Rotation + F32.FromDouble(0.75)) % F32.One;
             (int lHandFlipX, int lHandFlipY) = Mirror(lHandRot);
@@ -108,13 +109,18 @@ internal class Character(int x, int y, int health, string paletteKey)
             y.Double + (sinHand.Double * 4) - (sinRot.Double * walkOffset.Double) + (rHandFlipY * 8) - 7,
             1, 1, rHandFlipX == 1, rHandFlipY == 1);
 
-        Pico8.Circfill(x + cosRot, y + sinRot - 2, F32.FromInt(4), Palette.Body);
-        Pico8.Circfill(x + cosRot, y + sinRot, F32.FromInt(4), Palette.Body);
-        Pico8.Circfill(x.Double + cosRot.Double * 1.5, y.Double + sinRot.Double * 1.5 - 2, 2.5, Palette.Face);
-        Pico8.Circfill(x - cosRot, y - sinRot - 3, F32.FromInt(3), Palette.Hair);
+        Pico8.Circfill(x + cosRot, y + sinRot - 2, F32.FromInt(4), palette.Body);
+        Pico8.Circfill(x + cosRot, y + sinRot, F32.FromInt(4), palette.Body);
+        Pico8.Circfill(x.Double + cosRot.Double * 1.5, y.Double + sinRot.Double * 1.5 - 2, 2.5, palette.Face);
+        Pico8.Circfill(x - cosRot, y - sinRot - 3, F32.FromInt(3), palette.Hair);
     }
 
-    private static (int flipX, int flipY) Mirror(F32 rot)
+    internal virtual CharacterPalette GetPalette()
+    {
+        return new(0, 0, 0, 0, 0, 0, 0, 0);
+    }
+
+    internal static (int flipX, int flipY) Mirror(F32 rot)
     {
         return rot.Double switch
         {
@@ -147,11 +153,22 @@ internal class CharacterPalette(
     internal PicoColor Outline = outline;
 }
 
-internal static class CharacterPalettes
+internal sealed class Player(int x, int y, int health = 100, int stamina = 100) : Character(x, y, health)
 {
-    internal static Dictionary<string, CharacterPalette> All = new()
+    internal F32 LastX = F32.FromInt(x);
+    internal F32 LastY = F32.FromInt(y);
+    internal F32 LerpHealth = F32.FromInt(health);
+    internal F32 Stamina = F32.FromInt(stamina);
+    internal F32 LerpStam = F32.FromInt(stamina);
+    internal bool CanAct = false;
+    internal GroundType LastGround = default;
+    internal List<InventorySlot> Inventory = [];
+    internal IMenu? CurMenu = null;
+    internal bool IsSwitchingLevel = false;
+
+    internal override CharacterPalette GetPalette()
     {
-        ["player"] = new(
+        return new(
             leg: PicoColor._01DarkBlue,
             body: PicoColor._02DarkPurple,
             shoulder: PicoColor._02DarkPurple,
@@ -160,8 +177,20 @@ internal static class CharacterPalettes
             arm: PicoColor._02DarkPurple,
             hand: PicoColor._15LightPeach,
             outline: PicoColor._01DarkBlue
-        ),
-        ["zombie"] = new(
+        );
+    }
+}
+
+internal sealed class Zombie(int x, int y, int health = 10) : Character(x, y, health)
+{
+    internal F32 OffsetX = default;
+    internal F32 OffsetY = default;
+    internal MovePattern MovePattern = default;
+    internal F32 MoveTimer = default;
+
+    internal override CharacterPalette GetPalette()
+    {
+        return new(
             leg: PicoColor._01DarkBlue,
             body: PicoColor._08Red,
             shoulder: PicoColor._08Red,
@@ -170,31 +199,8 @@ internal static class CharacterPalettes
             arm: PicoColor._08Red,
             hand: PicoColor._03DarkGreen,
             outline: PicoColor._01DarkBlue
-        )
-    };
-}
-
-internal sealed class Player(int x, int y, int health = 100, int stamina = 100) : Character(x, y, health, "player")
-{
-    internal F32 LastX = F32.FromInt(x);
-    internal F32 LastY = F32.FromInt(y);
-    internal F32 LerpHealth = F32.FromInt(health);
-    internal F32 Stamina = F32.FromInt(stamina);
-    internal F32 LerpStamina = F32.FromInt(stamina);
-    internal bool CanAct = false;
-    internal GroundType LastGround = default;
-    internal List<InventorySlot> Inventory = [];
-    internal InventorySlot? CurItem = null;
-    internal IMenu? CurMenu = null;
-    internal bool IsSwitchingLevel = false;
-}
-
-internal sealed class Zombie(int x, int y, int health = 10) : Character(x, y, health, "zombie")
-{
-    internal F32 OffsetX = default;
-    internal F32 OffsetY = default;
-    internal MovePattern MovePattern = default;
-    internal F32 MoveTimer = default;
+        );
+    }
 }
 
 internal enum MovePattern
