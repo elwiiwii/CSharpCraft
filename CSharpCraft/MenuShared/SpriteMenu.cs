@@ -4,14 +4,12 @@ using PSharp8.Input;
 
 namespace CSharpCraft.MenuShared;
 
-internal sealed class SpriteMenu
-{
+internal sealed class SpriteMenu {
     private readonly MenuButtonGroup _buttons;
 
     internal SpriteMenu(IReadOnlyList<MenuButtonDef> defs) => _buttons = new MenuButtonGroup(defs);
 
-    internal void Update()
-    {
+    internal void Update() {
         PicoMouseState mouse = Pico8.MouseState();
 
         _buttons.Update(
@@ -19,8 +17,7 @@ internal sealed class SpriteMenu
             mouse.LeftButton == InputState.Press);
     }
 
-    internal void Draw()
-    {
+    internal void Draw() {
         Pico8.Cls(PicoColor._17DarkerBlue);
         _buttons.Draw();
     }

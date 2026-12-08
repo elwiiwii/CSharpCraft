@@ -15,23 +15,20 @@ namespace CSharpCraft.Tests.PcraftBase.Menu;
 // Pure tests — no graphics device needed
 // --------------------------------------------------------------------------
 
-public sealed class ChestMenuPureTests
-{
+public sealed class ChestMenuPureTests {
     // --------------------------------------------------------------------------
     #region Constructor argument validation
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenChestItemsIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenChestItemsIsNull() {
         List<InventorySlot> playerItems = [];
         Func<ChestMenu> act = () => new ChestMenu(chestItems: null!, playerItems);
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("chestItems");
     }
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenPlayerItemsIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenPlayerItemsIsNull() {
         List<InventorySlot> chestItems = [];
         Func<ChestMenu> act = () => new ChestMenu(chestItems, playerItems: null!);
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("playerItems");
@@ -43,22 +40,19 @@ public sealed class ChestMenuPureTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_InitializesTabToggleToZero()
-    {
+    public void Constructor_InitializesTabToggleToZero() {
         ChestMenu menu = new([], []);
         _ = menu.TabToggle.Should().Be(0);
     }
 
     [Fact]
-    public void Constructor_InitializesSelToZero()
-    {
+    public void Constructor_InitializesSelToZero() {
         ChestMenu menu = new([], []);
         _ = menu.Sel.Should().Be(0);
     }
 
     [Fact]
-    public void Constructor_ExposesChestItemsAndPlayerItemsReferences()
-    {
+    public void Constructor_ExposesChestItemsAndPlayerItemsReferences() {
         List<InventorySlot> chestItems = [new StackableItem(PcraftData.Wood, 1)];
         List<InventorySlot> playerItems = [new StackableItem(PcraftData.Stone, 1)];
         ChestMenu menu = new(chestItems, playerItems);
@@ -75,20 +69,17 @@ public sealed class ChestMenuPureTests
 // --------------------------------------------------------------------------
 
 [Collection("Fna")]
-public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
-{
+public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable {
     private TempMusicDirectory? _musicDir;
     private string? _sfxDir;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _musicDir?.Dispose();
         if (_sfxDir is not null && Directory.Exists(_sfxDir))
             Directory.Delete(_sfxDir, recursive: true);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -100,8 +91,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
         public IReadOnlyList<SfxPack> Sfx => [new SfxPack("test", "pcraft_og_")];
     }
 
-    private GameOrchestrator BuildOrchestrator(IInputManager? input = null)
-    {
+    private GameOrchestrator BuildOrchestrator(IInputManager? input = null) {
         _musicDir = FnaFixture.CreateTempMusicDirectory("s0.ogg");
         _sfxDir = FnaFixture.CreateTempSfxDirectory(
             "pcraft_og_16", "pcraft_og_17", "pcraft_og_18");
@@ -122,8 +112,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_IncrementsTabToggle_WhenBtnp1Pressed()
-    {
+    public void Update_IncrementsTabToggle_WhenBtnp1Pressed() {
         // btn1 = "right" — increments tab; mod 2 wraps 0→1
         FakeInputManager fake = new();
         fake.PressOnce(1);
@@ -140,8 +129,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DecrementsTabToggle_WhenBtnp0Pressed()
-    {
+    public void Update_DecrementsTabToggle_WhenBtnp0Pressed() {
         // btn0 = "left" — decrements tab; wraps 1→0
         FakeInputManager fake = new();
         fake.PressOnce(0);
@@ -149,8 +137,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
         Pico8.Initialize(orch);
         ChestMenu menu = new(
             chestItems: [new StackableItem(PcraftData.Wood, 1)],
-            playerItems: [new StackableItem(PcraftData.Stone, 1)])
-        {
+            playerItems: [new StackableItem(PcraftData.Stone, 1)]) {
             TabToggle = 1
         };
         PlayerEntity player = new(F32.Zero, F32.Zero) { CurMenu = menu };
@@ -161,8 +148,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_WrapsTabToggle_Modulo2_WhenBtnp1AtLastTab()
-    {
+    public void Update_WrapsTabToggle_Modulo2_WhenBtnp1AtLastTab() {
         // mod-2 wrap: 1 + 1 = 2 → 2 % 2 = 0
         FakeInputManager fake = new();
         fake.PressOnce(1);
@@ -170,8 +156,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
         Pico8.Initialize(orch);
         ChestMenu menu = new(
             chestItems: [new StackableItem(PcraftData.Wood, 1)],
-            playerItems: [new StackableItem(PcraftData.Stone, 1)])
-        {
+            playerItems: [new StackableItem(PcraftData.Stone, 1)]) {
             TabToggle = 1
         };
         PlayerEntity player = new(F32.Zero, F32.Zero) { CurMenu = menu };
@@ -187,8 +172,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_TransfersItem_FromChestToPlayer_WhenBtnp5_OnChestTab()
-    {
+    public void Update_TransfersItem_FromChestToPlayer_WhenBtnp5_OnChestTab() {
         // TabToggle=0 → chest is active; btn5 moves selected chest item into player invent
         FakeInputManager fake = new();
         fake.PressOnce(4);
@@ -207,8 +191,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_TransfersItem_FromPlayerToChest_WhenBtnp5_OnPlayerTab()
-    {
+    public void Update_TransfersItem_FromPlayerToChest_WhenBtnp5_OnPlayerTab() {
         // TabToggle=1 → player inventory is active; btn5 moves selected item into chest
         FakeInputManager fake = new();
         fake.PressOnce(4);
@@ -217,8 +200,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
         StackableItem stone = new(PcraftData.Stone, 1);
         List<InventorySlot> chestItems = [];
         List<InventorySlot> playerItems = [stone];
-        ChestMenu menu = new(chestItems, playerItems)
-        {
+        ChestMenu menu = new(chestItems, playerItems) {
             TabToggle = 1
         };
         PlayerEntity player = new(F32.Zero, F32.Zero) { CurMenu = menu };
@@ -230,8 +212,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotTransfer_WhenActiveListIsEmpty_AndBtnp5()
-    {
+    public void Update_DoesNotTransfer_WhenActiveListIsEmpty_AndBtnp5() {
         // No items in active tab → btn5 is a no-op
         FakeInputManager fake = new();
         fake.PressOnce(4);
@@ -254,8 +235,7 @@ public sealed class ChestMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SetsCurMenuToNull_WhenBtnp4Pressed()
-    {
+    public void Update_SetsCurMenuToNull_WhenBtnp4Pressed() {
         FakeInputManager fake = new();
         fake.PressOnce(5);
         using GameOrchestrator orch = BuildOrchestrator(fake);

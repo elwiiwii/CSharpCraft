@@ -10,8 +10,7 @@ namespace CSharpCraft.Tests.Network;
 /// payload, written into a reusable <see cref="NetDataWriter"/>. Readers are defensive:
 /// malformed or truncated packets return <c>false</c> instead of throwing.
 /// </summary>
-public sealed class RoomProtocolTests
-{
+public sealed class RoomProtocolTests {
     private static readonly PlayerSlot[] TwoSlots =
     [
         new(1, IsHost: true, IsReady: false),
@@ -19,8 +18,7 @@ public sealed class RoomProtocolTests
     ];
 
     /// <summary>Reads back exactly what was written, as a receiver would see it.</summary>
-    private static NetDataReader ReadBack(NetDataWriter writer)
-    {
+    private static NetDataReader ReadBack(NetDataWriter writer) {
         var reader = new NetDataReader();
         reader.SetSource(writer.Data, 0, writer.Length);
         return reader;
@@ -33,8 +31,7 @@ public sealed class RoomProtocolTests
     private static readonly RoomInfo Room = new("custom room", RequiresCode: true);
 
     [Fact]
-    public void Welcome_RoundTripsPlayerNumberAndRoomInfo()
-    {
+    public void Welcome_RoundTripsPlayerNumberAndRoomInfo() {
         var writer = new NetDataWriter();
 
         RoomProtocol.WriteWelcome(writer, 3, Room);
@@ -46,8 +43,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void Welcome_RoundTripsAnOpenRoom()
-    {
+    public void Welcome_RoundTripsAnOpenRoom() {
         var writer = new NetDataWriter();
         var open = new RoomInfo("open lobby", RequiresCode: false);
 
@@ -61,8 +57,7 @@ public sealed class RoomProtocolTests
     [InlineData(0)]   // player numbers are 1-based
     [InlineData(-1)]  // negative
     [InlineData(256)] // exceeds the single-byte wire format
-    public void WriteWelcome_ThrowsArgumentOutOfRangeException_ForUnsendableNumber(int playerNumber)
-    {
+    public void WriteWelcome_ThrowsArgumentOutOfRangeException_ForUnsendableNumber(int playerNumber) {
         var writer = new NetDataWriter();
 
         var act = () => RoomProtocol.WriteWelcome(writer, playerNumber, Room);
@@ -73,8 +68,7 @@ public sealed class RoomProtocolTests
     [Theory]
     [InlineData("")]    // a room must be named
     [InlineData("   ")] // whitespace is not a name
-    public void WriteWelcome_ThrowsArgumentException_ForUnnamedRoom(string name)
-    {
+    public void WriteWelcome_ThrowsArgumentException_ForUnnamedRoom(string name) {
         var writer = new NetDataWriter();
 
         var act = () => RoomProtocol.WriteWelcome(writer, 1, new RoomInfo(name, RequiresCode: true));
@@ -83,8 +77,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void WriteWelcome_ThrowsArgumentException_ForRoomNameAboveTheLimit()
-    {
+    public void WriteWelcome_ThrowsArgumentException_ForRoomNameAboveTheLimit() {
         var writer = new NetDataWriter();
         string tooLong = new('a', NetworkConfig.MaxRoomNameLength + 1);
 
@@ -94,8 +87,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void WriteWelcome_AcceptsARoomNameAtTheLimit()
-    {
+    public void WriteWelcome_AcceptsARoomNameAtTheLimit() {
         var writer = new NetDataWriter();
         string atLimit = new('a', NetworkConfig.MaxRoomNameLength);
 
@@ -105,8 +97,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryReadWelcome_ReturnsFalse_WhenMessageTypeIsNotWelcome()
-    {
+    public void TryReadWelcome_ReturnsFalse_WhenMessageTypeIsNotWelcome() {
         var writer = new NetDataWriter();
         RoomProtocol.WriteSetReady(writer, ready: true);
 
@@ -115,8 +106,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryReadWelcome_ReturnsFalse_WhenPayloadIsTruncated()
-    {
+    public void TryReadWelcome_ReturnsFalse_WhenPayloadIsTruncated() {
         var writer = new NetDataWriter();
         writer.Put(RoomProtocol.WelcomeType); // type byte with no player number
 
@@ -124,8 +114,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryReadWelcome_ReturnsFalse_WhenTruncatedAfterThePlayerNumber()
-    {
+    public void TryReadWelcome_ReturnsFalse_WhenTruncatedAfterThePlayerNumber() {
         var writer = new NetDataWriter();
         writer.Put(RoomProtocol.WelcomeType);
         writer.Put((byte)1); // player number, but no room info follows
@@ -134,8 +123,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryReadWelcome_ReturnsFalse_WhenTheRoomNameIsAboveTheLimit()
-    {
+    public void TryReadWelcome_ReturnsFalse_WhenTheRoomNameIsAboveTheLimit() {
         // Hand-built, because the writer refuses to produce this - a hostile peer might not.
         var writer = new NetDataWriter();
         writer.Put(RoomProtocol.WelcomeType);
@@ -153,8 +141,7 @@ public sealed class RoomProtocolTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Snapshot_RoundTripsAllSlots_InOrder()
-    {
+    public void Snapshot_RoundTripsAllSlots_InOrder() {
         var writer = new NetDataWriter();
 
         RoomProtocol.WriteSnapshot(writer, TwoSlots);
@@ -166,8 +153,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void Snapshot_RoundTripsEmptyRoster()
-    {
+    public void Snapshot_RoundTripsEmptyRoster() {
         var writer = new NetDataWriter();
 
         RoomProtocol.WriteSnapshot(writer, []);
@@ -177,8 +163,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryReadSnapshot_ReturnsFalse_WhenRosterIsTruncated()
-    {
+    public void TryReadSnapshot_ReturnsFalse_WhenRosterIsTruncated() {
         var writer = new NetDataWriter();
         writer.Put(RoomProtocol.SnapshotType);
         writer.Put((byte)2); // claims two slots but supplies none
@@ -188,8 +173,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryReadSnapshot_ReturnsFalse_WhenSlotPayloadIsIncomplete()
-    {
+    public void TryReadSnapshot_ReturnsFalse_WhenSlotPayloadIsIncomplete() {
         var writer = new NetDataWriter();
         writer.Put(RoomProtocol.SnapshotType);
         writer.Put((byte)1);
@@ -199,8 +183,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryReadSnapshot_ReturnsFalse_WhenMessageTypeIsNotSnapshot()
-    {
+    public void TryReadSnapshot_ReturnsFalse_WhenMessageTypeIsNotSnapshot() {
         var writer = new NetDataWriter();
         RoomProtocol.WriteWelcome(writer, 1, Room);
 
@@ -216,8 +199,7 @@ public sealed class RoomProtocolTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void SetReady_RoundTripsReadiness(bool ready)
-    {
+    public void SetReady_RoundTripsReadiness(bool ready) {
         var writer = new NetDataWriter();
 
         RoomProtocol.WriteSetReady(writer, ready);
@@ -227,8 +209,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryReadSetReady_ReturnsFalse_WhenPayloadIsTruncated()
-    {
+    public void TryReadSetReady_ReturnsFalse_WhenPayloadIsTruncated() {
         var writer = new NetDataWriter();
         writer.Put(RoomProtocol.SetReadyType); // type byte with no readiness flag
 
@@ -242,8 +223,7 @@ public sealed class RoomProtocolTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void TryPeekType_ReturnsType_WithoutConsumingTheMessage()
-    {
+    public void TryPeekType_ReturnsType_WithoutConsumingTheMessage() {
         var writer = new NetDataWriter();
         RoomProtocol.WriteWelcome(writer, 4, Room);
         NetDataReader reader = ReadBack(writer);
@@ -257,8 +237,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryPeekType_ReturnsSnapshotType_ForSnapshotMessage()
-    {
+    public void TryPeekType_ReturnsSnapshotType_ForSnapshotMessage() {
         var writer = new NetDataWriter();
         RoomProtocol.WriteSnapshot(writer, TwoSlots);
 
@@ -267,8 +246,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryPeekType_ReturnsFalse_WhenMessageIsEmpty()
-    {
+    public void TryPeekType_ReturnsFalse_WhenMessageIsEmpty() {
         var writer = new NetDataWriter();
 
         RoomProtocol.TryPeekType(ReadBack(writer), out byte type).Should().BeFalse();
@@ -276,8 +254,7 @@ public sealed class RoomProtocolTests
     }
 
     [Fact]
-    public void TryPeekType_ReturnsFalse_WhenTypeIsUnknown()
-    {
+    public void TryPeekType_ReturnsFalse_WhenTypeIsUnknown() {
         var writer = new NetDataWriter();
         writer.Put((byte)99); // a message type from a future version
 
@@ -291,8 +268,7 @@ public sealed class RoomProtocolTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Write_ReplacesPreviousContent_WhenWriterIsReused()
-    {
+    public void Write_ReplacesPreviousContent_WhenWriterIsReused() {
         var writer = new NetDataWriter();
         RoomProtocol.WriteSnapshot(writer, TwoSlots);
 

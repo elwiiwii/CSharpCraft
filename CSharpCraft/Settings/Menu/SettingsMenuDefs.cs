@@ -3,8 +3,7 @@ using CSharpCraft.PcraftScenes;
 
 namespace CSharpCraft.Settings.Menu;
 
-internal static class SettingsMenuDefs
-{
+internal static class SettingsMenuDefs {
     internal static readonly MenuButtonDef[] All =
     [
         // return to main menu

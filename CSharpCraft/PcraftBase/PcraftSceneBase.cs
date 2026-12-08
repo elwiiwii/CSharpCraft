@@ -5,15 +5,13 @@ using PSharp8.Scene;
 
 namespace CSharpCraft.PcraftBase;
 
-internal abstract class PcraftSceneBase : IScene
-{
+internal abstract class PcraftSceneBase : IScene {
     public virtual string Name => "Pcraft Base";
 
     private PlayerEntity? _player;
     private bool _initialized;
 
-    public virtual void Init(ISceneSetup setup)
-    {
+    public virtual void Init(ISceneSetup setup) {
         setup.Resolution = (128, 128);
 
         PcraftSession session = CreateSession();
@@ -22,11 +20,9 @@ internal abstract class PcraftSceneBase : IScene
         _initialized = false;
     }
 
-    public virtual void Update()
-    {
+    public virtual void Update() {
         PlayerEntity player = _player!;
-        if (!_initialized)
-        {
+        if (!_initialized) {
             Pico8.Music(4, 10000);
             PcraftServices.ResetLevel(player);
             Pico8.Music(1);
@@ -36,14 +32,12 @@ internal abstract class PcraftSceneBase : IScene
         PcraftServices.UpdateMain(player);
     }
 
-    public virtual void Draw()
-    {
+    public virtual void Draw() {
         PlayerEntity player = _player!;
         PcraftDraw.Draw(player, player.CurrentLevel!);
     }
 
-    protected virtual PcraftSession CreateSession()
-    {
+    protected virtual PcraftSession CreateSession() {
         return new PcraftSession(new PlayerEntity(F32.Zero, F32.Zero));
     }
 
@@ -58,7 +52,7 @@ internal abstract class PcraftSceneBase : IScene
         tracks: [
             new Track(parts: [new(filename: "pcraft_og_cave_0", loop: false),
                               new(filename: "pcraft_og_cave_1", loop: true)], channel: 0),
-            
+
             new Track(parts: [new(filename: "pcraft_og_surface", loop: true)], channel: 1),
 
             new Track(parts: [new(filename: "pcraft_og_cave_0", loop: false),
@@ -70,7 +64,7 @@ internal abstract class PcraftSceneBase : IScene
             new Track(parts: [new(filename: "pcraft_og_cave_0", loop: false),
                               new(filename: "pcraft_og_cave_1", loop: true)], channel: 4)]
         ),
-        
+
         new(name: "new!",
         tracks: [
             new Track(parts: [new(filename: "pcraft_new_title", loop: true)], channel: 0),
@@ -81,7 +75,7 @@ internal abstract class PcraftSceneBase : IScene
 
             new Track(parts: [new(filename: "pcraft_new_title", loop: false),
                               new(filename: "pcraft_new_title", loop: true)], channel: 3),
-            
+
             new Track(parts: [new(filename: "pcraft_new_death", loop: true)], channel: 4)]
         ),
 
@@ -89,13 +83,13 @@ internal abstract class PcraftSceneBase : IScene
         tracks: [
             new Track(parts: [new(filename: "pcraft_pe_title_0", loop: false),
                               new(filename: "pcraft_pe_title_1", loop: true)], channel: 0),
-            
+
             new Track(parts: [new(filename: "pcraft_pe_surface_0", loop: false),
                               new(filename: "pcraft_pe_surface_1", loop: true)], channel: 1),
-            
+
             new Track(parts: [new(filename: "pcraft_pe_cave_0", loop: false),
                               new(filename: "pcraft_pe_cave_1", loop: true)], channel: 2),
-            
+
             new Track(parts: [new(filename: "pcraft_pe_win", loop: false)], channel: 3),
 
             new Track(parts: [new(filename: "pcraft_pe_death", loop: true)], channel: 4)]

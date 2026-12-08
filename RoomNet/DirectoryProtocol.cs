@@ -2,8 +2,7 @@ using LiteNetLib.Utils;
 
 namespace RoomNet;
 
-public static class DirectoryProtocol
-{
+public static class DirectoryProtocol {
     public const byte RegisterType = 1;
     public const byte ListRoomsType = 2;
     public const byte RoomListType = 3;
@@ -16,16 +15,14 @@ public static class DirectoryProtocol
     #region Shared
     // --------------------------------------------------------------------------
 
-    public static bool TryPeekType(NetDataReader reader, out byte type)
-    {
+    public static bool TryPeekType(NetDataReader reader, out byte type) {
         ArgumentNullException.ThrowIfNull(reader);
         type = 0;
 
         if (reader.AvailableBytes < 1) return false;
 
         byte candidate = reader.PeekByte();
-        if (candidate is not (RegisterType or ListRoomsType or RoomListType or RegisterRejectedType))
-        {
+        if (candidate is not (RegisterType or ListRoomsType or RoomListType or RegisterRejectedType)) {
             return false;
         }
 
@@ -48,11 +45,9 @@ public static class DirectoryProtocol
     #region Register -- host publishes or refreshes its room
     // --------------------------------------------------------------------------
 
-    public static void WriteRegister(NetDataWriter writer, RoomAdvertisement room)
-    {
+    public static void WriteRegister(NetDataWriter writer, RoomAdvertisement room) {
         ArgumentNullException.ThrowIfNull(writer);
-        if (!IsSendable(room))
-        {
+        if (!IsSendable(room)) {
             throw new ArgumentException("The room advertisement is not sendable.", nameof(room));
         }
 
@@ -61,8 +56,7 @@ public static class DirectoryProtocol
         WriteRoomBody(writer, room);
     }
 
-    public static bool TryReadRegister(NetDataReader reader, out RoomAdvertisement room)
-    {
+    public static bool TryReadRegister(NetDataReader reader, out RoomAdvertisement room) {
         ArgumentNullException.ThrowIfNull(reader);
         room = default;
 
@@ -79,16 +73,14 @@ public static class DirectoryProtocol
     #region ListRooms -- player asks for the published rooms
     // --------------------------------------------------------------------------
 
-    public static void WriteListRooms(NetDataWriter writer)
-    {
+    public static void WriteListRooms(NetDataWriter writer) {
         ArgumentNullException.ThrowIfNull(writer);
 
         writer.Reset();
         writer.Put(ListRoomsType);
     }
 
-    public static bool TryReadListRooms(NetDataReader reader)
-    {
+    public static bool TryReadListRooms(NetDataReader reader) {
         ArgumentNullException.ThrowIfNull(reader);
 
         return reader.TryGetByte(out byte type) && type == ListRoomsType;
@@ -100,21 +92,17 @@ public static class DirectoryProtocol
     #region RoomList -- server answers with the published rooms
     // --------------------------------------------------------------------------
 
-    public static void WriteRoomList(NetDataWriter writer, IReadOnlyList<RoomAdvertisement> rooms)
-    {
+    public static void WriteRoomList(NetDataWriter writer, IReadOnlyList<RoomAdvertisement> rooms) {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(rooms);
-        if (rooms.Count > MaxRoomsPerList)
-        {
+        if (rooms.Count > MaxRoomsPerList) {
             throw new ArgumentException(
                 $"A room list holds at most {MaxRoomsPerList} rooms.", nameof(rooms));
         }
 
         // Validated before anything is written, so a bad entry cannot leave a half-written packet.
-        foreach (RoomAdvertisement room in rooms)
-        {
-            if (!IsSendable(room))
-            {
+        foreach (RoomAdvertisement room in rooms) {
+            if (!IsSendable(room)) {
                 throw new ArgumentException(
                     "One of the rooms in the list is not sendable.", nameof(rooms));
             }
@@ -128,8 +116,7 @@ public static class DirectoryProtocol
             WriteRoomBody(writer, room);
     }
 
-    public static bool TryReadRoomList(NetDataReader reader, out IReadOnlyList<RoomAdvertisement> rooms)
-    {
+    public static bool TryReadRoomList(NetDataReader reader, out IReadOnlyList<RoomAdvertisement> rooms) {
         ArgumentNullException.ThrowIfNull(reader);
         rooms = [];
 
@@ -138,8 +125,7 @@ public static class DirectoryProtocol
         if (count > MaxRoomsPerList) return false;
 
         var listed = new List<RoomAdvertisement>(count);
-        for (int i = 0; i < count; i++)
-        {
+        for (int i = 0; i < count; i++) {
             if (!TryReadRoomBody(reader, out RoomAdvertisement room)) return false;
 
             listed.Add(room);
@@ -155,16 +141,14 @@ public static class DirectoryProtocol
     #region RegisterRejected -- the directory would not take the room
     // --------------------------------------------------------------------------
 
-    public static void WriteRegisterRejected(NetDataWriter writer)
-    {
+    public static void WriteRegisterRejected(NetDataWriter writer) {
         ArgumentNullException.ThrowIfNull(writer);
 
         writer.Reset();
         writer.Put(RegisterRejectedType);
     }
 
-    public static bool TryReadRegisterRejected(NetDataReader reader)
-    {
+    public static bool TryReadRegisterRejected(NetDataReader reader) {
         ArgumentNullException.ThrowIfNull(reader);
 
         return reader.TryGetByte(out byte type) && type == RegisterRejectedType;
@@ -176,8 +160,7 @@ public static class DirectoryProtocol
     #region Helpers
     // --------------------------------------------------------------------------
 
-    private static void WriteRoomBody(NetDataWriter writer, RoomAdvertisement room)
-    {
+    private static void WriteRoomBody(NetDataWriter writer, RoomAdvertisement room) {
         writer.Put(room.Token);
         writer.Put(room.Name);
         writer.Put((byte)room.PlayerCount);
@@ -185,8 +168,7 @@ public static class DirectoryProtocol
         writer.Put(room.RequiresCode);
     }
 
-    private static bool TryReadRoomBody(NetDataReader reader, out RoomAdvertisement room)
-    {
+    private static bool TryReadRoomBody(NetDataReader reader, out RoomAdvertisement room) {
         room = default;
 
         if (!reader.TryGetString(out string token)) return false;

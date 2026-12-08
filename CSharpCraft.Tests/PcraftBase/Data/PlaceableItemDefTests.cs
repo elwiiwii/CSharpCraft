@@ -5,18 +5,15 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Data;
 
-public sealed class PlaceableItemDefTests
-{
+public sealed class PlaceableItemDefTests {
     [Fact]
-    public void BigSpr_StoredFromConstructor()
-    {
+    public void BigSpr_StoredFromConstructor() {
         PlaceableItemDefStub sut = new("chest", 92, 110);
         _ = sut.BigSpr.Should().Be(110);
     }
 
     [Fact]
-    public void Drop_PropertyDoesNotExist()
-    {
+    public void Drop_PropertyDoesNotExist() {
         PropertyInfo? prop = typeof(PlaceableItemDef).GetProperty(
             "Drop",
             System.Reflection.BindingFlags.Instance |

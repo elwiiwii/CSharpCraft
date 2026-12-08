@@ -4,11 +4,9 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Data;
 
-public sealed class BenchItemDefTests
-{
+public sealed class BenchItemDefTests {
     [Fact]
-    public void Constructor_InheritsNameSprBigSpr()
-    {
+    public void Constructor_InheritsNameSprBigSpr() {
         BenchItemDef sut = new("workbench", 89, 104);
         _ = sut.Name.Should().Be("workbench");
         _ = sut.Spr.Should().Be(89);
@@ -16,15 +14,13 @@ public sealed class BenchItemDefTests
     }
 
     [Fact]
-    public void Recipes_DefaultsToEmpty()
-    {
+    public void Recipes_DefaultsToEmpty() {
         BenchItemDef sut = new("furnace", 90, 106);
         _ = sut.Recipes.Should().BeEmpty();
     }
 
     [Fact]
-    public void Recipes_CanBeAssigned()
-    {
+    public void Recipes_CanBeAssigned() {
         BenchItemDef sut = new("furnace", 90, 106);
         List<Recipe> recipes = [];
         sut.Recipes = recipes;
@@ -32,15 +28,13 @@ public sealed class BenchItemDefTests
     }
 
     [Fact]
-    public void IsBenchItemDef_IsTrue_ForBench()
-    {
+    public void IsBenchItemDef_IsTrue_ForBench() {
         ItemDef sut = new BenchItemDef("workbench", 89, 104);
         _ = (sut is BenchItemDef).Should().BeTrue();
     }
 
     [Fact]
-    public void IsPlaceableItemDef_IsTrue_ForBench()
-    {
+    public void IsPlaceableItemDef_IsTrue_ForBench() {
         ItemDef sut = new BenchItemDef("workbench", 89, 104);
         _ = (sut is PlaceableItemDef).Should().BeTrue();
     }

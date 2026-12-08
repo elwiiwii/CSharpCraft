@@ -2,8 +2,7 @@ using CSharpCraft.PcraftBase.Menu;
 
 namespace CSharpCraft.PcraftBase.Data;
 
-internal sealed class PlayerEntity : CharacterEntity
-{
+internal sealed class PlayerEntity : CharacterEntity {
     internal F32 Stam { get; set; } = F32.Zero;
     internal F32 Lstam { get; set; } = F32.Zero;
     internal F32 Llife { get; set; } = F32.Zero;

@@ -13,20 +13,17 @@ using Xunit;
 namespace CSharpCraft.Tests.PcraftBase.Update;
 
 [Collection("Fna")]
-public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
-{
+public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable {
     private TempMusicDirectory? _musicDir;
     private string? _sfxDir;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _musicDir?.Dispose();
         if (_sfxDir is not null && Directory.Exists(_sfxDir))
             Directory.Delete(_sfxDir, recursive: true);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -38,8 +35,7 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
         public IReadOnlyList<SfxPack> Sfx => [new SfxPack("test", "pcraft_og_")];
     }
 
-    private GameOrchestrator BuildOrchestrator(IInputManager? input = null)
-    {
+    private GameOrchestrator BuildOrchestrator(IInputManager? input = null) {
         _musicDir = FnaFixture.CreateTempMusicDirectory(
             "s0.ogg", "s1.ogg", "s2.ogg", "s3.ogg", "s4.ogg");
         _sfxDir = FnaFixture.CreateTempSfxDirectory(
@@ -76,8 +72,7 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AdvancesPlayerPosition_ByDxDy()
-    {
+    public void Update_AdvancesPlayerPosition_ByDxDy() {
         // dx,dy = reflectcol(plx,ply,dx,dy,isfree,0) -> plx+=dx; ply+=dy
         // With null level every tile is GrWater (passable) -> reflectcol passes through unchanged.
         using GameOrchestrator orch = BuildOrchestrator();
@@ -98,13 +93,11 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SmoothsLlife_TowardPlife_ByOnePerFrame()
-    {
+    public void Update_SmoothsLlife_TowardPlife_ByOnePerFrame() {
         // llife += max(-1, min(1, plife-llife))
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Life = F32.FromInt(100),
             Llife = F32.Zero
         };
@@ -117,13 +110,11 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_SmoothsLstam_TowardPstam_ByOnePerFrame()
-    {
+    public void Update_SmoothsLstam_TowardPstam_ByOnePerFrame() {
         // lstam += max(-1, min(1, pstam-lstam))
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Stam = F32.FromInt(100),
             Lstam = F32.Zero
         };
@@ -141,13 +132,11 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_IncrementsStamina_WhenBelowMax()
-    {
+    public void Update_IncrementsStamina_WhenBelowMax() {
         // if pstam<100: pstam = min(100, pstam+1)
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Stam = F32.FromInt(50)
         };
         Level level = new(0, 0, 8, 8, LevelTheme.Surface);
@@ -159,13 +148,11 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotExceedMaxStamina()
-    {
+    public void Update_DoesNotExceedMaxStamina() {
         // pstam=100 -> stays 100, no regen
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Stam = F32.FromInt(100)
         };
         Level level = new(0, 0, 8, 8, LevelTheme.Surface);
@@ -182,13 +169,11 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_DecrementsBanim_WhenAboveZero()
-    {
+    public void Update_DecrementsBanim_WhenAboveZero() {
         // if banim>0: banim -= 1
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Banim = F32.FromInt(5)
         };
         Level level = new(0, 0, 8, 8, LevelTheme.Surface);
@@ -200,14 +185,12 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotChangeBanim_WhenAtZero()
-    {
+    public void Update_DoesNotChangeBanim_WhenAtZero() {
         // banim=0 -> stays 0; the btn(5) block only triggers with canAct=true and btn(5) pressed
         FakeInputManager fakeInput = new();
         using GameOrchestrator orch = BuildOrchestrator(fakeInput);
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Banim = F32.Zero
         };
         Level level = new(0, 0, 8, 8, LevelTheme.Surface);
@@ -224,14 +207,12 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AdvancesGameTime_ByOneThirtieth()
-    {
+    public void Update_AdvancesGameTime_ByOneThirtieth() {
         // time += 1/30
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
-        Level level = new(0, 0, 8, 8, LevelTheme.Surface)
-        {
+        Level level = new(0, 0, 8, 8, LevelTheme.Surface) {
             Time = F32.Zero
         };
 
@@ -247,14 +228,12 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ClearsBlock5_WhenBtn5NotHeld()
-    {
+    public void Update_ClearsBlock5_WhenBtn5NotHeld() {
         // if not btn(5) then block5=false
         FakeInputManager fakeInput = new();
         using GameOrchestrator orch = BuildOrchestrator(fakeInput);
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Block5 = true
         };
         Level level = new(0, 0, 8, 8, LevelTheme.Surface);
@@ -271,15 +250,13 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SetsCurMenu_ToMenuInvent_WhenBtnp4()
-    {
+    public void Update_SetsCurMenu_ToMenuInvent_WhenBtnp4() {
         // Btnp(PicoButton.Secondary) opens inventory menu
         FakeInputManager fakeInput = new();
         fakeInput.PressOnce(5);
         using GameOrchestrator orch = BuildOrchestrator(fakeInput);
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Life = F32.FromInt(10)
         };
         Level level = new(0, 0, 8, 8, LevelTheme.Surface);
@@ -297,13 +274,11 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SetsCurMenu_ToDeathMenu_WhenPlifeZero()
-    {
+    public void Update_SetsCurMenu_ToDeathMenu_WhenPlifeZero() {
         // if plife<=0: curmenu=deathmenu
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Life = F32.Zero
         };
         Level level = new(0, 0, 8, 8, LevelTheme.Surface);
@@ -320,15 +295,13 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ReducesEnemyLife_WhenBtn5PressedWithNearEnemies()
-    {
+    public void Update_ReducesEnemyLife_WhenBtn5PressedWithNearEnemies() {
         // banim==0 and pstam>0 and canact and nearenemies>0 -> e.life -= pow/#nearenemies (pow=1 by default)
         FakeInputManager fakeInput = new();
         fakeInput.SetBtn(4, true);
         using GameOrchestrator orch = BuildOrchestrator(fakeInput);
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Banim = F32.Zero,
             Stam = F32.FromInt(60)
         };
@@ -344,15 +317,13 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_RemovesEnemy_FromEnemiesList_WhenKilledByAttack()
-    {
+    public void Update_RemovesEnemy_FromEnemiesList_WhenKilledByAttack() {
         // e.life <= 0 -> del(enemies, e)
         FakeInputManager fakeInput = new();
         fakeInput.SetBtn(4, true);
         using GameOrchestrator orch = BuildOrchestrator(fakeInput);
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Banim = F32.Zero,
             Stam = F32.FromInt(60)
         };
@@ -369,15 +340,13 @@ public sealed class PlayerActionUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotAttack_WhenBanimAboveZero()
-    {
+    public void Update_DoesNotAttack_WhenBanimAboveZero() {
         // banim>0 -> attack block skipped; enemy life unchanged
         FakeInputManager fakeInput = new();
         fakeInput.SetBtn(4, true);
         using GameOrchestrator orch = BuildOrchestrator(fakeInput);
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Banim = F32.FromInt(3),
             Stam = F32.FromInt(60)
         };

@@ -9,34 +9,27 @@ namespace CSharpCraft.PcraftFilter;
 /// (14px per tile). Reuses all sprite index and blending logic from
 /// <see cref="PcraftPreview.PreviewDrawer"/> without requiring the map work-area.
 /// </summary>
-internal static class FilterPreviewDrawer
-{
+internal static class FilterPreviewDrawer {
     private const int GridSize = 64; // render [0..63] only; index 64 is OOB
     private const int CellPx = 7;  // dest pixels per 8×8 sprite cell
     private const int TilePx = CellPx * 2; // dest pixels per 16×16 tile
 
-    internal static void Draw(SampleResult result, int offsetX, int offsetY)
-    {
+    internal static void Draw(SampleResult result, int offsetX, int offsetY) {
         int[,] tiles = result.Tiles;
 
         // Background
-        for (int ti = 0; ti < GridSize; ti++)
-        {
-            for (int tj = 0; tj < GridSize; tj++)
-            {
+        for (int ti = 0; ti < GridSize; ti++) {
+            for (int tj = 0; tj < GridSize; tj++) {
                 int tId = tiles[ti, tj];
                 int bx = offsetX + (ti * TilePx);
                 int by = offsetY + (tj * TilePx);
 
-                if (tId is 1 or 11)
-                {
+                if (tId is 1 or 11) {
                     SsprCell(RndSand(ti, tj, result.RndWat), bx, by);
                     SsprCell(RndSand(ti + 0.5, tj, result.RndWat), bx + CellPx, by);
                     SsprCell(RndSand(ti, tj + 0.5, result.RndWat), bx, by + CellPx);
                     SsprCell(RndSand(ti + 0.5, tj + 0.5, result.RndWat), bx + CellPx, by + CellPx);
-                }
-                else
-                {
+                } else {
                     int b = SpriteBase(tId);
                     bool u = SameGroup(tiles, ti, tj - 1, tId);
                     bool d = SameGroup(tiles, ti, tj + 1, tId);
@@ -62,10 +55,8 @@ internal static class FilterPreviewDrawer
 
         // Trees
         PcraftServices.SetPal(PcraftData.TileTree.SpritePal!);
-        for (int ti = 0; ti < GridSize; ti++)
-        {
-            for (int tj = 0; tj < GridSize; tj++)
-            {
+        for (int ti = 0; ti < GridSize; ti++) {
+            for (int tj = 0; tj < GridSize; tj++) {
                 if (tiles[ti, tj] != 4) continue;
 
                 int bx = offsetX + (ti * TilePx);
@@ -80,10 +71,8 @@ internal static class FilterPreviewDrawer
         Pico8.Pal();
 
         // Hole
-        for (int ti = 0; ti < GridSize; ti++)
-        {
-            for (int tj = 0; tj < GridSize; tj++)
-            {
+        for (int ti = 0; ti < GridSize; ti++) {
+            for (int tj = 0; tj < GridSize; tj++) {
                 if (tiles[ti, tj] != 11) continue;
 
                 int bx = offsetX + (ti * TilePx);
@@ -110,29 +99,24 @@ internal static class FilterPreviewDrawer
     // Sspr helper: draws sprite N scaled to CellPx × CellPx at (destX, destY).
     // -----------------------------------------------------------------------
 
-    private static void SsprCell(int n, int destX, int destY)
-    {
+    private static void SsprCell(int n, int destX, int destY) {
         Pico8.Sspr(n % 16 * 8, n / 16.0 * 8, 8, 8, destX, destY, CellPx, CellPx);
     }
 
-    private static int SpriteBase(int tileId)
-    {
+    private static int SpriteBase(int tileId) {
         return tileId switch { 0 => 26, 3 => 21, _ => 16 };
     }
 
-    private static bool SameGroup(int[,] tiles, int ti, int tj, int tileId)
-    {
+    private static bool SameGroup(int[,] tiles, int ti, int tj, int tileId) {
         if (ti < 0 || ti >= GridSize || tj < 0 || tj >= GridSize) return true;
-        static int Group(int id)
-        {
+        static int Group(int id) {
             return id switch { 0 => 0, 1 => 1, 11 => 1, 3 => 3, _ => 2 };
         }
 
         return Group(tiles[ti, tj]) == Group(tileId);
     }
 
-    private static F32 WatVal(double i, double j, double[,] rndWat)
-    {
+    private static F32 WatVal(double i, double j, double[,] rndWat) {
         int xi = (int)(i * 2 % 16);
         int yj = (int)(j * 2 % 16);
         if (xi < 0) xi += 16;
@@ -140,18 +124,15 @@ internal static class FilterPreviewDrawer
         return F32.FromDouble(rndWat[xi, yj]);
     }
 
-    private static int RndCenter(double i, double j, double[,] rndWat)
-    {
+    private static int RndCenter(double i, double j, double[,] rndWat) {
         return (F32.FloorToInt(WatVal(i, j, rndWat) / F32.FromInt(34)) + 18) % 20;
     }
 
-    private static int RndSand(double i, double j, double[,] rndWat)
-    {
+    private static int RndSand(double i, double j, double[,] rndWat) {
         return F32.FloorToInt(WatVal(i, j, rndWat) / F32.FromInt(34)) + 1;
     }
 
-    private static int RndTree(double i, double j, double[,] rndWat)
-    {
+    private static int RndTree(double i, double j, double[,] rndWat) {
         return F32.FloorToInt(WatVal(i, j, rndWat) / F32.FromInt(51)) * 32;
     }
 }

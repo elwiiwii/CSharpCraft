@@ -6,8 +6,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace CSharpCraft.Credits;
 
-public class CreditsScene : IScene, IDisposable
-{
+public class CreditsScene : IScene, IDisposable {
     public string SceneName => @"credits";
     public double Fps { get => 60.0; }
     public (int w, int h) Resolution { get => (128, 128); }
@@ -17,8 +16,7 @@ public class CreditsScene : IScene, IDisposable
     private (int hor, int ver) menuSelected;
     private KeyboardState prevState;
 
-    public void Init(Pico8Functions pico8)
-    {
+    public void Init(Pico8Functions pico8) {
         p8 = pico8;
 
         menuSelected = (0, 0);
@@ -26,8 +24,7 @@ public class CreditsScene : IScene, IDisposable
 
         credits = new();
 
-        CreditsItem nusan = new()
-        {
+        CreditsItem nusan = new() {
             Name = "nusan",
             Description = new(),
             Links = new()
@@ -42,8 +39,7 @@ public class CreditsScene : IScene, IDisposable
         nusan.Links.Add(("Website", "https://linktr.ee/poticogames"));
         credits.Add(nusan);
 
-        CreditsItem lexaloffle = new()
-        {
+        CreditsItem lexaloffle = new() {
             Name = "lexaloffle",
             Description = new(),
             Links = new()
@@ -68,8 +64,7 @@ public class CreditsScene : IScene, IDisposable
         //mcsrRanked.Links.Add(("MCSRranked", "https://mcsrranked.com/"));
         //credits.Add(mcsrRanked);
 
-        CreditsItem ellie = new()
-        {
+        CreditsItem ellie = new() {
             Name = "ellie",
             Description = new(),
             Links = new()
@@ -81,8 +76,7 @@ public class CreditsScene : IScene, IDisposable
         ellie.Links.Add(("Github", "https://github.com/elwiiwii"));
         credits.Add(ellie);
 
-        CreditsItem holoknight = new()
-        {
+        CreditsItem holoknight = new() {
             Name = "holoknight",
             Description = new(),
             Links = new()
@@ -95,8 +89,7 @@ public class CreditsScene : IScene, IDisposable
         holoknight.Links.Add(("Discord", "@holoknight"));
         credits.Add(holoknight);
 
-        CreditsItem cassie = new()
-        {
+        CreditsItem cassie = new() {
             Name = "cassie",
             Description = new(),
             Links = new()
@@ -110,8 +103,7 @@ public class CreditsScene : IScene, IDisposable
         credits.Add(cassie);
     }
 
-    public void Update()
-    {
+    public void Update() {
         KeyboardState state = Keyboard.GetState();
 
         if (p8.Btnp(0)) { menuSelected.hor -= 1; }
@@ -122,14 +114,10 @@ public class CreditsScene : IScene, IDisposable
         menuSelected.ver = GeneralFunctions.Loop(menuSelected.ver, credits.Count);
         menuSelected.hor = GeneralFunctions.Loop(menuSelected.hor, credits[menuSelected.ver].Links.Count + 1);
 
-        if ((state.IsKeyDown(Keys.Enter) && !prevState.IsKeyDown(Keys.Enter)) || p8.Btnp(4) || p8.Btnp(5))
-        {
-            if (menuSelected.hor == 0)
-            {
+        if ((state.IsKeyDown(Keys.Enter) && !prevState.IsKeyDown(Keys.Enter)) || p8.Btnp(4) || p8.Btnp(5)) {
+            if (menuSelected.hor == 0) {
                 menuSelected.hor = 1;
-            }
-            else
-            {
+            } else {
                 OpenBrowser.OpenUrl(credits[menuSelected.ver].Links[menuSelected.hor - 1].link);
             }
         }
@@ -137,8 +125,7 @@ public class CreditsScene : IScene, IDisposable
         prevState = state;
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         p8.Cls(1);
 
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
@@ -153,21 +140,15 @@ public class CreditsScene : IScene, IDisposable
         int ystart = 40;
         int ypos = 0;
         int yoff = 0;
-        foreach (CreditsItem item in credits)
-        {
-            if (ypos / 9 == menuSelected.ver)
-            {
-                if (!(ypos == 0))
-                {
+        foreach (CreditsItem item in credits) {
+            if (ypos / 9 == menuSelected.ver) {
+                if (!(ypos == 0)) {
                     yoff += item_gap;
                 }
 
-                if (menuSelected.hor == 0)
-                {
+                if (menuSelected.hor == 0) {
                     p8.Print(">", 0, ystart + (menuSelected.ver * 9) + yoff, 7);
-                }
-                else
-                {
+                } else {
                     Vector2 position2 = new((xstart + credits[menuSelected.ver].Name.Length * 4 + (menuSelected.hor - 1) * 8 + icon_gap) * p8.Cell.Width, (ystart - 5 + menuSelected.ver * 9 + yoff) * p8.Cell.Height);
                     p8.Batch.Draw(p8.TextureDictionary["ArrowV"], position2, null, p8.Colors[7], 0, Vector2.Zero, size, SpriteEffects.None, 0);
                     p8.Print(credits[menuSelected.ver].Links[menuSelected.hor - 1].link.Replace("https://", ""),
@@ -180,20 +161,17 @@ public class CreditsScene : IScene, IDisposable
             p8.Print(item.Name, xstart, ypos + yoff + ystart, 7);
 
             int xpos = 0;
-            foreach ((string type , string link) icon in item.Links)
-            {
+            foreach ((string type, string link) icon in item.Links) {
                 Vector2 position = new((xstart + item.Name.Length * 4 + xpos + icon_gap - 1) * p8.Cell.Width, (ypos + yoff + ystart - 1) * p8.Cell.Height);
                 p8.Batch.Draw(p8.TextureDictionary[icon.type], position, null, Color.White, 0, Vector2.Zero, halfsize, SpriteEffects.None, 0);
                 xpos += 8;
             }
 
-            if (ypos / 9 == menuSelected.ver)
-            {
+            if (ypos / 9 == menuSelected.ver) {
                 ypos += 4;
 
                 int linecount = 6;
-                foreach (string line in item.Description)
-                {
+                foreach (string line in item.Description) {
                     p8.Print(line,
                         xstart + description_indent,
                         ypos + yoff + linecount + ystart - 1,
@@ -214,8 +192,7 @@ public class CreditsScene : IScene, IDisposable
     public string MapData => @"";
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
 
     }
 

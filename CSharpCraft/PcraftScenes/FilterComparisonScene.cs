@@ -9,8 +9,7 @@ using PSharp8.Scene;
 
 namespace CSharpCraft.PcraftScenes;
 
-internal class FilterComparisonScene : PcraftSceneBase
-{
+internal class FilterComparisonScene : PcraftSceneBase {
     public override string Name => "Filter Comparison";
 
     // Layout constants
@@ -34,8 +33,7 @@ internal class FilterComparisonScene : PcraftSceneBase
     private bool _dirty = true;
     private bool _previewDirty = true;
 
-    public override void Init(ISceneSetup setup)
-    {
+    public override void Init(ISceneSetup setup) {
         // Don't call base.Init() — no game session, music, or player needed.
         setup.Resolution = ((MapPx * 2) + 12, FooterY + 10);
         _seed = 0L;
@@ -43,19 +41,16 @@ internal class FilterComparisonScene : PcraftSceneBase
         _previewDirty = true;
     }
 
-    public override void Update()
-    {
+    public override void Update() {
         if (_dirty) Regenerate();
 
-        if (Pico8.Btnp(PicoButton.Primary) || Pico8.Btnp(PicoButton.Secondary))
-        {
+        if (Pico8.Btnp(PicoButton.Primary) || Pico8.Btnp(PicoButton.Secondary)) {
             _seed = Random.Shared.NextInt64();
             _dirty = true;
         }
     }
 
-    public override void Draw()
-    {
+    public override void Draw() {
         if (_baseline is null || _filtered is null) return;
         if (!_previewDirty) return;
 
@@ -75,8 +70,7 @@ internal class FilterComparisonScene : PcraftSceneBase
         _previewDirty = false;
     }
 
-    private void Regenerate()
-    {
+    private void Regenerate() {
         _baseline = PcraftWorldSampler.Sample(_seed, radius: 32,
             forceCenterX: 32, forceCenterY: 32);
         _filtered = FilteredWorldSampler.Sample(_seed, radius: 32, _filters,

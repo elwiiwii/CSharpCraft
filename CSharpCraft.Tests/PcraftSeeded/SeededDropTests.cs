@@ -6,15 +6,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftSeeded;
 
-public sealed class SeededServicesDropTests
-{
+public sealed class SeededServicesDropTests {
     // --------------------------------------------------------------------------
     #region Determinism
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void OnAddItem_ProducesSameDrops_GivenSameSeedAndHarvestOrder()
-    {
+    public void OnAddItem_ProducesSameDrops_GivenSameSeedAndHarvestOrder() {
         List<Entity> entities1 = [];
         SeededServices svc1 = new(masterSeed: 42L);
         PcraftServices.AddItem(PcraftData.Wood, 2, 2, F32.FromInt(32), F32.FromInt(32), entities1, dropChance: 1.0);
@@ -25,8 +23,7 @@ public sealed class SeededServicesDropTests
 
         entities1.Should().HaveCount(entities2.Count);
 
-        for (int i = 0; i < entities1.Count; i++)
-        {
+        for (int i = 0; i < entities1.Count; i++) {
             DroppedItemEntity d1 = (DroppedItemEntity)entities1[i];
             DroppedItemEntity d2 = (DroppedItemEntity)entities2[i];
 
@@ -44,8 +41,7 @@ public sealed class SeededServicesDropTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void OnAddItem_WoodHarvestIndex_IsUnaffectedBy_StoneHarvests()
-    {
+    public void OnAddItem_WoodHarvestIndex_IsUnaffectedBy_StoneHarvests() {
         // svc1: harvest Wood at index 0 for Wood
         List<Entity> entities1 = [];
         SeededServices svc1 = new(masterSeed: 42L);
@@ -64,8 +60,7 @@ public sealed class SeededServicesDropTests
         entities1.Should().HaveCount(entities2.Count,
             because: "Wood harvest counter must be independent of Stone harvest counter");
 
-        for (int i = 0; i < entities1.Count; i++)
-        {
+        for (int i = 0; i < entities1.Count; i++) {
             DroppedItemEntity d1 = (DroppedItemEntity)entities1[i];
             DroppedItemEntity d2 = (DroppedItemEntity)entities2[i];
 
@@ -82,8 +77,7 @@ public sealed class SeededServicesDropTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void OnAddItem_ProducesDifferentDrops_GivenDifferentNonGenSeeds()
-    {
+    public void OnAddItem_ProducesDifferentDrops_GivenDifferentNonGenSeeds() {
         List<Entity> entities1 = [];
         SeededServices svc1 = new(masterSeed: 42L, nonGenSeed: 100L);
         PcraftServices.AddItem(PcraftData.Wood, 2, 2, F32.FromInt(32), F32.FromInt(32), entities1, dropChance: 1.0);
@@ -104,8 +98,7 @@ public sealed class SeededServicesDropTests
     }
 
     [Fact]
-    public void OnAddItem_ProducesDifferentDrops_WhenNonGenSeedDiffersFromWorldSeed()
-    {
+    public void OnAddItem_ProducesDifferentDrops_WhenNonGenSeedDiffersFromWorldSeed() {
         // svc1: nonGenSeed defaults to masterSeed (42L)
         List<Entity> entities1 = [];
         SeededServices svc1 = new(masterSeed: 42L);
@@ -134,14 +127,12 @@ public sealed class SeededServicesDropTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void OnAddItem_DropsApproximately30Percent_GivenDropChance0Point3()
-    {
+    public void OnAddItem_DropsApproximately30Percent_GivenDropChance0Point3() {
         int nonEmptyCount = 0;
 
-        for (int i = 0; i < 300; i++)
-        {
+        for (int i = 0; i < 300; i++) {
             List<Entity> entities = [];
-        SeededServices svc = new(masterSeed: (long)i);
+            SeededServices svc = new(masterSeed: (long)i);
             PcraftServices.AddItem(PcraftData.Apple, 1, 1, F32.FromInt(32), F32.FromInt(32), entities, dropChance: 0.3);
             if (entities.Count > 0)
                 nonEmptyCount++;
@@ -158,8 +149,7 @@ public sealed class SeededServicesDropTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void OnAddItem_MirrorsDrop_WhenFacingChangesBy0Point5()
-    {
+    public void OnAddItem_MirrorsDrop_WhenFacingChangesBy0Point5() {
         // hitX=32, hitY=32 → tileX=32/8=4 * 8+8 = ... tile centre = (tileX*8+8, tileY*8+8)
         // With tileX = floor(32/8) = 4, tileY = floor(32/8) = 4:
         // tile centre = (4*8+8, 4*8+8) = (40, 40) → mirror axis at x=40, y=40
@@ -177,8 +167,7 @@ public sealed class SeededServicesDropTests
         entities1.Should().HaveCount(entities2.Count,
             because: "mirrored drop must produce same number of entities");
 
-        for (int i = 0; i < entities1.Count; i++)
-        {
+        for (int i = 0; i < entities1.Count; i++) {
             DroppedItemEntity d1 = (DroppedItemEntity)entities1[i];
             DroppedItemEntity d2 = (DroppedItemEntity)entities2[i];
 
@@ -188,7 +177,7 @@ public sealed class SeededServicesDropTests
                 because: "drops must mirror through tile-centre y=40 when facing changes by 0.5 (item {0})", i);
         }
     }
-    
+
     // --------------------------------------------------------------------------
     #endregion
     // --------------------------------------------------------------------------
@@ -205,10 +194,8 @@ public sealed class SeededServicesDropTests
     [InlineData("gold", 120)]  // SeedMixer.Combine(99L, HashString("gold"), 0) → rng seed  1976284451
     [InlineData("gem", 128)]   // SeedMixer.Combine(99L, HashString("gem"),  0) → rng seed  2082340032
     public void OnAddItem_Timer_MatchesGoldenValue_GivenKnownNonGenSeedAndMaterial(
-        string materialName, int expectedTimer)
-    {
-        ItemDef mat = materialName switch
-        {
+        string materialName, int expectedTimer) {
+        ItemDef mat = materialName switch {
             "sand" => PcraftData.Sand,
             "iron" => PcraftData.Iron,
             "gold" => PcraftData.Gold,

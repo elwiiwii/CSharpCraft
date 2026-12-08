@@ -1,7 +1,6 @@
 ﻿namespace CSharpCraft.Pico8;
 
-public interface IScene
-{
+public interface IScene {
     string SceneName { get; }
     double Fps { get; }
     (int w, int h) Resolution { get; }

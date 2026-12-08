@@ -3,8 +3,7 @@ using PSharp8.Scene;
 
 namespace CSharpCraft.MenuShared;
 
-internal abstract class MenuSceneBase : IScene
-{
+internal abstract class MenuSceneBase : IScene {
     public abstract string Name { get; }
 
     public abstract string SpritesPath { get; }

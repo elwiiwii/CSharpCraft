@@ -9,8 +9,7 @@ namespace CSharpCraft.Tests.MenuShared;
 /// One control's hover state and hit region. The region covers the label as well as the sprite, so
 /// clicking the text activates the control.
 /// </summary>
-public sealed class MenuButtonTests
-{
+public sealed class MenuButtonTests {
     private static MenuButtonDef DefWithLabel()
         => new(Icon: MenuSpritePair.SameSize(0, 0, 16, 0, 16, 16),
                DestX: 0,
@@ -24,8 +23,7 @@ public sealed class MenuButtonTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenDefIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenDefIsNull() {
         var act = () => new MenuButton(null!);
 
         act.Should().Throw<ArgumentNullException>().WithParameterName("def");
@@ -38,24 +36,21 @@ public sealed class MenuButtonTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Depth_IsPositive_InsideTheSprite()
-    {
+    public void Depth_IsPositive_InsideTheSprite() {
         var sut = new MenuButton(DefWithLabel());
 
         sut.Depth(new Vector2(8, 8)).Should().BePositive();
     }
 
     [Fact]
-    public void Depth_IsPositive_OverTheLabel()
-    {
+    public void Depth_IsPositive_OverTheLabel() {
         var sut = new MenuButton(DefWithLabel());
 
         sut.Depth(new Vector2(8, 23)).Should().BePositive();
     }
 
     [Fact]
-    public void Depth_IsNegative_OutsideTheSpriteAndLabel()
-    {
+    public void Depth_IsNegative_OutsideTheSpriteAndLabel() {
         var sut = new MenuButton(DefWithLabel());
 
         sut.Depth(new Vector2(-40, -40)).Should().BeNegative();
@@ -68,14 +63,12 @@ public sealed class MenuButtonTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Hover_StartsAtZero()
-    {
+    public void Hover_StartsAtZero() {
         new MenuButton(DefWithLabel()).Hover.Should().Be(0f);
     }
 
     [Fact]
-    public void Update_RampsHoverTowardsOne_WhileHovered()
-    {
+    public void Update_RampsHoverTowardsOne_WhileHovered() {
         var sut = new MenuButton(DefWithLabel());
 
         sut.Update(hovered: true);
@@ -84,8 +77,7 @@ public sealed class MenuButtonTests
     }
 
     [Fact]
-    public void Update_DoesNotMoveHover_ForADisabledControl()
-    {
+    public void Update_DoesNotMoveHover_ForADisabledControl() {
         var def = DefWithLabel() with { IsEnabled = false };
         var sut = new MenuButton(def);
 
@@ -95,8 +87,7 @@ public sealed class MenuButtonTests
     }
 
     [Fact]
-    public void Update_UnRampsHover_WhenTheCursorLeaves()
-    {
+    public void Update_UnRampsHover_WhenTheCursorLeaves() {
         var sut = new MenuButton(DefWithLabel());
         sut.Update(hovered: true);
 

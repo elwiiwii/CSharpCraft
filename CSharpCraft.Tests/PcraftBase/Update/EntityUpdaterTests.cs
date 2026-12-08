@@ -13,20 +13,17 @@ using Xunit;
 namespace CSharpCraft.Tests.PcraftBase.Update;
 
 [Collection("Fna")]
-public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
-{
+public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable {
     private TempMusicDirectory? _musicDir;
     private string? _sfxDir;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _musicDir?.Dispose();
         if (_sfxDir is not null && Directory.Exists(_sfxDir))
             Directory.Delete(_sfxDir, recursive: true);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -38,8 +35,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
         public IReadOnlyList<SfxPack> Sfx => [new SfxPack("test", "pcraft_og_")];
     }
 
-    private GameOrchestrator BuildOrchestrator(IInputManager? input = null)
-    {
+    private GameOrchestrator BuildOrchestrator(IInputManager? input = null) {
         _musicDir = FnaFixture.CreateTempMusicDirectory(
             "s0.ogg", "s1.ogg", "s2.ogg", "s3.ogg", "s4.ogg");
         _sfxDir = FnaFixture.CreateTempSfxDirectory(
@@ -76,8 +72,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AdvancesEntityPosition_ByVelocity()
-    {
+    public void Update_AdvancesEntityPosition_ByVelocity() {
         // e.x += e.vx; e.y += e.vy
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -95,8 +90,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DampensVelocity_ByFrictionFactor()
-    {
+    public void Update_DampensVelocity_ByFrictionFactor() {
         // e.vx *= 0.95; e.vy *= 0.95
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -119,8 +113,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_RemovesEntity_WhenTimerExpiresBelow1()
-    {
+    public void Update_RemovesEntity_WhenTimerExpiresBelow1() {
         // if e.timer and e.timer<1 then del(entities,e)
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -137,8 +130,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DecrementTimer_WhenAbove1()
-    {
+    public void Update_DecrementTimer_WhenAbove1() {
         // if(e.timer) e.timer-=1
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -160,8 +152,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AddsItemToInventory_WhenPickupEntityNearPlayer()
-    {
+    public void Update_AddsItemToInventory_WhenPickupEntityNearPlayer() {
         // GiveItem entity within dist<5 and timer<115 → additeminlist(invent, ...) + remove entity
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -180,8 +171,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotPickUp_WhenPickupEntityFarFromPlayer()
-    {
+    public void Update_DoesNotPickUp_WhenPickupEntityFarFromPlayer() {
         // dist >= 5 → item stays on ground
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -204,8 +194,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ReturnsCanActTrue_WhenNoInteraction()
-    {
+    public void Update_ReturnsCanActTrue_WhenNoInteraction() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -223,8 +212,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SetsCurMenu_ToChestMenu_WhenBtn5AndNearChestEntity()
-    {
+    public void Update_SetsCurMenu_ToChestMenu_WhenBtn5AndNearChestEntity() {
         // When pressing Btn5 near a chest entity (without PickupTool equipped),
         // EntityUpdater should open a ChestMenu with the player's inventory.
         FakeInputManager fakeInput = new();
@@ -244,8 +232,7 @@ public sealed class EntityUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_SetsCurMenu_ToCraftingMenu_WhenBtn5AndNearCraftBenchEntity()
-    {
+    public void Update_SetsCurMenu_ToCraftingMenu_WhenBtn5AndNearCraftBenchEntity() {
         // When pressing Btn5 near a crafting bench entity (without PickupTool equipped),
         // EntityUpdater should open a CraftingMenu with the bench's recipe list.
         List<Recipe> recipes = [];

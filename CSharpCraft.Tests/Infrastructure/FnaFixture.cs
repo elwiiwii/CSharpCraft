@@ -9,12 +9,10 @@ namespace CSharpCraft.Tests.Infrastructure;
 /// initializing the graphics subsystem. Shared across all tests in the
 /// "Fna" collection.
 /// </summary>
-public sealed class FnaFixture : IDisposable
-{
+public sealed class FnaFixture : IDisposable {
     private readonly TestGame _game;
 
-    public FnaFixture()
-    {
+    public FnaFixture() {
         ConfigureGraphicsBackend();
 
         _game = new TestGame();
@@ -25,8 +23,7 @@ public sealed class FnaFixture : IDisposable
     public GraphicsDeviceManager GraphicsDeviceManager => _game.GraphicsDeviceManager;
     public GameWindow Window => _game.Window;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _game.Dispose();
     }
 
@@ -34,16 +31,14 @@ public sealed class FnaFixture : IDisposable
     /// Creates a temporary directory containing a minimal silent WAV file for each base name.
     /// The caller is responsible for deleting the directory when done.
     /// </summary>
-    public static string CreateTempSfxDirectory(params string[] sfxBaseNames)
-    {
+    public static string CreateTempSfxDirectory(params string[] sfxBaseNames) {
         string dir = Directory.CreateTempSubdirectory("cscraft_test_sfx_").FullName;
         foreach (string name in sfxBaseNames)
             CreateSilentWavFile(Path.Combine(dir, name + ".wav"));
         return dir;
     }
 
-    private static void CreateSilentWavFile(string path)
-    {
+    private static void CreateSilentWavFile(string path) {
         // 16-bit mono PCM WAV, 100ms silence at 44100 Hz (4410 samples)
         const int sampleRate = 44100;
         const int sampleCount = 4410;
@@ -69,8 +64,7 @@ public sealed class FnaFixture : IDisposable
     /// Creates a temporary directory containing a silent OGG file for each requested filename.
     /// The directory is cleaned up when the returned <see cref="TempMusicDirectory"/> is disposed.
     /// </summary>
-    public static TempMusicDirectory CreateTempMusicDirectory(params string[] filenames)
-    {
+    public static TempMusicDirectory CreateTempMusicDirectory(params string[] filenames) {
         string dir = Directory.CreateTempSubdirectory("cscraft_test_music_").FullName;
         string silentOgg = Path.Combine(AppContext.BaseDirectory, "TestAssets", "silent.ogg");
 
@@ -80,8 +74,7 @@ public sealed class FnaFixture : IDisposable
         return new TempMusicDirectory(dir);
     }
 
-    private static void ConfigureGraphicsBackend()
-    {
+    private static void ConfigureGraphicsBackend() {
         Environment.SetEnvironmentVariable("FNA_PLATFORM_BACKEND", "SDL3");
         Environment.SetEnvironmentVariable("FNA_NO_OPENGL_INTERCEPTION", "1");
         Environment.SetEnvironmentVariable("FNA3D_FORCE_DRIVER", "SDLGPU");
@@ -93,34 +86,28 @@ public sealed class FnaFixture : IDisposable
         _ = SDL.SDL_SetHintWithPriority("SDL_GPU_DRIVER", "vulkan", SDL.SDL_HintPriority.SDL_HINT_OVERRIDE);
     }
 
-    private sealed class TestGame : Game
-    {
+    private sealed class TestGame : Game {
         public GraphicsDeviceManager GraphicsDeviceManager { get; }
 
-        public TestGame()
-        {
+        public TestGame() {
             GraphicsDeviceManager = new GraphicsDeviceManager(this);
         }
 
-        protected override void Initialize()
-        {
+        protected override void Initialize() {
             base.Initialize();
             Exit();
         }
     }
 }
 
-public sealed class TempMusicDirectory : IDisposable
-{
+public sealed class TempMusicDirectory : IDisposable {
     public string Path { get; }
 
-    internal TempMusicDirectory(string path)
-    {
+    internal TempMusicDirectory(string path) {
         Path = path;
     }
 
-    public void Dispose()
-    {
+    public void Dispose() {
         if (Directory.Exists(Path))
             Directory.Delete(Path, recursive: true);
     }

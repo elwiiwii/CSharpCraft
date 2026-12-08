@@ -1,7 +1,6 @@
 ﻿namespace CSharpCraft;
 
-public class ButtonNames
-{
+public class ButtonNames {
     public static readonly Dictionary<string, string> buttonNames = new()
     {
         { "DPadUp", "dpad u" },

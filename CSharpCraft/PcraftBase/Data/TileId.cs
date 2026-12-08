@@ -1,7 +1,6 @@
 namespace CSharpCraft.PcraftBase.Data;
 
-internal enum TileId
-{
+internal enum TileId {
     Water = 0,
     Sand = 1,
     Grass = 2,

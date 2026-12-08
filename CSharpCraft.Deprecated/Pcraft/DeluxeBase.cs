@@ -3,8 +3,7 @@ using FixMath;
 
 namespace CSharpCraft.Pcraft;
 
-public abstract class DeluxeBase : IScene, IDisposable
-{
+public abstract class DeluxeBase : IScene, IDisposable {
     public abstract string SceneName { get; }
     public double Fps { get => 30.0; }
     public (int w, int h) Resolution { get => (128, 128); }
@@ -40,29 +39,29 @@ public abstract class DeluxeBase : IScene, IDisposable
 
     private static readonly string[] pwrNames = ["wood", "stone", "iron", "gold", "gem"];
     private static readonly int[][] pwrPal = [[2, 2, 4, 4], [5, 2, 4, 13], [13, 5, 13, 6], [9, 2, 9, 10], [13, 2, 14, 12]];
-    
+
     private static readonly Material haxe = Item("haxe", 98);
     private static readonly Material sword = Item("sword", 99);
     private static readonly Material scythe = Item("scythe", 100);
     private static readonly Material shovel = Item("shovel", 101);
     private static readonly Material pick = Item("pick", 102);
-    
+
     private static readonly int[] pstone = [0, 1, 5, 13];
     private static readonly int[] piron = [1, 5, 13, 6];
     private static readonly int[] pgold = [1, 9, 10, 7];
-    
+
     private static readonly Material wood = Item("wood", 103);
     private static readonly Material sand = Item("sand", 114, [15]);
     private static readonly Material seed = Item("seed", 115);
     private static readonly Material wheat = Item("wheat", 118, [4, 9, 10, 9]);
     private static readonly Material apple = Item("apple", 116);
-    
+
     private static readonly Material glass = Item("glass", 117);
     private static readonly Material stone = Item("stone", 118, pstone);
     private static readonly Material iron = Item("iron", 118, piron);
     private static readonly Material gold = Item("gold", 118, pgold);
     private static readonly Material gem = Item("gem", 118, [1, 2, 14, 12]);
-    
+
     private static readonly Material disk = Item("savedisk", 10);
     private static readonly Material scroll = Item("map", 11);
     private static readonly Material artpart = Item("artifact piece", 63);
@@ -73,12 +72,12 @@ public abstract class DeluxeBase : IScene, IDisposable
     private static readonly Material boat = Item("boat", 86);
     private static readonly Material ichor = Item("ichor", 114, [11]);
     private static readonly Material potion = Item("potion", 85, [1, 2, 8, 14]);
-    
+
     private static readonly Material ironbar = Item("iron bar", 119, piron);
     private static readonly Material goldbar = Item("gold bar", 119, pgold);
     private static readonly Material bread = Item("bread", 119, [1, 4, 15, 7]);
     private static readonly Material bossgem = Item("ruby", 0);
-    
+
     private static readonly Material workbench = BigSpr(104, Item("workbench", 89, [1, 4, 9], true));
     private static readonly Material stonebench = BigSpr(104, Item("stonebench", 89, [1, 6, 13], true));
     private static readonly Material furnace = BigSpr(106, Item("furnace", 90, null, true));
@@ -86,14 +85,14 @@ public abstract class DeluxeBase : IScene, IDisposable
     private static readonly Material factory = BigSpr(71, Item("factory", 74, null, true));
     private static readonly Material chem = BigSpr(78, Item("chem lab", 76, null, true));
     private static readonly Material chest = BigSpr(110, Item("chest", 92));
-    
+
     private static readonly Material inventary = Item("inventory", 89);
     private static readonly Material pickuptool = Item("pickup tool", 73);
-    
+
     private static readonly Material etext = Item("text", 103);
     private static readonly Material player = Item(null, 1);
     private static readonly Material zombi = Item(null, 2);
-    
+
     private static readonly Ground grwater = new() { Id = 0, Gr = 0 };
     private static readonly Ground grsand = new() { Id = 1, Gr = 1 };
     private static readonly Ground grgrass = new() { Id = 2, Gr = 2 };
@@ -163,8 +162,7 @@ public abstract class DeluxeBase : IScene, IDisposable
     private readonly Entity deathMenu = Cmenu(inventary, null, 128, "you died", "alone ...");
     private readonly Entity winMenu = Cmenu(inventary, null, 136, "you successfully escaped", "from the island");
 
-    static DeluxeBase()
-    {
+    static DeluxeBase() {
         apple.GiveLife = 20;
 
         potion.GiveLife = 100;
@@ -172,61 +170,50 @@ public abstract class DeluxeBase : IScene, IDisposable
         bread.GiveLife = 40;
     }
 
-    private static Material Item(string n, int s, int[] p = null, bool bc = false)
-    {
+    private static Material Item(string n, int s, int[] p = null, bool bc = false) {
         Material it = new() { Name = n, Spr = s, Pal = p, BeCraft = bc };
         allitems.Add(it);
         return it;
     }
 
-    private static Entity Instc(Material it, int? c = null, List<Entity> l = null)
-    {
+    private static Entity Instc(Material it, int? c = null, List<Entity> l = null) {
         return new() { Type = it, Count = c, List = l };
     }
 
-    private static Entity SetPower(int? v, Entity i)
-    {
+    private static Entity SetPower(int? v, Entity i) {
         i.Power = v;
         return i;
     }
 
-    private static Entity Entity(Material it, F32 xx, F32 yy, F32 vxx, F32 vyy)
-    {
+    private static Entity Entity(Material it, F32 xx, F32 yy, F32 vxx, F32 vyy) {
         return new() { Type = it, X = xx, Y = yy, Vx = vxx, Vy = vyy };
     }
 
-    private static Entity Rentity(Material it, F32 xx, F32 yy)
-    {
+    private static Entity Rentity(Material it, F32 xx, F32 yy) {
         return Entity(it, xx, yy, p8.Rnd(3) - F32.FromDouble(1.5), p8.Rnd(3) - F32.FromDouble(1.5));
     }
 
-    private static Entity SetText(string t, int c, F32 time, Entity e)
-    {
+    private static Entity SetText(string t, int c, F32 time, Entity e) {
         e.Text = t;
         e.Timer = time;
         e.C = c;
         return e;
     }
 
-    private static Material BigSpr(int spr, Material ent)
-    {
+    private static Material BigSpr(int spr, Material ent) {
         ent.BigSpr = spr;
         ent.Drop = true;
         return ent;
     }
 
-    private static Entity Recipe(Entity m, List<Entity> require)
-    {
+    private static Entity Recipe(Entity m, List<Entity> require) {
         return new() { Type = m.Type, Power = m.Power, Count = m.Count, Req = require, List = m.List };
     }
 
-    private bool CanCraft(Entity req)
-    {
+    private bool CanCraft(Entity req) {
         bool can = true;
-        foreach (Entity e in req.Req)
-        {
-            if (HowMany(invent, e) < e.Count)
-            {
+        foreach (Entity e in req.Req) {
+            if (HowMany(invent, e) < e.Count) {
                 can = false;
                 break;
             }
@@ -234,45 +221,33 @@ public abstract class DeluxeBase : IScene, IDisposable
         return can;
     }
 
-    private void Craft(Entity req)
-    {
-        foreach (Entity e in req.Req)
-        {
+    private void Craft(Entity req) {
+        foreach (Entity e in req.Req) {
             RemInList(invent, e);
         }
         AddItemInList(invent, SetPower(req.Power, Instc(req.Type, req.Count, req.List)), -1);
     }
 
-    private static void SetPal(int[] l)
-    {
-        for (int i = 0; i < l.Length; i++)
-        {
+    private static void SetPal(int[] l) {
+        for (int i = 0; i < l.Length; i++) {
             p8.Pal(i + 1, l[i]);
         }
     }
 
-    private static Entity Cmenu(Material t, List<Entity> l = null, int? s = null, string te1 = null, string te2 = null)
-    {
+    private static Entity Cmenu(Material t, List<Entity> l = null, int? s = null, string te1 = null, string te2 = null) {
         return new() { List = l, Type = t, Sel = 0, Off = 0, Spr = s, Text = te1, Text2 = te2 };
     }
 
-    private static int HowMany(List<Entity> list, Entity it)
-    {
+    private static int HowMany(List<Entity> list, Entity it) {
         int count = 0;
-        foreach (Entity e in list)
-        {
-            if (e.Type != it.Type)
-            {
+        foreach (Entity e in list) {
+            if (e.Type != it.Type) {
                 continue;
             }
-            if (it.Power is null || it.Power == e.Power)
-            {
-                if (e.Count is not null)
-                {
+            if (it.Power is null || it.Power == e.Power) {
+                if (e.Count is not null) {
                     count += (int)e.Count;
-                }
-                else
-                {
+                } else {
                     count += 1;
                 }
             }
@@ -280,99 +255,74 @@ public abstract class DeluxeBase : IScene, IDisposable
         return count;
     }
 
-    private static Entity IsInList(List<Entity> list, Entity it)
-    {
-        foreach (Entity e in list)
-        {
-            if (e.Type != it.Type)
-            {
+    private static Entity IsInList(List<Entity> list, Entity it) {
+        foreach (Entity e in list) {
+            if (e.Type != it.Type) {
                 continue;
             }
-            if (it.Power is null || it.Power == e.Power)
-            {
+            if (it.Power is null || it.Power == e.Power) {
                 return e;
             }
         }
         return new();
     }
 
-    private static void RemInList(List<Entity> list, Entity elem)
-    {
+    private static void RemInList(List<Entity> list, Entity elem) {
         Entity it = IsInList(list, elem);
-        if (it is null)
-        {
+        if (it is null) {
             return;
         }
-        if (it.Count is not null)
-        {
+        if (it.Count is not null) {
             it.Count -= elem.Count;
-            if (it.Count <= 0)
-            {
+            if (it.Count <= 0) {
                 p8.Del(list, it);
             }
-        }
-        else
-        {
+        } else {
             p8.Del(list, it);
         }
     }
 
-    private static void AddItemInList(List<Entity> list, Entity it, int p)
-    {
+    private static void AddItemInList(List<Entity> list, Entity it, int p) {
         Entity it2 = IsInList(list, it);
-        if (it2 is null || it2.Count is null)
-        {
+        if (it2 is null || it2.Count is null) {
             AddPlace(list, it, p);
-        }
-        else
-        {
+        } else {
             it2.Count = Math.Min((int)it2.Count + (int)it.Count, 254);
         }
     }
-    private static void AddPlace(List<Entity> l, Entity e, int p)
-    {
-        if (p < l.Count - 1 && p >= 0)
-        {
+    private static void AddPlace(List<Entity> l, Entity e, int p) {
+        if (p < l.Count - 1 && p >= 0) {
             l.Insert(p, e);
-        }
-        else
-        {
+        } else {
             p8.Add(l, e);
         }
     }
 
-    private bool IsIn(Entity e, int size)
-    {
+    private bool IsIn(Entity e, int size) {
         return e.X > clx - size && e.X < clx + size && e.Y > cly - size && e.Y < cly + size;
     }
 
-    private static F32 GetLen(F32 x, F32 y)
-    {
+    private static F32 GetLen(F32 x, F32 y) {
         x *= F32.FromDouble(0.1);
         y *= F32.FromDouble(0.1);
         return F32.Sqrt(x * x + y * y + F32.FromDouble(0.001)) * 10;
     }
 
-    private static F32 GetRot(F32 dx, F32 dy)
-    {
+    private static F32 GetRot(F32 dx, F32 dy) {
         return dy >= 0 ? (dx + 3) * F32.FromDouble(0.25) : (1 - dx) * F32.FromDouble(0.25);
     }
 
-    private void FillEne(Level l)
-    {
+    private void FillEne(Level l) {
         l.Ene = [Entity(player, F32.Zero, F32.Zero, F32.Zero, F32.Zero)];
         enemies = l.Ene;
-        for (F32 i = F32.Zero; i <= levelsx - 1; i++)
-        {
-            for (F32 j = F32.Zero; j <= levelsy - 1; j++)
-            {
+        for (F32 i = F32.Zero; i <= levelsx - 1; i++) {
+            for (F32 j = F32.Zero; j <= levelsy - 1; j++) {
                 Ground c = GetDirectGr(i, j);
                 F32 r = p8.Rnd(100);
                 F32 ex = i * 16 + 8;
                 F32 ey = j * 16 + 8;
                 F32 dist = F32.Max(F32.Abs(ex - plx), F32.Abs(ey - ply));
-                if (r < 3 && c != grwater && c != grrock && !c.IsTree && dist > 50)
-                {
+                if (r < 3 && c != grwater && c != grrock && !c.IsTree && dist > 50) {
                     Entity newe = Entity(zombi, ex, ey, F32.Zero, F32.Zero);
                     newe.Life = F32.FromInt(10);
                     newe.Prot = F32.Zero;
@@ -389,8 +339,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private Level CreateLevel(int xx, int yy, int sizex, int sizey, bool isUnderground, bool makeNew)
-    {
+    private Level CreateLevel(int xx, int yy, int sizex, int sizey, bool isUnderground, bool makeNew) {
         Level l = new() { X = xx, Y = yy, Sx = sizex, Sy = sizey, IsUnder = isUnderground, Ent = [], Ene = [], Dat = new F32[8192] };
         SetLevel(l);
         levelUnder = isUnderground;
@@ -401,8 +350,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         return l;
     }
 
-    private void SetLevel(Level l)
-    {
+    private void SetLevel(Level l) {
         currentLevel = l;
         levelx = l.X;
         levely = l.Y;
@@ -416,8 +364,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         ply = l.Sty;
     }
 
-    private void ResetLevel(bool makeNew)
-    {
+    private void ResetLevel(bool makeNew) {
         prot = F32.Zero;
         lrot = F32.Zero;
 
@@ -446,11 +393,9 @@ public abstract class DeluxeBase : IScene, IDisposable
         bossDead = false;
         baseRand = p8.Rnd(F32.MaxValue.Double);
 
-        for (int i = 0; i <= 15; i++)
-        {
+        for (int i = 0; i <= 15; i++) {
             Rndwat[i] = new F32[16];
-            for (int j = 0; j <= 15; j++)
-            {
+            for (int j = 0; j <= 15; j++) {
                 Rndwat[i][j] = p8.Rnd(100);
             }
         }
@@ -458,14 +403,11 @@ public abstract class DeluxeBase : IScene, IDisposable
         cave = CreateLevel(64, 0, 32, 32, true, makeNew);
         island = CreateLevel(0, 0, 64, 64, false, makeNew);
 
-        if (makeNew)
-        {
+        if (makeNew) {
             Entity tmpworkbench = Entity(workbench, plx, ply, F32.Zero, F32.Zero);
             tmpworkbench.List = workbenchRecipe;
             MultipleAdd(invent, [tmpworkbench, Instc(pickuptool), Instc(disk)]);
-        }
-        else
-        {
+        } else {
             bool loadFromBoss = Pico8Functions.Dget(18) == 489;
             if (loadFromBoss) { p8.Reload(0x1000, 0x1000, 0x2000, $"pcraft2_boss{version}.p8"); }
             LoadGame();
@@ -473,94 +415,74 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private static int GetIndex(Material it)
-    {
-        for (int i = 0; i < allitems.Count; i++)
-        {
-            if (it == allitems[i])
-            {
+    private static int GetIndex(Material it) {
+        for (int i = 0; i < allitems.Count; i++) {
+            if (it == allitems[i]) {
                 return i;
             }
         }
         return -1;
     }
 
-    private void SaveAdd(int v)
-    {
+    private void SaveAdd(int v) {
         p8.Mset(savePx, savePy, v);
         savePx += 1;
-        if (savePx >= 128)
-        {
+        if (savePx >= 128) {
             savePx = 96;
             savePy += 1;
         }
     }
 
-    private int SaveGet()
-    {
+    private int SaveGet() {
         int v = p8.Mget(savePx, savePy);
         savePx += 1;
-        if (savePx >= 128)
-        {
+        if (savePx >= 128) {
             savePx = 96;
             savePy += 1;
         }
         return v;
     }
 
-    private void SaveNewLine()
-    {
+    private void SaveNewLine() {
         savePy += 1;
         savePx = 96;
     }
 
-    private void SaveLevel(Level lev, List<Entity> chests)
-    {
+    private void SaveLevel(Level lev, List<Entity> chests) {
         SaveNewLine();
         int entcount = 0;
-        for (int i = 0; i < lev.Ent.Count; i++)
-        {
+        for (int i = 0; i < lev.Ent.Count; i++) {
             Entity it = lev.Ent[i];
-            if (it.Type == chest || it.Type.BeCraft)
-            {
+            if (it.Type == chest || it.Type.BeCraft) {
                 entcount += 1;
             }
         }
         SaveAdd(entcount);
-        for (int i = 0; i < lev.Ene.Count; i++)
-        {
+        for (int i = 0; i < lev.Ene.Count; i++) {
             Entity it = lev.Ene[i];
-            if (it.Type == chest || it.Type.BeCraft)
-            {
+            if (it.Type == chest || it.Type.BeCraft) {
                 SaveAdd(GetIndex(it.Type));
                 SaveAdd(F32.FloorToInt(it.X / 16 - F32.Half));
                 SaveAdd(F32.FloorToInt(it.Y / 16 - F32.Half));
-                if (it.Type == chest)
-                {
+                if (it.Type == chest) {
                     p8.Add(chests, it);
                 }
             }
         }
     }
 
-    private void LoadLevel(Level lev, List<Entity> chests)
-    {
+    private void LoadLevel(Level lev, List<Entity> chests) {
         SaveNewLine();
         int entcount = SaveGet();
-        for (int i = 0; i < entcount; i++)
-        {
+        for (int i = 0; i < entcount; i++) {
             Material it = allitems[SaveGet()];
             int npx = SaveGet();
             int npy = SaveGet();
-            if (it is not null)
-            {
+            if (it is not null) {
                 Entity newEnt = Entity(it, F32.FromInt(npx * 16 + 8), F32.FromInt(npy * 16 + 8), F32.Zero, F32.Zero);
-                if (it.Sl is not null)
-                {
+                if (it.Sl is not null) {
                     newEnt.List = it.Sl;
-                }
-                else if (it == chest)
-                {
+                } else if (it == chest) {
                     p8.Add(chests, newEnt);
                     newEnt.List = [];
                 }
@@ -570,8 +492,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private void SaveGame()
-    {
+    private void SaveGame() {
         Pico8Functions.Dset(1, plx.Double);
         Pico8Functions.Dset(2, ply.Double);
         Pico8Functions.Dset(3, currentLevel == island ? 0 : 1);
@@ -586,13 +507,11 @@ public abstract class DeluxeBase : IScene, IDisposable
 
         // player inventory
         SaveAdd(invent.Count);
-        foreach (Entity e in invent)
-        {
+        foreach (Entity e in invent) {
             SaveAdd(GetIndex(e.Type));
             SaveAdd(e.Power is not null ? (int)e.Power : 255);
             SaveAdd(e.Count is not null ? (int)e.Count : 255);
-            if (e.Type == chest)
-            {
+            if (e.Type == chest) {
                 p8.Add(chests, e);
             }
         }
@@ -604,11 +523,9 @@ public abstract class DeluxeBase : IScene, IDisposable
         // chest content
         SaveNewLine();
         SaveAdd(chests.Count);
-        foreach (Entity e in chests)
-        {
+        foreach (Entity e in chests) {
             SaveAdd(e.List.Count);
-            foreach (Entity eChest in e.List)
-            {
+            foreach (Entity eChest in e.List) {
                 SaveAdd(GetIndex(eChest.Type));
                 SaveAdd(eChest.Power is not null ? (int)eChest.Power : 255);
                 SaveAdd(eChest.Count is not null ? (int)eChest.Count : 255);
@@ -618,10 +535,8 @@ public abstract class DeluxeBase : IScene, IDisposable
         Pico8Functions.Cstore();
     }
 
-    private void LoadGame()
-    {
-        if (Pico8Functions.Dget(3) > 0)
-        {
+    private void LoadGame() {
+        if (Pico8Functions.Dget(3) > 0) {
             SetLevel(cave);
             p8.Music(2);
         }
@@ -636,21 +551,17 @@ public abstract class DeluxeBase : IScene, IDisposable
 
         // player inventory
         int invc = SaveGet();
-        for (int i = 0; i < invc; i++)
-        {
+        for (int i = 0; i < invc; i++) {
             Material it = allitems[SaveGet()];
             int pow = SaveGet();
             int c = SaveGet();
-            if (it is not null)
-            {
+            if (it is not null) {
                 Entity newIt = Instc(it, c != 255 ? c : null);
                 if (pow < 10) { newIt = SetPower(pow, newIt); }
-                if (it.Sl is not null)
-                {
+                if (it.Sl is not null) {
                     newIt.List = it.Sl;
                 }
-                if (it == chest)
-                {
+                if (it == chest) {
                     newIt.List = [];
                     p8.Add(chests, newIt);
                 }
@@ -665,21 +576,17 @@ public abstract class DeluxeBase : IScene, IDisposable
         // chest content
         SaveNewLine();
         int chestcount = SaveGet();
-        for (int i = 0; i < chestcount; i++)
-        {
+        for (int i = 0; i < chestcount; i++) {
             Entity it = chests[i];
             int itemcount = SaveGet();
-            for (int j = 0; j < itemcount; j++)
-            {
+            for (int j = 0; j < itemcount; j++) {
                 Material chestit = allitems[SaveGet()];
                 int pow = SaveGet();
                 int c = SaveGet();
-                if (chestit is not null)
-                {
+                if (chestit is not null) {
                     Entity newIt = Instc(chestit, c != 255 ? c : null);
                     if (pow < 10) { newIt = SetPower(pow, newIt); }
-                    if (chestit.Sl is not null)
-                    {
+                    if (chestit.Sl is not null) {
                         newIt.List = chestit.Sl;
                     }
                     AddItemInList(it.List, newIt, -1);
@@ -690,16 +597,13 @@ public abstract class DeluxeBase : IScene, IDisposable
         curItem = invent[0];
     }
 
-    private static void MultipleAdd(List<Entity> l, List<Entity> vals)
-    {
-        for (int i = 0; i < vals.Count; i++)
-        {
+    private static void MultipleAdd(List<Entity> l, List<Entity> vals) {
+        for (int i = 0; i < vals.Count; i++) {
             p8.Add(l, vals[i]);
         }
     }
 
-    public virtual void Init(Pico8Functions pico8)
-    {
+    public virtual void Init(Pico8Functions pico8) {
         p8 = pico8;
 
         Pico8Functions.CartData($"nusan_pcraft{version}");
@@ -707,18 +611,14 @@ public abstract class DeluxeBase : IScene, IDisposable
         gameState = Pico8Functions.Dget(0);
         permaDeath = Pico8Functions.Dget(19) > 0;
 
-        void NewGame()
-        {
+        void NewGame() {
             Pico8Functions.Dset(0, 0);
             ResetLevel(true);
         }
         p8.Menuitem(1, () => "new game", () => NewGame());
-        if (!permaDeath)
-        {
-            void LoadGame()
-            {
-                if (Pico8Functions.Dget(4) == 1)
-                {
+        if (!permaDeath) {
+            void LoadGame() {
+                if (Pico8Functions.Dget(4) == 1) {
                     p8.Reload();
                     ResetLevel(false);
                 }
@@ -746,10 +646,8 @@ public abstract class DeluxeBase : IScene, IDisposable
         int[] quant = [5, 5, 7, 7, 7];
         Material[] materials = [wood, stone, ironbar, goldbar, gem];
         List<Entity>[] crafter = [workbenchRecipe, stonebenchRecipe, anvilRecipe, anvilRecipe, anvilRecipe];
-        for (int j = 0; j < 5; j++)
-        {
-            for (int i = 0; i < toolTypes.Length; i++)
-            {
+        for (int j = 0; j < 5; j++) {
+            for (int i = 0; i < toolTypes.Length; i++) {
                 p8.Add(crafter[j], Recipe(SetPower(j, Instc(toolTypes[i])), [Instc(materials[j], quant[i] * (j > 4 ? 3 : 1))]));
             }
         }
@@ -769,95 +667,78 @@ public abstract class DeluxeBase : IScene, IDisposable
         ResetLevel(gameState == 3);
     }
 
-    private static (int x, int y) GetMcoord(F32 x, F32 y)
-    {
+    private static (int x, int y) GetMcoord(F32 x, F32 y) {
         return (F32.FloorToInt(x / 16), F32.FloorToInt(y / 16));
     }
 
-    private bool IsFree(F32 x, F32 y, Entity e = null)
-    {
+    private bool IsFree(F32 x, F32 y, Entity e = null) {
         Ground gr = GetGr(x, y);
         return !(gr.IsTree || gr == grrock);
     }
 
-    private bool IsFreeEnem(F32 x, F32 y, Entity e = null)
-    {
+    private bool IsFreeEnem(F32 x, F32 y, Entity e = null) {
         Ground gr = GetGr(x, y);
         return !(gr.IsTree || gr == grrock || gr == grwater);
     }
 
-    private Ground GetGr(F32 x, F32 y)
-    {
+    private Ground GetGr(F32 x, F32 y) {
         (int i, int j) = GetMcoord(x, y);
         return GetDirectGr(F32.FromInt(i), F32.FromInt(j));
     }
 
-    private Ground GetDirectGr(F32 i, F32 j)
-    {
+    private Ground GetDirectGr(F32 i, F32 j) {
         if (i < 0 || j < 0 || i >= levelsx || j >= levelsy) { return grounds[0]; }
         return grounds[p8.Mget(i.Double + levelx, j.Double)];
     }
 
-    private void SetGr(F32 x, F32 y, Ground v)
-    {
+    private void SetGr(F32 x, F32 y, Ground v) {
         (int i, int j) = GetMcoord(x, y);
         if (i < 0 || j < 0 || i >= levelsx || j >= levelsy) { return; }
         p8.Mset(i + levelx, j, v.Id);
     }
 
-    private F32 DirGetData(F32 i, F32 j, F32 @default)
-    {
+    private F32 DirGetData(F32 i, F32 j, F32 @default) {
         int g = F32.FloorToInt(i + j * levelsx);
-        if (data[g - 1] == 0)
-        {
+        if (data[g - 1] == 0) {
             data[g - 1] = @default;
         }
         return data[g - 1];
     }
 
-    private F32 GetData(F32 x, F32 y, int @default)
-    {
+    private F32 GetData(F32 x, F32 y, int @default) {
         (int i, int j) = GetMcoord(x, y);
-        if (i < 0 || j < 0 || i > levelsx - 1 || j > levelsy - 1)
-        {
+        if (i < 0 || j < 0 || i > levelsx - 1 || j > levelsy - 1) {
             return F32.FromInt(@default);
         }
         return DirGetData(F32.FromInt(i), F32.FromInt(j), F32.FromInt(@default));
     }
 
-    private void SetData(F32 x, F32 y, F32 v)
-    {
+    private void SetData(F32 x, F32 y, F32 v) {
         (int i, int j) = GetMcoord(x, y);
-        if (i < 0 || j < 0 || i > levelsx - 1 || j > levelsy - 1)
-        {
+        if (i < 0 || j < 0 || i > levelsx - 1 || j > levelsy - 1) {
             return;
         }
         data[i + j * levelsx - 1] = v;
     }
 
-    private void Cleardata(F32 x, F32 y)
-    {
+    private void Cleardata(F32 x, F32 y) {
         (int i, int j) = GetMcoord(x, y);
-        if (i < 0 || j < 0 || i > levelsx - 1 || j > levelsy - 1)
-        {
+        if (i < 0 || j < 0 || i > levelsx - 1 || j > levelsy - 1) {
             return;
         }
         data[i + j * levelsx - 1] = F32.Zero;
     }
 
-    private static int Loop(int sel, List<Entity> l)
-    {
+    private static int Loop(int sel, List<Entity> l) {
         int lp = l.Count;
         return (sel % lp + lp) % lp;
     }
 
-    private bool EntColFree(F32 x, F32 y, Entity e)
-    {
+    private bool EntColFree(F32 x, F32 y, Entity e) {
         return F32.Max(F32.Abs(e.X - x), F32.Abs(e.Y - y)) > 8;
     }
 
-    private static (F32 dx, F32 dy) ReflectCol(F32 x, F32 y, F32 dx, F32 dy, Func<F32, F32, Entity, bool> checkfun, F32 dp, Entity e = null)
-    {
+    private static (F32 dx, F32 dy) ReflectCol(F32 x, F32 y, F32 dx, F32 dy, Func<F32, F32, Entity, bool> checkfun, F32 dp, Entity e = null) {
         F32 newx = x + dx;
         F32 newy = y + dy;
 
@@ -866,26 +747,18 @@ public abstract class DeluxeBase : IScene, IDisposable
         bool chor = checkfun(newx, y, e);
         bool cver = checkfun(x, newy, e);
 
-        if (!ccur)
-        {
+        if (!ccur) {
             return (dx, dy);
         }
-        if (chor || cver)
-        {
-            if (!ctotal)
-            {
-                if (chor)
-                {
+        if (chor || cver) {
+            if (!ctotal) {
+                if (chor) {
                     dy = -dy * dp;
-                }
-                else
-                {
+                } else {
                     dx = -dx * dp;
                 }
             }
-        }
-        else
-        {
+        } else {
             dx = -dx * dp;
             dy = -dy * dp;
         }
@@ -893,10 +766,8 @@ public abstract class DeluxeBase : IScene, IDisposable
         return (dx, dy);
     }
 
-    private void AddItem(Material mat, int count, F32 hitx, F32 hity)
-    {
-        for (int i = 0; i < count; i++)
-        {
+    private void AddItem(Material mat, int count, F32 hitx, F32 hity) {
+        for (int i = 0; i < count; i++) {
             Entity gi = Rentity(mat, F32.Floor(hitx / 16) * 16 + p8.Rnd(14) + 1, F32.Floor(hity / 16) * 16 + p8.Rnd(14) + 1);
             gi.GiveItem = mat;
             gi.HasCol = true;
@@ -905,20 +776,15 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private void UpGround()
-    {
+    private void UpGround() {
         F32 ci = F32.Floor((clx - 64) / 16);
         F32 cj = F32.Floor((cly - 64) / 16);
-        for (F32 i = ci; i < ci + 8; i++)
-        {
-            for (F32 j = cj; j < cj + 8; j++)
-            {
+        for (F32 i = ci; i < ci + 8; i++) {
+            for (F32 j = cj; j < cj + 8; j++) {
                 Ground gr = GetDirectGr(i, j);
-                if (gr == grfarm)
-                {
+                if (gr == grfarm) {
                     F32 d = DirGetData(i, j, F32.Zero);
-                    if (time > d)
-                    {
+                    if (time > d) {
                         p8.Mset(i.Double + levelx, j.Double, grsand.Id);
                     }
                 }
@@ -926,16 +792,11 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private static F32 UpRot(F32 grot, F32 rot)
-    {
-        if (F32.Abs(rot - grot) > F32.Half)
-        {
-            if (rot > grot)
-            {
+    private static F32 UpRot(F32 grot, F32 rot) {
+        if (F32.Abs(rot - grot) > F32.Half) {
+            if (rot > grot) {
                 grot += 1;
-            }
-            else
-            {
+            } else {
                 grot -= 1;
             }
         }
@@ -943,14 +804,11 @@ public abstract class DeluxeBase : IScene, IDisposable
         return Pico8Functions.Mod(Pico8Functions.Mod(F32.Lerp(rot, grot, F32.FromDouble(0.4)), 1) + 1, 1);
     }
 
-    private (F32 dx, F32 dy, bool canAct) UpEntity(F32 dx, F32 dy, bool canAct)
-    {
+    private (F32 dx, F32 dy, bool canAct) UpEntity(F32 dx, F32 dy, bool canAct) {
         int fin = entities.Count;
-        for (int i = fin - 1; i >= 0; i--)
-        {
+        for (int i = fin - 1; i >= 0; i--) {
             Entity e = entities[i];
-            if (e.HasCol)
-            {
+            if (e.HasCol) {
                 (e.Vx, e.Vy) = ReflectCol(e.X, e.Y, e.Vx, e.Vy, IsFree, F32.FromDouble(0.9));
             }
             e.X += e.Vx;
@@ -958,8 +816,7 @@ public abstract class DeluxeBase : IScene, IDisposable
             e.Vx *= F32.FromDouble(0.95);
             e.Vy *= F32.FromDouble(0.95);
 
-            if (e.Timer is not null && e.Timer < 1)
-            {
+            if (e.Timer is not null && e.Timer < 1) {
                 p8.Del(entities, e);
                 continue;
             }
@@ -967,10 +824,8 @@ public abstract class DeluxeBase : IScene, IDisposable
             if (e.Timer is not null) { e.Timer -= 1; }
 
             F32 dist = F32.Max(F32.Abs(e.X - plx), F32.Abs(e.Y - ply));
-            if (e.GiveItem is not null)
-            {
-                if (dist < 5 && (e.Timer is null || e.Timer < 115))
-                {
+            if (e.GiveItem is not null) {
+                if (dist < 5 && (e.Timer is null || e.Timer < 115)) {
                     Entity newIt = Instc(e.GiveItem, 1);
                     AddItemInList(invent, newIt, -1);
                     p8.Del(entities, e);
@@ -980,16 +835,12 @@ public abstract class DeluxeBase : IScene, IDisposable
                 continue;
             }
 
-            if (e.HasCol)
-            {
+            if (e.HasCol) {
                 (dx, dy) = ReflectCol(plx, ply, dx, dy, EntColFree, F32.Zero, e);
             }
-            if (dist < 12 && p8.Btn(5) && !block5 && !lb5)
-            {
-                if (curItem is not null && curItem.Type == pickuptool)
-                {
-                    if (e.Type == chest || e.Type.BeCraft)
-                    {
+            if (dist < 12 && p8.Btn(5) && !block5 && !lb5) {
+                if (curItem is not null && curItem.Type == pickuptool) {
+                    if (e.Type == chest || e.Type.BeCraft) {
                         AddItemInList(invent, e, -1);
                         curItem = e;
                         p8.Del(entities, e);
@@ -998,8 +849,7 @@ public abstract class DeluxeBase : IScene, IDisposable
                     continue;
                 }
 
-                if (e.Type == chest || e.Type.BeCraft)
-                {
+                if (e.Type == chest || e.Type.BeCraft) {
                     toogleMenu = 0;
                     curMenu = Cmenu(e.Type, e.List);
                     p8.Sfx(13, 3);
@@ -1010,16 +860,12 @@ public abstract class DeluxeBase : IScene, IDisposable
         return (dx, dy, canAct);
     }
 
-    private void UpEnemies(F32 ebx, F32 eby)
-    {
-        foreach (Entity e in enemies)
-        {
-            if (!IsIn(e, 100))
-            {
+    private void UpEnemies(F32 ebx, F32 eby) {
+        foreach (Entity e in enemies) {
+            if (!IsIn(e, 100)) {
                 continue;
             }
-            if (e.Type == player)
-            {
+            if (e.Type == player) {
                 e.X = plx;
                 e.Y = ply;
                 continue;
@@ -1029,56 +875,42 @@ public abstract class DeluxeBase : IScene, IDisposable
             F32 mspeed = F32.FromDouble(0.8);
 
             F32 disten = GetLen(e.X - plx - ebx * 8, e.Y - ply - eby * 8);
-            if (disten < 10)
-            {
+            if (disten < 10) {
                 p8.Add(nearEnemies, e);
             }
-            if (distp < 8)
-            {
+            if (distp < 8) {
                 e.Ox += F32.Max(F32.FromDouble(-0.4), F32.Min(F32.FromDouble(0.4), e.X - plx));
                 e.Oy += F32.Max(F32.FromDouble(-0.4), F32.Min(F32.FromDouble(0.4), e.Y - ply));
             }
 
-            if (e.Dtim <= 0)
-            {
-                if (e.Step == enstepWait || e.Step == enstepPatrol)
-                {
+            if (e.Dtim <= 0) {
+                if (e.Step == enstepWait || e.Step == enstepPatrol) {
                     e.Step = enstepWalk;
                     e.Dx = p8.Rnd(2) - 1;
                     e.Dy = p8.Rnd(2) - 1;
                     e.Dtim = 30 + p8.Rnd(60);
-                }
-                else if (e.Step == enstepWalk)
-                {
+                } else if (e.Step == enstepWalk) {
                     e.Step = enstepWait;
                     e.Dx = F32.Zero;
                     e.Dy = F32.Zero;
                     e.Dtim = 30 + p8.Rnd(60);
-                }
-                else // chase
-                {
+                } else // chase
+                  {
                     e.Dtim = 10 + p8.Rnd(60);
                 }
-            }
-            else
-            {
-                if (e.Step == enstepChase)
-                {
-                    if (distp > 10)
-                    {
+            } else {
+                if (e.Step == enstepChase) {
+                    if (distp > 10) {
                         e.Dx += plx - e.X;
                         e.Dy += ply - e.Y;
                         e.Banim = F32.Zero;
-                    }
-                    else
-                    {
+                    } else {
                         e.Dx = F32.Zero;
                         e.Dy = F32.Zero;
                         e.Banim -= 1;
                         e.Banim = Pico8Functions.Mod(e.Banim, 8);
                         int pow = 10;
-                        if (e.Banim == 4)
-                        {
+                        if (e.Banim == 4) {
                             plife -= pow;
                             p8.Add(entities, SetText(pow.ToString(), 8, F32.FromInt(20), Entity(etext, plx, ply - 10, F32.Zero, F32.Neg1)));
                             p8.Sfx(14 + p8.Rnd(2).Double, 3);
@@ -1086,16 +918,12 @@ public abstract class DeluxeBase : IScene, IDisposable
                         plife = F32.Max(F32.Zero, plife);
                     }
                     mspeed = F32.FromDouble(1.4);
-                    if (distp > 70)
-                    {
+                    if (distp > 70) {
                         e.Step = enstepPatrol;
                         e.Dtim = 30 + p8.Rnd(60);
                     }
-                }
-                else
-                {
-                    if (distp < 40)
-                    {
+                } else {
+                    if (distp < 40) {
                         e.Step = enstepChase;
                         e.Dtim = 10 + p8.Rnd(60);
                     }
@@ -1111,13 +939,10 @@ public abstract class DeluxeBase : IScene, IDisposable
             F32 fy = e.Dy + e.Oy;
             (fx, fy) = ReflectCol(e.X, e.Y, fx, fy, IsFreeEnem, F32.Zero);
 
-            if (F32.Abs(e.Dx) > 0 || F32.Abs(e.Dy) > 0)
-            {
+            if (F32.Abs(e.Dx) > 0 || F32.Abs(e.Dy) > 0) {
                 e.Lrot = GetRot(e.Dx, e.Dy);
                 e.Panim += F32.FromDouble(1.0 / 33.0);
-            }
-            else
-            {
+            } else {
                 e.Panim = F32.Zero;
             }
 
@@ -1131,51 +956,39 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private void UpHit(F32 hitx, F32 hity, Ground hit)
-    {
+    private void UpHit(F32 hitx, F32 hity, Ground hit) {
         bool lifeItem = curItem is not null && curItem.Type.GiveLife is not null;
-        if (nearEnemies.Count > 0 && !lifeItem)
-        {
+        if (nearEnemies.Count > 0 && !lifeItem) {
             p8.Sfx(19, 3);
-            if (curItem is not null && curItem.Type == sword)
-            {
+            if (curItem is not null && curItem.Type == sword) {
                 pow = 1 + (int)curItem.Power + p8.Rnd((int)curItem.Power * (int)curItem.Power);
                 stamCost = Math.Max(0, 20 - (int)curItem.Power * 2);
                 pow = F32.Floor(pow);
                 p8.Sfx(14 + p8.Rnd(2).Double, 3);
             }
-            foreach (Entity e in nearEnemies)
-            {
+            foreach (Entity e in nearEnemies) {
                 e.Life -= pow / nearEnemies.Count;
                 F32 push = (pow - 1) * F32.Half;
                 e.Ox += F32.Max(-push, F32.Min(push, e.X - plx));
                 e.Oy += F32.Max(-push, F32.Min(push, e.Y - ply));
-                if (e.Life <= 0)
-                {
+                if (e.Life <= 0) {
                     p8.Del(enemies, e);
                     AddItem(ichor, F32.FloorToInt(p8.Rnd(3)), e.X, e.Y);
                     AddItem(fabric, F32.FloorToInt(p8.Rnd(3)), e.X, e.Y);
                 }
                 p8.Add(entities, SetText(pow.ToString(), 9, F32.FromInt(20), Entity(etext, e.X, e.Y - 10, F32.Zero, F32.Neg1)));
             }
-        }
-        else if (hit.Mat is not null && !lifeItem)
-        {
+        } else if (hit.Mat is not null && !lifeItem) {
             p8.Sfx(15, 3);
             F32 pow = F32.One;
-            if (curItem is not null)
-            {
-                if (hit == grtree)
-                {
-                    if (curItem.Type == haxe)
-                    {
+            if (curItem is not null) {
+                if (hit == grtree) {
+                    if (curItem.Type == haxe) {
                         pow = 1 + (int)curItem.Power + p8.Rnd((int)curItem.Power * (int)curItem.Power);
                         stamCost = Math.Max(0, 20 - (int)curItem.Power * 2);
                         p8.Sfx(12, 3);
                     }
-                }
-                else if ((hit == grrock || hit.IsTree) && curItem.Type == pick)
-                {
+                } else if ((hit == grrock || hit.IsTree) && curItem.Type == pick) {
                     pow = 1 + (int)curItem.Power * 2 + p8.Rnd((int)curItem.Power * (int)curItem.Power);
                     stamCost = Math.Max(0, 20 - (int)curItem.Power * 2);
                     p8.Sfx(12, 3);
@@ -1184,45 +997,34 @@ public abstract class DeluxeBase : IScene, IDisposable
             pow = F32.Floor(pow);
 
             F32 d = GetData(hitx, hity, hit.Life);
-            if (d - pow <= 0)
-            {
+            if (d - pow <= 0) {
                 SetGr(hitx, hity, hit.Tile);
                 Cleardata(hitx, hity);
                 AddItem(hit.Mat, F32.FloorToInt(p8.Rnd(3) + 2), hitx, hity);
-                if (hit == grtree && p8.Rnd(1) > F32.FromDouble(0.7))
-                {
+                if (hit == grtree && p8.Rnd(1) > F32.FromDouble(0.7)) {
                     AddItem(apple, 1, hitx, hity);
                 }
-            }
-            else
-            {
+            } else {
                 SetData(hitx, hity, d - pow);
             }
             p8.Add(entities, SetText(pow.ToString(), 10, F32.FromInt(20), Entity(etext, hitx, hity, F32.Zero, F32.Neg1)));
-        }
-        else
-        {
+        } else {
             p8.Sfx(19, 3);
-            if (curItem is null)
-            {
+            if (curItem is null) {
                 return;
             }
-            if (curItem.Power is not null)
-            {
+            if (curItem.Power is not null) {
                 stamCost = Math.Max(0, 20 - (int)curItem.Power * 2);
             }
-            if (curItem.Type.GiveLife is not null)
-            {
+            if (curItem.Type.GiveLife is not null) {
                 plife = F32.Min(F32.FromInt(100), plife + (int)curItem.Type.GiveLife);
                 RemInList(invent, Instc(curItem.Type, 1));
                 p8.Sfx(21, 3);
             }
-            if (curItem.Type == scroll)
-            {
+            if (curItem.Type == scroll) {
                 curMenu = menuMap;
             }
-            switch (hit, curItem.Type)
-            {
+            switch (hit, curItem.Type) {
                 case (Ground, Material) gm when gm == (grgrass, scythe):
                     SetGr(hitx, hity, grsand);
                     if (p8.Rnd(1) > F32.FromDouble(0.4)) { AddItem(seed, 1, hitx, hity); }
@@ -1232,13 +1034,10 @@ public abstract class DeluxeBase : IScene, IDisposable
                     if (p8.Rnd(1) > F32.FromDouble(0.4)) { AddItem(seed, 1, hitx, hity); }
                     break;
                 case (Ground, Material) gm when gm == (grsand, shovel):
-                    if (curItem.Power > 3)
-                    {
+                    if (curItem.Power > 3) {
                         SetGr(hitx, hity, grwater);
                         AddItem(sand, 2, hitx, hity);
-                    }
-                    else
-                    {
+                    } else {
                         SetGr(hitx, hity, grfarm);
                         SetData(hitx, hity, time + 15 + p8.Rnd(5));
                         AddItem(sand, F32.FloorToInt(p8.Rnd(2)), hitx, hity);
@@ -1282,22 +1081,15 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    public virtual void Update()
-    {
+    public virtual void Update() {
         frame += 1;
 
-        if (curMenu is not null)
-        {
-            if (curMenu.Spr is not null)
-            {
-                if (p8.Btnp(4) && !lb4)
-                {
-                    if (curMenu == mainMenu)
-                    {
+        if (curMenu is not null) {
+            if (curMenu.Spr is not null) {
+                if (p8.Btnp(4) && !lb4) {
+                    if (curMenu == mainMenu) {
                         curMenu = introMenu;
-                    }
-                    else
-                    {
+                    } else {
                         ResetLevel(true);
                         curMenu = null;
                         p8.Music(1);
@@ -1309,64 +1101,48 @@ public abstract class DeluxeBase : IScene, IDisposable
 
             Entity intMenu = curMenu;
             Entity othMenu = menuInvent;
-            if (curMenu.Type == chest)
-            {
+            if (curMenu.Type == chest) {
                 if (p8.Btnp(0)) { toogleMenu -= 1; p8.Sfx(18, 3); }
                 if (p8.Btnp(1)) { toogleMenu += 1; p8.Sfx(18, 3); }
                 toogleMenu = (toogleMenu % 2 + 2) % 2;
-                if (toogleMenu == 1)
-                {
+                if (toogleMenu == 1) {
                     intMenu = menuInvent;
                     othMenu = curMenu;
                 }
             }
 
-            if (intMenu.List.Count > 0)
-            {
+            if (intMenu.List.Count > 0) {
                 if (p8.Btnp(2)) { intMenu.Sel -= 1; p8.Sfx(18, 3); }
                 if (p8.Btnp(3)) { intMenu.Sel += 1; p8.Sfx(18, 3); }
 
                 intMenu.Sel = Loop(intMenu.Sel, intMenu.List);
 
-                if (p8.Btnp(5) && !lb5)
-                {
-                    if (curMenu.Type == chest)
-                    {
+                if (p8.Btnp(5) && !lb5) {
+                    if (curMenu.Type == chest) {
                         p8.Sfx(16, 3);
                         Entity el = intMenu.List[intMenu.Sel];
                         p8.Del(intMenu.List, el);
                         AddItemInList(othMenu.List, el, othMenu.Sel);
                         if (intMenu.List.Count > 0 && intMenu.Sel > intMenu.List.Count - 1) { intMenu.Sel -= 1; }
-                        if (intMenu == menuInvent && curItem == el)
-                        {
+                        if (intMenu == menuInvent && curItem == el) {
                             curItem = null;
                         }
-                    }
-                    else if (curMenu.Type.BeCraft)
-                    {
-                        if (curMenu.Sel >= 0 && curMenu.Sel < intMenu.List.Count)
-                        {
+                    } else if (curMenu.Type.BeCraft) {
+                        if (curMenu.Sel >= 0 && curMenu.Sel < intMenu.List.Count) {
                             Entity rec = curMenu.List[curMenu.Sel];
-                            if (CanCraft(rec))
-                            {
+                            if (CanCraft(rec)) {
                                 Craft(rec);
                                 p8.Sfx(16, 3);
-                            }
-                            else
-                            {
+                            } else {
                                 p8.Sfx(17, 3);
                             }
                         }
-                    }
-                    else if (curMenu.List[curMenu.Sel].Type == disk)
-                    {
+                    } else if (curMenu.List[curMenu.Sel].Type == disk) {
                         SaveGame();
                         curMenu = null;
                         block5 = true;
                         p8.Sfx(16, 3);
-                    }
-                    else
-                    {
+                    } else {
                         curItem = curMenu.List[curMenu.Sel];
                         p8.Del(curMenu.List, curItem);
                         AddItemInList(curMenu.List, curItem, 0);
@@ -1378,8 +1154,7 @@ public abstract class DeluxeBase : IScene, IDisposable
                 }
             }
 
-            if (p8.Btnp(4) && !lb4)
-            {
+            if (p8.Btnp(4) && !lb4) {
                 curMenu = null;
                 p8.Sfx(17, 3);
             }
@@ -1388,28 +1163,21 @@ public abstract class DeluxeBase : IScene, IDisposable
             return;
         }
 
-        if (switchLevel > 0)
-        {
-            if (switchLevel == 2)
-            {
-                if (!bossDead)
-                {
+        if (switchLevel > 0) {
+            if (switchLevel == 2) {
+                if (!bossDead) {
                     SaveGame();
                     Pico8Functions.Load($"pcraft2_boss{version}");
                 }
-            }
-            else
-            {
-                if (currentLevel == cave) { SetLevel(island); p8.Music(1); }
-                else { SetLevel(cave); p8.Music(2); }
+            } else {
+                if (currentLevel == cave) { SetLevel(island); p8.Music(1); } else { SetLevel(cave); p8.Music(2); }
                 FillEne(currentLevel);
                 switchLevel = 0;
                 canSwitchLevel = false;
             }
         }
 
-        if (curItem is not null)
-        {
+        if (curItem is not null) {
             if (HowMany(invent, curItem) <= 0) { curItem = null; }
         }
 
@@ -1419,15 +1187,11 @@ public abstract class DeluxeBase : IScene, IDisposable
         if (playHit != lastGround && playHit == grwater) { p8.Sfx(11, 3); }
         lastGround = playHit;
         int s = playHit == grwater || pstam <= 0 ? 1 : 2;
-        if (playHit == grhole || playHit == grholeboss)
-        {
-            if (canSwitchLevel)
-            {
+        if (playHit == grhole || playHit == grholeboss) {
+            if (canSwitchLevel) {
                 switchLevel = playHit == grhole ? 1 : 2;
             }
-        }
-        else
-        {
+        } else {
             canSwitchLevel = true;
         }
 
@@ -1445,13 +1209,10 @@ public abstract class DeluxeBase : IScene, IDisposable
         dx *= dl;
         dy *= dl;
 
-        if (F32.Abs(dx) > 0 || F32.Abs(dy) > 0)
-        {
+        if (F32.Abs(dx) > 0 || F32.Abs(dy) > 0) {
             lrot = GetRot(dx, dy);
             panim += F32.FromDouble(1.0 / 33.0);
-        }
-        else
-        {
+        } else {
             panim = F32.Zero;
         }
 
@@ -1478,16 +1239,14 @@ public abstract class DeluxeBase : IScene, IDisposable
         llife += F32.Max(F32.Neg1, F32.Min(F32.One, plife - llife));
         lstam += F32.Max(F32.Neg1, F32.Min(F32.One, pstam - lstam));
 
-        if (p8.Btn(5) && !block5 && canAct)
-        {
+        if (p8.Btn(5) && !block5 && canAct) {
             F32 bx = p8.Cos(prot);
             F32 by = p8.Sin(prot);
             F32 hitx = plx + bx * 8;
             F32 hity = ply + by * 8;
             Ground hit = GetGr(hitx, hity);
 
-            if (!lb5 && curItem is not null && curItem.Type.Drop && (hit == grsand || hit == grgrass))
-            {
+            if (!lb5 && curItem is not null && curItem.Type.Drop && (hit == grsand || hit == grgrass)) {
                 if (curItem.List is null) { curItem.List = []; }
                 curItem.HasCol = true;
 
@@ -1499,8 +1258,7 @@ public abstract class DeluxeBase : IScene, IDisposable
                 RemInList(invent, curItem);
                 canAct = false;
             }
-            if (banim == 0 && pstam > 0 && canAct)
-            {
+            if (banim == 0 && pstam > 0 && canAct) {
                 banim = F32.FromInt(8);
                 stamCost = 20;
                 pow = F32.One;
@@ -1509,25 +1267,21 @@ public abstract class DeluxeBase : IScene, IDisposable
             }
         }
 
-        if (banim > 0)
-        {
+        if (banim > 0) {
             banim -= 1;
         }
 
-        if (pstam < 100)
-        {
+        if (pstam < 100) {
             pstam = F32.Min(F32.FromInt(100), pstam + 1);
         }
 
         int m = 16;
         F32 msp = F32.FromInt(4);
 
-        if (F32.Abs(cmx - plx) > m)
-        {
+        if (F32.Abs(cmx - plx) > m) {
             coffx += dx * F32.FromDouble(0.4);
         }
-        if (F32.Abs(cmy - ply) > m)
-        {
+        if (F32.Abs(cmy - ply) > m) {
             coffy += dy * F32.FromDouble(0.4);
         }
 
@@ -1549,23 +1303,20 @@ public abstract class DeluxeBase : IScene, IDisposable
         cly = F32.Max(cmy - m, cly);
         cly = F32.Min(cmy + m, cly);
 
-        if (p8.Btnp(4) && !lb4)
-        {
+        if (p8.Btnp(4) && !lb4) {
             curMenu = menuInvent;
             p8.Sfx(13, 3);
         }
 
         lb4 = p8.Btn(4);
         lb5 = p8.Btn(5);
-        if (!p8.Btn(5))
-        {
+        if (!p8.Btn(5)) {
             block5 = false;
         }
 
         time += F32.FromDouble(1.0 / 30.0);
 
-        if (plife <= 0)
-        {
+        if (plife <= 0) {
             Pico8Functions.Dset(0, 666);
             if (permaDeath) { Pico8Functions.Dset(4, 0); }
             Pico8Functions.Load($"pcraft2{version}");
@@ -1576,10 +1327,8 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private static (int mx, int my) Mirror(F32 rot)
-    {
-        switch (rot)
-        {
+    private static (int mx, int my) Mirror(F32 rot) {
+        switch (rot) {
             case F32 r when r < F32.FromDouble(0.125):
                 return (0, 1);
             case F32 r when r < F32.FromDouble(0.325):
@@ -1593,8 +1342,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private void Dplayer(F32 x, F32 y, F32 rot, F32 anim, F32 subanim, bool isplayer)
-    {
+    private void Dplayer(F32 x, F32 y, F32 rot, F32 anim, F32 subanim, bool isplayer) {
         F32 cr = p8.Cos(rot);
         F32 sr = p8.Sin(rot);
         F32 cv = -sr;
@@ -1606,8 +1354,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         F32 lan = p8.Sin(anim * 2) * F32.FromDouble(1.5);
 
         Ground bel = GetGr(x, y);
-        if (bel == grwater)
-        {
+        if (bel == grwater) {
             y += 4;
             p8.Circ(x + cv * 3 + cr * lan, y + sv * 3 + sr * lan, 3, 6);
             p8.Circ(x - cv * 3 - cr * lan, y - sv * 3 - sr * lan, 3, 6);
@@ -1615,16 +1362,13 @@ public abstract class DeluxeBase : IScene, IDisposable
             F32 anc = 3 + time * 3 % 1 * 3;
             p8.Circ(x + cv * 3 + cr * lan, y + sv * 3 + sr * lan, anc.Double, 6);
             p8.Circ(x - cv * 3 - cr * lan, y - sv * 3 - sr * lan, anc.Double, 6);
-        }
-        else
-        {
+        } else {
             p8.Circfill(x + cv * 2 - cr * lan, y + 3 + sv * 2 - sr * lan, 3, 1);
             p8.Circfill(x - cv * 2 + cr * lan, y + 3 - sv * 2 + sr * lan, 3, 1);
         }
 
         F32 blade = Pico8Functions.Mod(rot + F32.FromDouble(0.25), 1);
-        if (subanim > 0)
-        {
+        if (subanim > 0) {
             blade = blade - F32.FromDouble(0.3) + subanim * F32.FromDouble(0.04);
         }
         F32 bcr = p8.Cos(blade);
@@ -1634,16 +1378,13 @@ public abstract class DeluxeBase : IScene, IDisposable
 
         int weap = 75;
 
-        if (isplayer && curItem is not null)
-        {
+        if (isplayer && curItem is not null) {
             p8.Pal();
             weap = curItem.Type.Spr;
-            if (curItem.Power is not null)
-            {
+            if (curItem.Power is not null) {
                 SetPal(pwrPal[(int)curItem.Power - 1]);
             }
-            if (curItem.Type is not null && curItem.Type.Pal is not null)
-            {
+            if (curItem.Type is not null && curItem.Type.Pal is not null) {
                 SetPal(curItem.Type.Pal);
             }
         }
@@ -1652,8 +1393,7 @@ public abstract class DeluxeBase : IScene, IDisposable
 
         if (isplayer) { p8.Pal(); }
 
-        if (bel != grwater)
-        {
+        if (bel != grwater) {
             p8.Circfill(x + cv * 3 + cr * lan, y + sv * 3 + sr * lan, 3, 2);
             p8.Circfill(x - cv * 3 - cr * lan, y - sv * 3 - sr * lan, 3, 2);
 
@@ -1667,15 +1407,12 @@ public abstract class DeluxeBase : IScene, IDisposable
         p8.Circfill(x - cr, y - sr - 3, 3, 4);
     }
 
-    private static F32[][] Noise(int sx, int sy, F32 startscale, F32 scalemod, int featstep)
-    {
+    private static F32[][] Noise(int sx, int sy, F32 startscale, F32 scalemod, int featstep) {
         F32[][] n = new F32[sx + 1][];
 
-        for (int i = 0; i <= sx; i++)
-        {
+        for (int i = 0; i <= sx; i++) {
             n[i] = new F32[sy + 1];
-            for (int j = 0; j <= sy; j++)
-            {
+            for (int j = 0; j <= sy; j++) {
                 n[i][j] = F32.Half;
             }
         }
@@ -1683,15 +1420,12 @@ public abstract class DeluxeBase : IScene, IDisposable
         int step = sx;
         F32 scale = startscale;
 
-        while (step > 1)
-        {
+        while (step > 1) {
             F32 cscal = scale;
             if (step == featstep) { cscal = F32.One; }
 
-            for (int i = 0; i <= sx - 1; i += step)
-            {
-                for (int j = 0; j <= sy - 1; j += step)
-                {
+            for (int i = 0; i <= sx - 1; i += step) {
+                for (int j = 0; j <= sy - 1; j += step) {
                     F32 c1 = n[i][j];
                     F32 c2 = n[i + step][j];
                     F32 c3 = n[i][j + step];
@@ -1700,10 +1434,8 @@ public abstract class DeluxeBase : IScene, IDisposable
                 }
             }
 
-            for (int i = 0; i <= sx - 1; i += step)
-            {
-                for (int j = 0; j <= sy - 1; j += step)
-                {
+            for (int i = 0; i <= sx - 1; i += step) {
+                for (int j = 0; j <= sy - 1; j += step) {
                     F32 c1 = n[i][j];
                     F32 c2 = n[i + step][j];
                     F32 c3 = n[i][j + step];
@@ -1719,22 +1451,18 @@ public abstract class DeluxeBase : IScene, IDisposable
         return n;
     }
 
-    private F32[][] CreateMapStep(int sx, int sy, int a, int b, int c, int d, int e)
-    {
+    private F32[][] CreateMapStep(int sx, int sy, int a, int b, int c, int d, int e) {
         F32[][] cur = Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.2), sx);
         F32[][] cur2 = Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.4), 8);
         F32[][] cur3 = Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.3), 8);
         F32[][] cur4 = Noise(sx, sy, F32.FromDouble(0.8), F32.FromDouble(1.1), 4);
 
-        for (int i = 0; i < 11; i++)
-        {
+        for (int i = 0; i < 11; i++) {
             typeCount[i] = 0;
         }
 
-        for (int i = 0; i <= sx; i++)
-        {
-            for (int j = 0; j <= sy; j++)
-            {
+        for (int i = 0; i <= sx; i++) {
+            for (int j = 0; j <= sy; j++) {
                 F32 v = F32.Abs(cur[i][j] - cur2[i][j]);
                 F32 v2 = F32.Abs(cur[i][j] - cur3[i][j]);
                 F32 v3 = F32.Abs(cur[i][j] - cur4[i][j]);
@@ -1757,17 +1485,14 @@ public abstract class DeluxeBase : IScene, IDisposable
         return cur;
     }
 
-    public (F32, F32) GetRandPos()
-    {
+    public (F32, F32) GetRandPos() {
         F32 npx = F32.Neg1;
         F32 npy = F32.Neg1;
-        for (int i = 0; i <= 500; i++)
-        {
+        for (int i = 0; i <= 500; i++) {
             int depx = F32.FloorToInt(levelsx / 8 + p8.Rnd(levelsx * 6 / 8));
             int depy = F32.FloorToInt(levelsy / 8 + p8.Rnd(levelsy * 6 / 8));
             F32 c = level[depx][depy];
-            if (c == 1 || c == 2)
-            {
+            if (c == 1 || c == 2) {
                 npx = F32.FromInt(depx * 16 + 8);
                 npy = F32.FromInt(depy * 16 + 8);
                 break;
@@ -1776,38 +1501,30 @@ public abstract class DeluxeBase : IScene, IDisposable
         return (npx, npy);
     }
 
-    private void CreateMap(bool makeNew)
-    {
+    private void CreateMap(bool makeNew) {
         bool needmap = makeNew;
 
-        while (needmap)
-        {
+        while (needmap) {
             needmap = false;
 
-            if (levelUnder)
-            {
+            if (levelUnder) {
                 level = CreateMapStep(levelsx, levelsy, 3, 8, 1, 9, 10);
 
                 if (typeCount[8] < 30) { needmap = true; }
                 if (typeCount[9] < 20) { needmap = true; }
                 if (typeCount[10] < 15) { needmap = true; }
-            }
-            else
-            {
+            } else {
                 level = CreateMapStep(levelsx, levelsy, 0, 1, 2, 3, 4);
 
                 if (typeCount[3] < 30) { needmap = true; }
                 if (typeCount[4] < 30) { needmap = true; }
             }
 
-            if (makeNew)
-            {
+            if (makeNew) {
                 holex = levelsx / 2;
                 holey = levelsy / 2;
-                for (int i = -1; i <= 1; i++)
-                {
-                    for (int j = -1; j <= 1; j++)
-                    {
+                for (int i = -1; i <= 1; i++) {
+                    for (int j = -1; j <= 1; j++) {
                         level[holex + i][holey + j] = levelUnder ? F32.One : F32.FromInt(3);
                     }
                 }
@@ -1816,38 +1533,29 @@ public abstract class DeluxeBase : IScene, IDisposable
                 holey += levely;
             }
 
-            if (!needmap)
-            {
+            if (!needmap) {
                 (plx, ply) = GetRandPos();
-                if (plx < 0)
-                {
+                if (plx < 0) {
                     needmap = true;
                 }
                 plx = plx * 16 + 8;
                 ply = ply * 16 + 8;
-                if (levelUnder)
-                {
+                if (levelUnder) {
                     int bpx = F32.FloorToInt(p8.Rnd(levelsx - 2)) + 1;
                     int bpy = p8.Rnd(1) > F32.Half ? 1 : levelsx - 2;
                     if (p8.Rnd(1) > F32.Half) { (bpx, bpy) = (bpy, bpx); }
-                    for (int i = bpx - 1; i <= bpx + 1; i++)
-                    {
-                        for (int j = bpy - 1; j <= bpy + 1; j++)
-                        {
+                    for (int i = bpx - 1; i <= bpx + 1; i++) {
+                        for (int j = bpy - 1; j <= bpy + 1; j++) {
                             level[i][j] = F32.FromInt(10);
                         }
                     }
                     level[bpx][bpy] = F32.FromInt(14);
-                }
-                else
-                {
-                    for (int i = 0; i < 4; i++)
-                    {
+                } else {
+                    for (int i = 0; i < 4; i++) {
                         (F32 ax, F32 ay) = GetRandPos();
                         (int ix, int iy) = (F32.FloorToInt(ax), F32.FloorToInt(ay));
                         level[ix][iy] = level[ix][iy] + 11;
-                        if (ix < 0)
-                        {
+                        if (ix < 0) {
                             needmap = true;
                         }
                     }
@@ -1855,24 +1563,18 @@ public abstract class DeluxeBase : IScene, IDisposable
             }
         }
 
-        if (makeNew)
-        {
-            for (int i = 0; i <= levelsx - 1; i++)
-            {
-                for (int j = 0; j <= levelsy - 1; j++)
-                {
+        if (makeNew) {
+            for (int i = 0; i <= levelsx - 1; i++) {
+                for (int j = 0; j <= levelsy - 1; j++) {
                     p8.Mset(i + levelx, j + levely, level[i][j].Double);
                 }
             }
 
-            if (!levelUnder)
-            {
+            if (!levelUnder) {
                 Pico8Functions.Dset(62, plx.Double);
                 Pico8Functions.Dset(63, ply.Double);
             }
-        }
-        else
-        {
+        } else {
             plx = Pico8Functions.Dget(1);
             ply = Pico8Functions.Dget(2);
             holex = levelsx / 2 + levelx;
@@ -1885,55 +1587,45 @@ public abstract class DeluxeBase : IScene, IDisposable
         cmy = ply;
     }
 
-    private bool Comp(F32 i, F32 j, Ground gr)
-    {
+    private bool Comp(F32 i, F32 j, Ground gr) {
         Ground gr2 = GetDirectGr(i, j);
         return gr is not null && gr2 is not null && gr.Gr == gr2.Gr;
     }
 
-    private F32 WatVal(F32 i, F32 j)
-    {
+    private F32 WatVal(F32 i, F32 j) {
         return Rndwat[F32.FloorToInt(F32.Abs(i * 2) % 16)][F32.FloorToInt(F32.Abs(j * 2) % 16)];
     }
 
-    private void WatAnim(F32 i, F32 j)
-    {
+    private void WatAnim(F32 i, F32 j) {
         F32 a = (time * F32.FromDouble(0.6) + WatVal(i, j) / 100) % 1 * 19;
         if (a > 16) { p8.Spr(13 + a.Double - 16, i.Double * 16, j.Double * 16); }
     }
 
-    private F32 RndCenter(F32 i, F32 j)
-    {
+    private F32 RndCenter(F32 i, F32 j) {
         return (F32.Floor(WatVal(i, j) / 34) + 18) % 20;
     }
 
-    private int RndSand(F32 i, F32 j)
-    {
+    private int RndSand(F32 i, F32 j) {
         return F32.FloorToInt(WatVal(i, j) / 34) + 1;
     }
 
-    private int RndTree(F32 i, F32 j)
-    {
+    private int RndTree(F32 i, F32 j) {
         return F32.FloorToInt(WatVal(i, j) / 51) * 32;
     }
 
-    private static void Spr4(F32 i, F32 j, F32 gi, F32 gj, int a, int b, int c, int d, int off, Func<F32, F32, int> f)
-    {
+    private static void Spr4(F32 i, F32 j, F32 gi, F32 gj, int a, int b, int c, int d, int off, Func<F32, F32, int> f) {
         p8.Spr(f(i, j + off) + a, gi.Double, (gj + 2 * off).Double);
         p8.Spr(f(i + F32.Half, j + off) + b, gi.Double + 8, (gj + 2 * off).Double);
         p8.Spr(f(i, j + F32.Half + off) + c, gi.Double, (gj + 8 + 2 * off).Double);
         p8.Spr(f(i + F32.Half, j + F32.Half + off) + d, gi.Double + 8, (gj + 8 + 2 * off).Double);
     }
 
-    private void DrawBack()
-    {
+    private void DrawBack() {
         F32 ci = F32.Floor((clx - 64) / 16);
         F32 cj = F32.Floor((cly - 64) / 16);
 
-        for (F32 i = ci; i <= ci + 8; i++)
-        {
-            for (F32 j = cj; j <= cj + 8; j++)
-            {
+        for (F32 i = ci; i <= ci + 8; i++) {
+            for (F32 j = cj; j <= cj + 8; j++) {
                 Ground gr = GetDirectGr(i, j);
 
                 int gi = F32.FloorToInt(i - ci) * 2 + 64;
@@ -1947,9 +1639,7 @@ public abstract class DeluxeBase : IScene, IDisposable
                     p8.Mset(gi + 1, gj, RndSand(i + F32.Half, j) + sv);
                     p8.Mset(gi, gj + 1, RndSand(i, j + F32.Half) + sv);
                     p8.Mset(gi + 1, gj + 1, RndSand(i + F32.Half, j + F32.Half) + sv);
-                }
-                else
-                {
+                } else {
                     bool u = Comp(i, j - 1, gr);
                     bool d = Comp(i, j + 1, gr);
                     bool l = Comp(i - 1, j, gr);
@@ -1967,20 +1657,16 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
 
         p8.Pal();
-        if (levelUnder)
-        {
+        if (levelUnder) {
             p8.Pal(15, 5);
             p8.Pal(4, 1);
         }
         p8.Map(64, 32, ci.Double * 16, cj.Double * 16, 18, 18);
 
-        for (F32 i = ci - 1; i <= ci + 8; i++)
-        {
-            for (F32 j = cj - 1; j <= cj + 8; j++)
-            {
+        for (F32 i = ci - 1; i <= ci + 8; i++) {
+            for (F32 j = cj - 1; j <= cj + 8; j++) {
                 Ground gr = GetDirectGr(i, j);
-                if (gr is null)
-                {
+                if (gr is null) {
                     continue;
                 }
 
@@ -1989,19 +1675,16 @@ public abstract class DeluxeBase : IScene, IDisposable
 
                 p8.Pal();
 
-                if (gr == grwater)
-                {
+                if (gr == grwater) {
                     WatAnim(i, j);
                     WatAnim(i + F32.Half, j);
                     WatAnim(i, j + F32.Half);
                     WatAnim(i + F32.Half, j + F32.Half);
                 }
 
-                if (gr == grwheat)
-                {
+                if (gr == grwheat) {
                     F32 d = DirGetData(i, j, F32.Zero) - time;
-                    for (int pp = 2; pp <= 4; pp++)
-                    {
+                    for (int pp = 2; pp <= 4; pp++) {
                         p8.Pal(pp, 3);
                         if (d > 10 - pp * 2) { p8.Palt(pp, true); }
                     }
@@ -2009,18 +1692,15 @@ public abstract class DeluxeBase : IScene, IDisposable
                     Spr4(i, j, gi, gj, 6, 6, 6, 6, 0, RndSand);
                 }
 
-                if (gr.IsTree)
-                {
+                if (gr.IsTree) {
                     SetPal(gr.Pal);
 
                     Spr4(i, j, gi, gj, 64, 65, 80, 81, 0, RndTree);
                 }
 
-                if (gr == grhole || (gr == grholeboss && !bossDead))
-                {
+                if (gr == grhole || (gr == grholeboss && !bossDead)) {
                     p8.Pal();
-                    if (gr == grholeboss || !levelUnder)
-                    {
+                    if (gr == grholeboss || !levelUnder) {
                         p8.Palt(0, false);
                         if (gr == grholeboss) { p8.Pal(15, 5); }
                         p8.Spr(31, gi.Double, gj.Double, 1, 2);
@@ -2033,8 +1713,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private static void Panel(string name, int x, int y, int sx, int sy)
-    {
+    private static void Panel(string name, int x, int y, int sx, int sy) {
         p8.Rectfill(x + 8, y + 8, x + sx - 9, y + sy - 9, 1);
         p8.Spr(66, x, y);
         p8.Spr(67, x + sx - 8, y);
@@ -2050,13 +1729,11 @@ public abstract class DeluxeBase : IScene, IDisposable
         p8.Print(name, hx + 1, y + 2, 7);
     }
 
-    private static void ItemName(int x, int y, Entity it, int col)
-    {
+    private static void ItemName(int x, int y, Entity it, int col) {
         Material ty = it.Type;
         p8.Pal();
         int px = x;
-        if (it.Power is not null)
-        {
+        if (it.Power is not null) {
             string pwn = pwrNames[(int)it.Power - 1];
             p8.Print(pwn, x + 10, y, col);
             px += pwn.Length * 4 + 4;
@@ -2068,13 +1745,11 @@ public abstract class DeluxeBase : IScene, IDisposable
         p8.Print(ty.Name, px + 10, y, col);
     }
 
-    private void List(Entity menu, int x, int y, int sx, int sy, int my)
-    {
+    private void List(Entity menu, int x, int y, int sx, int sy, int my) {
         Panel(menu.Type.Name, x, y, sx, sy);
 
         int tlist = menu.List.Count;
-        if (tlist < 1)
-        {
+        if (tlist < 1) {
             return;
         }
 
@@ -2093,20 +1768,17 @@ public abstract class DeluxeBase : IScene, IDisposable
         x += 5;
         y += 12;
 
-        for (int i = debut - 1; i < fin; i++)
-        {
+        for (int i = debut - 1; i < fin; i++) {
             Entity it = menu.List[i];
             int py = y + (i - menu.Off) * 8;
             int col = 7;
-            if (it.Req is not null && !CanCraft(it))
-            {
+            if (it.Req is not null && !CanCraft(it)) {
                 col = 0;
             }
 
             ItemName(x, py, it, col);
 
-            if (it.Count is not null)
-            {
+            if (it.Count is not null) {
                 string c = $"{it.Count}";
                 p8.Print(c, x + sx - c.Length * 4 - 10, py, col);
             }
@@ -2116,26 +1788,22 @@ public abstract class DeluxeBase : IScene, IDisposable
         p8.Spr(68, x + sx - 10, sely, 1, 1, true);
     }
 
-    private void RequireList(Entity recip, int x, int y, int sx, int sy)
-    {
+    private void RequireList(Entity recip, int x, int y, int sx, int sy) {
         Panel("require", x, y, sx, sy);
         int tlist = recip.Req.Count;
-        if (tlist < 1)
-        {
+        if (tlist < 1) {
             return;
         }
 
         x += 5;
         y += 12;
 
-        for (int i = 0; i < tlist; i++)
-        {
+        for (int i = 0; i < tlist; i++) {
             Entity it = recip.Req[i];
             int py = y + i * 8;
             ItemName(x, py, it, 7);
 
-            if (it.Count is not null)
-            {
+            if (it.Count is not null) {
                 int h = HowMany(invent, it);
                 string c = $"{h}/{it.Count}";
                 p8.Print(c, x + sx - c.Length * 4 - 10, py, h < it.Count ? 8 : 7);
@@ -2143,8 +1811,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    public static void Printb(string t, double x, double y, int c)
-    {
+    public static void Printb(string t, double x, double y, int c) {
         p8.Print(t, x + 1, y, 1);
         p8.Print(t, x - 1, y, 1);
         p8.Print(t, x, y + 1, 1);
@@ -2152,33 +1819,26 @@ public abstract class DeluxeBase : IScene, IDisposable
         p8.Print(t, x, y, c);
     }
 
-    private static void Printc(string t, int x, int y, int c)
-    {
+    private static void Printc(string t, int x, int y, int c) {
         p8.Print(t, x - t.Length * 2, y, c);
     }
 
-    private void Dent()
-    {
-        foreach (Entity e in entities)
-        {
+    private void Dent() {
+        foreach (Entity e in entities) {
             p8.Pal();
             if (e.Type.Pal is not null) { SetPal(e.Type.Pal); }
-            if (e.Type.BigSpr is not null)
-            {
+            if (e.Type.BigSpr is not null) {
                 p8.Spr((int)e.Type.BigSpr, e.X.Double - 8, e.Y.Double - 8, 2, 2);
                 continue;
             }
 
-            if (e.Type == etext)
-            {
+            if (e.Type == etext) {
                 Printb(e.Text, e.X.Double - 2, e.Y.Double - 4, e.C);
                 continue;
             }
 
-            if (e.Timer is not null && e.Timer < 45 && e.Timer % 4 > 2)
-            {
-                for (int i = 0; i <= 15; i++)
-                {
+            if (e.Timer is not null && e.Timer < 45 && e.Timer % 4 > 2) {
+                for (int i = 0; i <= 15; i++) {
                     p8.Palt(i, true);
                 }
             }
@@ -2186,36 +1846,27 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private static void Sorty(List<Entity> t)
-    {
+    private static void Sorty(List<Entity> t) {
         int tv = t.Count - 1;
-        for (int i = 0; i < tv; i++)
-        {
+        for (int i = 0; i < tv; i++) {
             Entity t1 = t[i];
             Entity t2 = t[i + 1];
-            if (t1.Y > t2.Y)
-            {
+            if (t1.Y > t2.Y) {
                 t[i] = t2;
                 t[i + 1] = t1;
             }
         }
     }
 
-    private void Denemies()
-    {
+    private void Denemies() {
         Sorty(enemies);
 
-        foreach (Entity e in enemies)
-        {
-            if (e.Type == player)
-            {
+        foreach (Entity e in enemies) {
+            if (e.Type == player) {
                 p8.Pal();
                 Dplayer(plx, ply, prot, panim, banim, true);
-            }
-            else
-            {
-                if (IsIn(e, 72))
-                {
+            } else {
+                if (IsIn(e, 72)) {
                     p8.Pal();
                     p8.Pal(15, 3);
                     p8.Pal(4, 1);
@@ -2228,8 +1879,7 @@ public abstract class DeluxeBase : IScene, IDisposable
         }
     }
 
-    private static void Dbar(int px, int py, F32 v, F32 m, int c, int c2)
-    {
+    private static void Dbar(int px, int py, F32 v, F32 m, int c, int c2) {
         p8.Pal();
         F32 pe = px + v * F32.FromDouble(0.3);
         F32 pe2 = px + m * F32.FromDouble(0.3);
@@ -2239,10 +1889,8 @@ public abstract class DeluxeBase : IScene, IDisposable
         if (m > v) { p8.Rectfill(pe.Double + 1, py, pe2.Double, py + 3, 10); }
     }
 
-    public virtual void Draw()
-    {
-        if (curMenu is not null && curMenu.Spr is not null)
-        {
+    public virtual void Draw() {
+        if (curMenu is not null && curMenu.Spr is not null) {
             p8.Camera();
             p8.Palt(0, false);
             p8.Rectfill(0, 0, 128, 46, 12);
@@ -2269,67 +1917,51 @@ public abstract class DeluxeBase : IScene, IDisposable
         Dbar(4, 4, plife, llife, 8, 2);
         Dbar(4, 9, F32.Max(F32.Zero, pstam), lstam, 11, 3);
 
-        if (curItem is not null)
-        {
+        if (curItem is not null) {
             int ix = 35;
             int iy = 3;
             ItemName(ix + 1, iy + 3, curItem, 7);
-            if (curItem.Count is not null)
-            {
+            if (curItem.Count is not null) {
                 string c = $"{curItem.Count}";
                 p8.Print(c, ix + 88 - 16, iy + 3, 7);
             }
         }
 
-        if (curMenu is null)
-        {
+        if (curMenu is null) {
             return;
         }
         p8.Camera();
-        if (curMenu.Type == chest)
-        {
-            if (toogleMenu == 0)
-            {
+        if (curMenu.Type == chest) {
+            if (toogleMenu == 0) {
                 List(menuInvent, 87, 24, 84, 96, 10);
                 List(curMenu, 4, 24, 84, 96, 10);
-            }
-            else
-            {
+            } else {
                 List(curMenu, -44, 24, 84, 96, 10);
                 List(menuInvent, 39, 24, 84, 96, 10);
             }
-        }
-        else if (curMenu.Type.BeCraft == true)
-        {
-            if (curMenu.Sel >= 0 && curMenu.Sel < curMenu.List.Count)
-            {
+        } else if (curMenu.Type.BeCraft == true) {
+            if (curMenu.Sel >= 0 && curMenu.Sel < curMenu.List.Count) {
                 Entity curgoal = curMenu.List[curMenu.Sel];
                 Panel("have", 71, 50, 52, 30);
                 p8.Print($"{HowMany(invent, curgoal)}", 91, 65, 7);
                 RequireList(curgoal, 4, 79, 104, 50);
             }
             List(curMenu, 4, 16, 68, 64, 6);
-        }
-        else
-        {
+        } else {
             List(curMenu, 4, 24, 84, 96, 10);
         }
-        if (curMenu == menuMap)
-        {
+        if (curMenu == menuMap) {
             p8.Rectfill(13, 43, 78, 108, 4);
             p8.Rectfill(14, 44, 77, 107, 9);
             int[] pp = [15, 7, 6, 7, 15, 2, 2, 0, 0, 0, 14, 4, 4, 4];
             F32 dx = levelx * F32.FromDouble(0.25);
-            for (int i = 0; i <= levelsx - 1; i++)
-            {
-                for (int j = 0; j <= levelsy - 1; j++)
-                {
+            for (int i = 0; i <= levelsx - 1; i++) {
+                for (int j = 0; j <= levelsy - 1; j++) {
                     var c = p8.Mget(i + levelx, j);
-                    if (c > 0)
-                    {
+                    if (c > 0) {
                         p8.Pset(14 + i + dx, 44 + j + dx, pp[c]);
                     }
-                }    
+                }
             }
             if (Math.Floor(frame / 8.0) % 2 == 1) { p8.Pset(14 + plx / 16 + dx, 44 + ply / 16 + dx, 8); }
         }
@@ -2607,8 +2239,7 @@ ffffff11ffffffff11ffffff3333533333533333ff1111ffff1111ffff1111ff66d6666d66666666
         },
     };
 
-    public void Dispose()
-    {
+    public void Dispose() {
 
     }
 

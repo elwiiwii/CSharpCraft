@@ -10,10 +10,8 @@ using Xunit;
 namespace CSharpCraft.Tests.PcraftBase.Map;
 
 [Collection("Fna")]
-public sealed class MapGeneratorPureTests(FnaFixture fixture)
-{
-    private GameOrchestrator BuildOrchestrator()
-    {
+public sealed class MapGeneratorPureTests(FnaFixture fixture) {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
                 ".",
                 ".",
@@ -24,8 +22,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
                 fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -42,8 +39,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Noise_ReturnsSizedArray_MatchingInputDimensions()
-    {
+    public void Noise_ReturnsSizedArray_MatchingInputDimensions() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         // Lua n[0..sx][0..sy] → C# array of size (sx+1) × (sy+1)
@@ -55,8 +51,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void Noise_IsDeterministic_WithSameSeed()
-    {
+    public void Noise_IsDeterministic_WithSameSeed() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Pico8.Srand(42);
@@ -71,8 +66,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void Noise_ProducesDifferentOutput_WithDifferentSeeds()
-    {
+    public void Noise_ProducesDifferentOutput_WithDifferentSeeds() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         // Different seeds → different random perturbations → at least one cell differs
@@ -89,8 +83,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void Noise_CornersAreInitialisedToHalf_BeforeFirstIteration()
-    {
+    public void Noise_CornersAreInitialisedToHalf_BeforeFirstIteration() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         // Corners of the grid start at 0.5 and the algorithm bypasses them in the
@@ -108,8 +101,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateMapStep_ReturnsSizedArray_MatchingInputDimensions()
-    {
+    public void CreateMapStep_ReturnsSizedArray_MatchingInputDimensions() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         // Returns an (sx+1) × (sy+1) array (same size as the noise arrays it uses internally)
@@ -120,8 +112,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMapStep_AllGroundIds_AreFromProvidedSet()
-    {
+    public void CreateMapStep_AllGroundIds_AreFromProvidedSet() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         // Lua assigns one of the 5 provided ground IDs (a..e) per tile.
@@ -136,8 +127,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMapStep_UndergroundMap_AllGroundIds_AreFromProvidedSet()
-    {
+    public void CreateMapStep_UndergroundMap_AllGroundIds_AreFromProvidedSet() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         // The cave variant uses different IDs: a=3,b=8,c=1,d=9,e=10
@@ -151,8 +141,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMapStep_IsDeterministic_WithSameSeed()
-    {
+    public void CreateMapStep_IsDeterministic_WithSameSeed() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Pico8.Srand(42);
@@ -171,8 +160,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void InitRndWat_ReturnsSixteenByShixteenJaggedArray()
-    {
+    public void InitRndWat_ReturnsSixteenByShixteenJaggedArray() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         F32[][] result = MapGenerator.InitRndWat();
@@ -183,8 +171,7 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void InitRndWat_IsDeterministic_WithSameSeed()
-    {
+    public void InitRndWat_IsDeterministic_WithSameSeed() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Pico8.Srand(42);
@@ -198,16 +185,14 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void InitRndWat_AllValues_AreInRangeZeroToHundred()
-    {
+    public void InitRndWat_AllValues_AreInRangeZeroToHundred() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         // Lua: rnd(100) → [0, 100)
         F32[][] result = MapGenerator.InitRndWat();
 
         for (int i = 0; i < 16; i++)
-            for (int j = 0; j < 16; j++)
-            {
+            for (int j = 0; j < 16; j++) {
                 _ = result[i][j].Should().BeGreaterThanOrEqualTo(F32.Zero, because: $"rndwat[{i}][{j}] must be ≥ 0");
                 _ = result[i][j].Should().BeLessThan(F32.FromInt(100), because: $"rndwat[{i}][{j}] must be < 100");
             }
@@ -218,10 +203,8 @@ public sealed class MapGeneratorPureTests(FnaFixture fixture)
 }
 
 [Collection("Fna")]
-public sealed class MapGeneratorFnaTests(FnaFixture fixture)
-{
-    private GameOrchestrator BuildOrchestrator()
-    {
+public sealed class MapGeneratorFnaTests(FnaFixture fixture) {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
                 ".",
                 ".",
@@ -232,8 +215,7 @@ public sealed class MapGeneratorFnaTests(FnaFixture fixture)
                 fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -250,8 +232,7 @@ public sealed class MapGeneratorFnaTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateMap_SetsPlayerSpawnToPositiveCoordinates_ForIslandLevel()
-    {
+    public void CreateMap_SetsPlayerSpawnToPositiveCoordinates_ForIslandLevel() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -264,8 +245,7 @@ public sealed class MapGeneratorFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMap_SetsCameraToPlayerSpawn_ForIslandLevel()
-    {
+    public void CreateMap_SetsCameraToPlayerSpawn_ForIslandLevel() {
         // Lua: clx=plx, cly=ply, cmx=plx, cmy=ply after createmap
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -281,8 +261,7 @@ public sealed class MapGeneratorFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMap_ReturnsHolePosition_AtLevelCenter_ForIslandLevel()
-    {
+    public void CreateMap_ReturnsHolePosition_AtLevelCenter_ForIslandLevel() {
         // Lua: holex = levelsx/2+levelx = 64/2+0 = 32
         //      holey = levelsy/2+levely = 64/2+0 = 32
         using GameOrchestrator orch = BuildOrchestrator();
@@ -302,8 +281,7 @@ public sealed class MapGeneratorFnaTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateMap_DoesNotThrow_ForCaveLevel()
-    {
+    public void CreateMap_DoesNotThrow_ForCaveLevel() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -315,8 +293,7 @@ public sealed class MapGeneratorFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMap_ReturnsHolePosition_AtLevelCenter_ForCaveLevel()
-    {
+    public void CreateMap_ReturnsHolePosition_AtLevelCenter_ForCaveLevel() {
         // Lua: holex = 32/2+64 = 80,  holey = 32/2+0 = 16
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -330,8 +307,7 @@ public sealed class MapGeneratorFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMap_SetsPlayerSpawnToPositiveCoordinates_ForCaveLevel()
-    {
+    public void CreateMap_SetsPlayerSpawnToPositiveCoordinates_ForCaveLevel() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);

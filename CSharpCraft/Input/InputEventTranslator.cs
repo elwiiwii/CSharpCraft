@@ -3,11 +3,9 @@ using PSharp8.Input;
 
 namespace CSharpCraft.Input;
 
-internal static class InputEventTranslator
-{
+internal static class InputEventTranslator {
     // SDL_Keycode to XNA Keys
-    private static readonly Dictionary<uint, Keys> KeycodeMap = new()
-    {
+    private static readonly Dictionary<uint, Keys> KeycodeMap = new() {
         [0x00000061u] = Keys.A,
         [0x00000062u] = Keys.B,
         [0x00000063u] = Keys.C,
@@ -139,8 +137,7 @@ internal static class InputEventTranslator
     };
 
     // SDL mouse button byte to PSharp8 MouseButton
-    private static readonly Dictionary<byte, MouseButton> MouseButtonMap = new()
-    {
+    private static readonly Dictionary<byte, MouseButton> MouseButtonMap = new() {
         [1] = MouseButton.Left,
         [2] = MouseButton.Middle,
         [3] = MouseButton.Right,
@@ -149,8 +146,7 @@ internal static class InputEventTranslator
     };
 
     // SDL_GamepadButton byte to XNA Buttons
-    private static readonly Dictionary<byte, Buttons> GamepadButtonMap = new()
-    {
+    private static readonly Dictionary<byte, Buttons> GamepadButtonMap = new() {
         [0] = Buttons.A,
         [1] = Buttons.B,
         [2] = Buttons.X,
@@ -168,20 +164,17 @@ internal static class InputEventTranslator
         [14] = Buttons.DPadRight,
     };
 
-    internal static InputEvent? TranslateKeyboard(uint keycode, bool isDown, ulong timestampNs)
-    {
+    internal static InputEvent? TranslateKeyboard(uint keycode, bool isDown, ulong timestampNs) {
         return !KeycodeMap.TryGetValue(keycode, out Keys key) ? null : new InputEvent(new KeyboardSource(key), isDown, timestampNs);
     }
 
-    internal static InputEvent? TranslateMouse(byte sdlButton, bool isDown, ulong timestampNs)
-    {
+    internal static InputEvent? TranslateMouse(byte sdlButton, bool isDown, ulong timestampNs) {
         return !MouseButtonMap.TryGetValue(sdlButton, out MouseButton button)
             ? null
             : new InputEvent(new MouseSource(button), isDown, timestampNs);
     }
 
-    internal static InputEvent? TranslateGamepad(byte sdlButton, bool isDown, ulong timestampNs)
-    {
+    internal static InputEvent? TranslateGamepad(byte sdlButton, bool isDown, ulong timestampNs) {
         return !GamepadButtonMap.TryGetValue(sdlButton, out Buttons button)
             ? null
             : new InputEvent(new GamePadSource(button), isDown, timestampNs);

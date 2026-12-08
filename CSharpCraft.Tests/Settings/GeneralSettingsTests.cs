@@ -6,10 +6,8 @@ using Xunit;
 
 namespace CSharpCraft.Tests.Settings;
 
-public sealed class GeneralSettingsTests
-{
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
+public sealed class GeneralSettingsTests {
+    private static readonly JsonSerializerOptions JsonOptions = new() {
         WriteIndented = true,
         PropertyNameCaseInsensitive = true,
     };
@@ -19,44 +17,37 @@ public sealed class GeneralSettingsTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Default_MusicVolume_Is100()
-    {
+    public void Default_MusicVolume_Is100() {
         _ = new GeneralSettings().MusicVolume.Should().Be(100);
     }
 
     [Fact]
-    public void Default_SfxVolume_Is100()
-    {
+    public void Default_SfxVolume_Is100() {
         _ = new GeneralSettings().SfxVolume.Should().Be(100);
     }
 
     [Fact]
-    public void Default_Fullscreen_IsFalse()
-    {
+    public void Default_Fullscreen_IsFalse() {
         _ = new GeneralSettings().Fullscreen.Should().BeFalse();
     }
 
     [Fact]
-    public void Default_WindowWidth_Is512()
-    {
+    public void Default_WindowWidth_Is512() {
         _ = new GeneralSettings().WindowWidth.Should().Be(512);
     }
 
     [Fact]
-    public void Default_WindowHeight_Is512()
-    {
+    public void Default_WindowHeight_Is512() {
         _ = new GeneralSettings().WindowHeight.Should().Be(512);
     }
 
     [Fact]
-    public void Default_InputBindings_IsNotNull()
-    {
+    public void Default_InputBindings_IsNotNull() {
         _ = new GeneralSettings().InputBindings.Should().NotBeNull();
     }
 
     [Fact]
-    public void Default_BtnpConfig_IsNotNull()
-    {
+    public void Default_BtnpConfig_IsNotNull() {
         _ = new GeneralSettings().BtnpConfig.Should().NotBeNull();
     }
 
@@ -66,10 +57,8 @@ public sealed class GeneralSettingsTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void JsonRoundTrip_PreservesScalarValues()
-    {
-        GeneralSettings original = new()
-        {
+    public void JsonRoundTrip_PreservesScalarValues() {
+        GeneralSettings original = new() {
             MusicVolume = 75,
             SfxVolume = 50,
             Fullscreen = true,
@@ -89,10 +78,8 @@ public sealed class GeneralSettingsTests
     }
 
     [Fact]
-    public void JsonRoundTrip_PreservesKeyboardBinding()
-    {
-        InputBindings bindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>>
-        {
+    public void JsonRoundTrip_PreservesKeyboardBinding() {
+        InputBindings bindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>> {
             [PicoButton.Left] = [new KeyboardSource(Microsoft.Xna.Framework.Input.Keys.A)],
         });
         GeneralSettings original = new() { InputBindings = bindings };
@@ -108,10 +95,8 @@ public sealed class GeneralSettingsTests
     }
 
     [Fact]
-    public void JsonRoundTrip_PreservesGamePadBinding()
-    {
-        InputBindings bindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>>
-        {
+    public void JsonRoundTrip_PreservesGamePadBinding() {
+        InputBindings bindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>> {
             [PicoButton.Primary] = [new GamePadSource(Microsoft.Xna.Framework.Input.Buttons.A)],
         });
         GeneralSettings original = new() { InputBindings = bindings };
@@ -126,10 +111,8 @@ public sealed class GeneralSettingsTests
     }
 
     [Fact]
-    public void JsonRoundTrip_PreservesBtnpConfig()
-    {
-        GeneralSettings original = new()
-        {
+    public void JsonRoundTrip_PreservesBtnpConfig() {
+        GeneralSettings original = new() {
             BtnpConfig = new BtnpConfig(InitialRepeatMs: 200, SubsequentRepeatMs: 50),
         };
 

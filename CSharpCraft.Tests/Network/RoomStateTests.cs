@@ -8,15 +8,13 @@ namespace CSharpCraft.Tests.Network;
 /// The host-side roster for a custom room: players are numbered by join order from 1,
 /// and player 1 is always the host.
 /// </summary>
-public sealed class RoomStateTests
-{
+public sealed class RoomStateTests {
     // --------------------------------------------------------------------------
     #region AddPlayer
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void AddPlayer_AssignsNumberOneAndHost_WhenRoomIsEmpty()
-    {
+    public void AddPlayer_AssignsNumberOneAndHost_WhenRoomIsEmpty() {
         var sut = new RoomState();
 
         int number = sut.AddPlayer();
@@ -27,8 +25,7 @@ public sealed class RoomStateTests
     }
 
     [Fact]
-    public void AddPlayer_AssignsAscendingNumbers_AsPlayersJoin()
-    {
+    public void AddPlayer_AssignsAscendingNumbers_AsPlayersJoin() {
         var sut = new RoomState();
 
         sut.AddPlayer();
@@ -41,8 +38,7 @@ public sealed class RoomStateTests
     }
 
     [Fact]
-    public void AddPlayer_MarksOnlyPlayerOneAsHost()
-    {
+    public void AddPlayer_MarksOnlyPlayerOneAsHost() {
         var sut = new RoomState();
 
         sut.AddPlayer();
@@ -54,8 +50,7 @@ public sealed class RoomStateTests
     }
 
     [Fact]
-    public void AddPlayer_ReusesLowestFreeNumber_WhenPlayerLeaves()
-    {
+    public void AddPlayer_ReusesLowestFreeNumber_WhenPlayerLeaves() {
         var sut = new RoomState();
         sut.AddPlayer();
         sut.AddPlayer();
@@ -75,8 +70,7 @@ public sealed class RoomStateTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void RemovePlayer_RemovesSlot_WhenNumberIsPresent()
-    {
+    public void RemovePlayer_RemovesSlot_WhenNumberIsPresent() {
         var sut = new RoomState();
         sut.AddPlayer();
         sut.AddPlayer();
@@ -88,8 +82,7 @@ public sealed class RoomStateTests
     }
 
     [Fact]
-    public void RemovePlayer_ReturnsFalse_WhenNumberIsNotInRoom()
-    {
+    public void RemovePlayer_ReturnsFalse_WhenNumberIsNotInRoom() {
         var sut = new RoomState();
         sut.AddPlayer();
 
@@ -106,8 +99,7 @@ public sealed class RoomStateTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void SetReady_UpdatesSlotReadiness_WhenNumberIsPresent()
-    {
+    public void SetReady_UpdatesSlotReadiness_WhenNumberIsPresent() {
         var sut = new RoomState();
         sut.AddPlayer();
         sut.AddPlayer();
@@ -119,8 +111,7 @@ public sealed class RoomStateTests
     }
 
     [Fact]
-    public void SetReady_ClearsReadiness_WhenToggledBack()
-    {
+    public void SetReady_ClearsReadiness_WhenToggledBack() {
         var sut = new RoomState();
         sut.AddPlayer();
         sut.SetReady(1, ready: true);
@@ -131,8 +122,7 @@ public sealed class RoomStateTests
     }
 
     [Fact]
-    public void SetReady_ReturnsFalse_WhenNumberIsNotInRoom()
-    {
+    public void SetReady_ReturnsFalse_WhenNumberIsNotInRoom() {
         var sut = new RoomState();
         sut.AddPlayer();
 
@@ -149,8 +139,7 @@ public sealed class RoomStateTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Contains_ReflectsRosterMembership()
-    {
+    public void Contains_ReflectsRosterMembership() {
         var sut = new RoomState();
         sut.AddPlayer();
 

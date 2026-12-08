@@ -6,8 +6,7 @@ namespace CSharpCraft.PcraftFilter.Bias;
 /// Receives diagnostic notifications from <see cref="FilterBiasComputer"/> when
 /// a filter requirement cannot be fully or optimally satisfied.
 /// </summary>
-internal interface IFilterDiagnosticSink
-{
+internal interface IFilterDiagnosticSink {
     /// <summary>
     /// Called when a <see cref="TileCountFilter"/> or <see cref="LocalConcentrationFilter"/>
     /// could not fully satisfy its deficit.

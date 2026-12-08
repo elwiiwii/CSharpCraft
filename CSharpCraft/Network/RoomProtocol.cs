@@ -13,8 +13,7 @@ namespace CSharpCraft.Network;
 /// <c>TryRead</c> method is defensive — a malformed or truncated packet returns
 /// <c>false</c> rather than throwing, because the bytes come from the network.
 /// </remarks>
-internal static class RoomProtocol
-{
+internal static class RoomProtocol {
     // Player numbers travel as a single byte, so 255 is the max
     internal const int MaxPlayers = byte.MaxValue;
 
@@ -31,8 +30,7 @@ internal static class RoomProtocol
     /// message is not theirs, so trying them in turn would corrupt the stream.
     /// </remarks>
     /// <returns><c>false</c> for an empty message or one whose type this build does not know.</returns>
-    internal static bool TryPeekType(NetDataReader reader, out byte type)
-    {
+    internal static bool TryPeekType(NetDataReader reader, out byte type) {
         ArgumentNullException.ThrowIfNull(reader);
         type = 0;
 
@@ -49,11 +47,9 @@ internal static class RoomProtocol
     #region Welcome -- host tells a joiner which player number it got
     // --------------------------------------------------------------------------
 
-    internal static void WriteWelcome(NetDataWriter writer, int playerNumber, RoomInfo room)
-    {
+    internal static void WriteWelcome(NetDataWriter writer, int playerNumber, RoomInfo room) {
         ArgumentNullException.ThrowIfNull(writer);
-        if (playerNumber is < 1 or > MaxPlayers)
-        {
+        if (playerNumber is < 1 or > MaxPlayers) {
             throw new ArgumentOutOfRangeException(nameof(playerNumber), playerNumber,
                 $"Player number must be between 1 and {MaxPlayers}.");
         }
@@ -67,8 +63,7 @@ internal static class RoomProtocol
         writer.Put(room.RequiresCode);
     }
 
-    internal static bool TryReadWelcome(NetDataReader reader, out int playerNumber, out RoomInfo room)
-    {
+    internal static bool TryReadWelcome(NetDataReader reader, out int playerNumber, out RoomInfo room) {
         ArgumentNullException.ThrowIfNull(reader);
         playerNumber = 0;
         room = default;
@@ -89,10 +84,8 @@ internal static class RoomProtocol
     private static bool IsSendableRoomName(string? name)
         => !string.IsNullOrWhiteSpace(name) && name.Length <= NetworkConfig.MaxRoomNameLength;
 
-    private static void ThrowIfRoomNameUnsendable(string name)
-    {
-        if (!IsSendableRoomName(name))
-        {
+    private static void ThrowIfRoomNameUnsendable(string name) {
+        if (!IsSendableRoomName(name)) {
             throw new ArgumentException(
                 $"A room name must be 1-{NetworkConfig.MaxRoomNameLength} characters.", nameof(name));
         }
@@ -104,12 +97,10 @@ internal static class RoomProtocol
     #region Snapshot -- host broadcasts the whole roster
     // --------------------------------------------------------------------------
 
-    internal static void WriteSnapshot(NetDataWriter writer, IReadOnlyList<PlayerSlot> slots)
-    {
+    internal static void WriteSnapshot(NetDataWriter writer, IReadOnlyList<PlayerSlot> slots) {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(slots);
-        if (slots.Count > MaxPlayers)
-        {
+        if (slots.Count > MaxPlayers) {
             throw new ArgumentException(
                 $"A room can hold at most {MaxPlayers} players.", nameof(slots));
         }
@@ -118,16 +109,14 @@ internal static class RoomProtocol
         writer.Put(SnapshotType);
         writer.Put((byte)slots.Count);
 
-        foreach (PlayerSlot slot in slots)
-        {
+        foreach (PlayerSlot slot in slots) {
             writer.Put((byte)slot.Number);
             writer.Put(slot.IsHost);
             writer.Put(slot.IsReady);
         }
     }
 
-    internal static bool TryReadSnapshot(NetDataReader reader, out IReadOnlyList<PlayerSlot> slots)
-    {
+    internal static bool TryReadSnapshot(NetDataReader reader, out IReadOnlyList<PlayerSlot> slots) {
         ArgumentNullException.ThrowIfNull(reader);
         slots = [];
 
@@ -135,8 +124,7 @@ internal static class RoomProtocol
         if (!reader.TryGetByte(out byte count)) return false;
 
         var result = new List<PlayerSlot>(count);
-        for (int i = 0; i < count; i++)
-        {
+        for (int i = 0; i < count; i++) {
             if (!reader.TryGetByte(out byte number)) return false;
             if (!reader.TryGetBool(out bool isHost)) return false;
             if (!reader.TryGetBool(out bool isReady)) return false;
@@ -154,8 +142,7 @@ internal static class RoomProtocol
     #region SetReady -- client asks the host to flip its readiness
     // --------------------------------------------------------------------------
 
-    internal static void WriteSetReady(NetDataWriter writer, bool ready)
-    {
+    internal static void WriteSetReady(NetDataWriter writer, bool ready) {
         ArgumentNullException.ThrowIfNull(writer);
 
         writer.Reset();
@@ -163,8 +150,7 @@ internal static class RoomProtocol
         writer.Put(ready);
     }
 
-    internal static bool TryReadSetReady(NetDataReader reader, out bool ready)
-    {
+    internal static bool TryReadSetReady(NetDataReader reader, out bool ready) {
         ArgumentNullException.ThrowIfNull(reader);
         ready = false;
 

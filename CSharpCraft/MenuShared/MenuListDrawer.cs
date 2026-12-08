@@ -1,15 +1,12 @@
 namespace CSharpCraft.MenuShared;
 
-internal static class MenuListDrawer
-{
-    internal static void Draw(MenuList list, MenuListStyle style, Action<MenuRowContext> drawRow)
-    {
+internal static class MenuListDrawer {
+    internal static void Draw(MenuList list, MenuListStyle style, Action<MenuRowContext> drawRow) {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(drawRow);
 
-        for (int slot = 0; slot < list.VisibleRows; slot++)
-        {
+        for (int slot = 0; slot < list.VisibleRows; slot++) {
             int index = list.ScrollOffset + slot;
             MenuListRowStyle band = style.Band(index);
             int y = list.RowY(index);
@@ -24,8 +21,7 @@ internal static class MenuListDrawer
         DrawScrollBar(list, style);
     }
 
-    private static void DrawScrollBar(MenuList list, MenuListStyle style)
-    {
+    private static void DrawScrollBar(MenuList list, MenuListStyle style) {
         int x = list.ScrollBarX;
         int top = list.FirstRowY;
         int bottom = (top + list.Height) - 1;

@@ -1,9 +1,7 @@
 namespace CSharpCraft.MenuShared;
 
-internal readonly record struct MenuSpritePair
-{
-    internal MenuSpritePair(MenuSprite mono, MenuSprite color)
-    {
+internal readonly record struct MenuSpritePair {
+    internal MenuSpritePair(MenuSprite mono, MenuSprite color) {
         if (mono.Width != color.Width || mono.Height != color.Height)
             throw new ArgumentException(
                 $"A sprite pair must be one size, but the mono art is {mono.Width}x{mono.Height} " +

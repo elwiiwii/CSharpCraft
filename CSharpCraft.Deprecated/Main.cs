@@ -11,11 +11,9 @@ using System.Reflection;
 
 namespace CSharpCraft;
 
-class FNAGame : Game
-{
+class FNAGame : Game {
     [STAThread]
-    static void Main(string[] args)
-    {
+    static void Main(string[] args) {
         Environment.SetEnvironmentVariable("FNA_PLATFORM_BACKEND", "SDL3");
         Environment.SetEnvironmentVariable("FNA_NO_OPENGL_INTERCEPTION", "1");
         ArgumentNullException.ThrowIfNull(args);
@@ -46,8 +44,7 @@ class FNAGame : Game
     private readonly string musicFolderPath = "Content/Music";
     private readonly string sfxFolderPath = "Content/Sfx";
 
-    private FNAGame()
-    {
+    private FNAGame() {
         graphics = new GraphicsDeviceManager(this);
 
         // Allow the user to resize the window
@@ -72,14 +69,13 @@ class FNAGame : Game
     }
 
 
-    protected override void Initialize()
-    {
+    protected override void Initialize() {
         base.Initialize();
 
         //optionsFile = OptionsFile.Initialize();
 
         p8.UpdateViewport();
-        
+
         scenes.Add(new CompetitiveScene());
         scenes.Add(new PcraftSingleplayer());
         scenes.Add(new PcraftSpeedrun());
@@ -96,8 +92,7 @@ class FNAGame : Game
     }
 
 
-    protected override void Update(GameTime gameTime)
-    {
+    protected override void Update(GameTime gameTime) {
         //double fps = 1.0 / gameTime.ElapsedGameTime.TotalSeconds;
         //elapsedSeconds += gameTime.ElapsedGameTime.TotalSeconds;
         //if (elapsedSeconds >= 1.0)
@@ -117,32 +112,24 @@ class FNAGame : Game
         KeyboardState state = Keyboard.GetState();
 
         int halfDur = 30;
-        if (Math.Abs(popup.frame) < 1.5)
-        {
+        if (Math.Abs(popup.frame) < 1.5) {
             popup.frame = 0;
-        }
-        else if (!(popup.frame == 0) && popup.frame < halfDur)
-        {
+        } else if (!(popup.frame == 0) && popup.frame < halfDur) {
             popup.frame += 1.5;
-        }
-        else if (!(popup.frame == 0) && popup.frame >= halfDur)
-        {
+        } else if (!(popup.frame == 0) && popup.frame >= halfDur) {
             popup.frame *= -1;
         }
 
-        if ((state.IsKeyDown(Keys.LeftControl) || state.IsKeyDown(Keys.RightControl)) && state.IsKeyDown(Keys.Q) && !prevState.IsKeyDown(Keys.Q))
-        {
+        if ((state.IsKeyDown(Keys.LeftControl) || state.IsKeyDown(Keys.RightControl)) && state.IsKeyDown(Keys.Q) && !prevState.IsKeyDown(Keys.Q)) {
             p8.ScheduleScene(() => new TitleScreen(false));
             popup = ("quit (ctrl-q)", 1.5);
         }
 
-        if ((state.IsKeyDown(Keys.LeftControl) || state.IsKeyDown(Keys.RightControl)) && state.IsKeyDown(Keys.R) && !prevState.IsKeyDown(Keys.R))
-        {
+        if ((state.IsKeyDown(Keys.LeftControl) || state.IsKeyDown(Keys.RightControl)) && state.IsKeyDown(Keys.R) && !prevState.IsKeyDown(Keys.R)) {
             p8.ScheduleScene(() => p8._cart);
         }
 
-        if ((state.IsKeyDown(Keys.LeftControl) || state.IsKeyDown(Keys.RightControl)) && state.IsKeyDown(Keys.M) && !prevState.IsKeyDown(Keys.M))
-        {
+        if ((state.IsKeyDown(Keys.LeftControl) || state.IsKeyDown(Keys.RightControl)) && state.IsKeyDown(Keys.M) && !prevState.IsKeyDown(Keys.M)) {
             PropertyInfo propertyName = typeof(OptionsFile).GetProperty("Gen_Sound_On");
             propertyName.SetValue(p8.OptionsFile, !p8.OptionsFile.Gen_Sound_On);
             OptionsFile.JsonWrite(p8.OptionsFile);
@@ -150,8 +137,7 @@ class FNAGame : Game
             popup = ($"sound {(p8.OptionsFile.Gen_Sound_On ? "on" : "off")} (ctrl-m)", 1.5);
         }
 
-        if ((state.IsKeyDown(Keys.LeftControl) || state.IsKeyDown(Keys.RightControl)) && state.IsKeyDown(Keys.F) && !prevState.IsKeyDown(Keys.F))
-        {
+        if ((state.IsKeyDown(Keys.LeftControl) || state.IsKeyDown(Keys.RightControl)) && state.IsKeyDown(Keys.F) && !prevState.IsKeyDown(Keys.F)) {
             PropertyInfo propertyName = typeof(OptionsFile).GetProperty("Gen_Fullscreen");
             propertyName.SetValue(p8.OptionsFile, !p8.OptionsFile.Gen_Fullscreen);
             OptionsFile.JsonWrite(p8.OptionsFile);
@@ -169,15 +155,13 @@ class FNAGame : Game
     }
 
 
-    private void Popup(string s, int x1, int y1, int x2, int y2)
-    {
+    private void Popup(string s, int x1, int y1, int x2, int y2) {
         p8.Rectfill(x1, y1, x2, y2, 8);
         p8.Print(s, 1, y1 + 1, 15);
     }
 
 
-    protected override void Draw(GameTime gameTime)
-    {
+    protected override void Draw(GameTime gameTime) {
         batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
 
         p8.Draw();
@@ -200,16 +184,14 @@ class FNAGame : Game
     }
 
 
-    protected override void LoadContent()
-    {
+    protected override void LoadContent() {
         batch = new SpriteBatch(GraphicsDevice);
 
         pixel = new Texture2D(GraphicsDevice, 1, 1);
         pixel.SetData(new[] { Color.White });
 
         string[] graphicsFiles = Directory.GetFiles(graphicsFolderPath, "*.png");
-        foreach (string file in graphicsFiles)
-        {
+        foreach (string file in graphicsFiles) {
             using Stream stream = TitleContainer.OpenStream(file);
             {
                 Texture2D texture = Texture2D.FromStream(GraphicsDevice, stream);
@@ -219,8 +201,7 @@ class FNAGame : Game
         }
 
         string[] musicFiles = Directory.GetFiles(musicFolderPath, "*.wav");
-        foreach (string file in musicFiles)
-        {
+        foreach (string file in musicFiles) {
             using Stream stream = TitleContainer.OpenStream(file);
             {
                 SoundEffect music = SoundEffect.FromStream(stream);
@@ -230,8 +211,7 @@ class FNAGame : Game
         }
 
         string[] sfxFiles = Directory.GetFiles(sfxFolderPath, "*.wav");
-        foreach (string file in sfxFiles)
-        {
+        foreach (string file in sfxFiles) {
             using Stream stream = TitleContainer.OpenStream(file);
             {
                 SoundEffect soundEffect = SoundEffect.FromStream(stream);
@@ -246,16 +226,12 @@ class FNAGame : Game
     }
 
 
-    protected override void UnloadContent()
-    {
-        try
-        {
+    protected override void UnloadContent() {
+        try {
             // Shutdown AccountHandler first
             AccountHandler.Shutdown();
             RoomHandler.Shutdown();
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error during AccountHandler shutdown: {ex.Message}");
         }
 
@@ -263,40 +239,32 @@ class FNAGame : Game
         pixel.Dispose();
         p8.Dispose();
 
-        foreach (Texture2D texture in textureDictionary.Values)
-        {
+        foreach (Texture2D texture in textureDictionary.Values) {
             texture.Dispose();
         }
-        foreach (SoundEffect music in musicDictionary.Values)
-        {
+        foreach (SoundEffect music in musicDictionary.Values) {
             music.Dispose();
         }
-        foreach (SoundEffect soundEffect in soundEffectDictionary.Values)
-        {
+        foreach (SoundEffect soundEffect in soundEffectDictionary.Values) {
             soundEffect.Dispose();
         }
 
         base.UnloadContent();
     }
 
-    protected override void OnExiting(object sender, EventArgs args)
-    {
-        try
-        {
+    protected override void OnExiting(object sender, EventArgs args) {
+        try {
             // Ensure AccountHandler is shut down when the game exits
             AccountHandler.Shutdown();
             RoomHandler.Shutdown();
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error during AccountHandler shutdown on exit: {ex.Message}");
         }
 
         base.OnExiting(sender, args);
     }
 
-    private void Window_ClientSizeChanged(object sender, EventArgs e)
-    {
+    private void Window_ClientSizeChanged(object sender, EventArgs e) {
         p8.UpdateViewport();
     }
 

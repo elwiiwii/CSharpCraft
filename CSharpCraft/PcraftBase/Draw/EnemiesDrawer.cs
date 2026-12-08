@@ -3,10 +3,8 @@ using PSharp8.Graphics;
 
 namespace CSharpCraft.PcraftBase.Draw;
 
-internal static class EnemiesDrawer
-{
-    internal static void DrawEnemies(PlayerEntity player, Level level)
-    {
+internal static class EnemiesDrawer {
+    internal static void DrawEnemies(PlayerEntity player, Level level) {
         CameraState camera = player.Camera;
         // Build combined Y-sortable list: player + visible enemies
         List<CharacterEntity> drawList = new(level.Ene.Count + 1)
@@ -14,23 +12,18 @@ internal static class EnemiesDrawer
             player
         };
 
-        foreach (CharacterEntity e in level.Ene)
-        {
+        foreach (CharacterEntity e in level.Ene) {
             if (PcraftServices.IsIn(e, F32.FromInt(72), camera.Clx, camera.Cly))
                 drawList.Add(e);
         }
 
         PcraftServices.SortY(drawList);
 
-        foreach (CharacterEntity e in drawList)
-        {
-            if (e is PlayerEntity p)
-            {
+        foreach (CharacterEntity e in drawList) {
+            if (e is PlayerEntity p) {
                 Pico8.Pal();
                 PcraftServices.DrawPlayer(p.X, p.Y, p.Prot, p.Panim, p.Banim, isPlayer: true, p, level);
-            }
-            else
-            {
+            } else {
                 Pico8.Pal();
                 Pico8.Pal(PicoColor._15LightPeach, PicoColor._03DarkGreen);
                 Pico8.Pal(PicoColor._04Brown, PicoColor._01DarkBlue);
@@ -41,8 +34,7 @@ internal static class EnemiesDrawer
         }
     }
 
-    internal static void DrawPlayer(F32 x, F32 y, F32 rot, F32 anim, F32 subAnim, bool isPlayer, PlayerEntity player, Level level)
-    {
+    internal static void DrawPlayer(F32 x, F32 y, F32 rot, F32 anim, F32 subAnim, bool isPlayer, PlayerEntity player, Level level) {
         F32 cr = Pico8.Cos(rot);
         F32 sr = Pico8.Sin(rot);
         F32 cv = -sr;
@@ -54,8 +46,7 @@ internal static class EnemiesDrawer
         F32 lan = Pico8.Sin(anim * 2) * F32.FromDouble(1.5);
         Tile belTile = PcraftServices.GetTile(x, y, level);
 
-        if (belTile.Type == PcraftData.TileWater)
-        {
+        if (belTile.Type == PcraftData.TileWater) {
             fyF += 4;
             Pico8.Circ(fxF + (cv * 3) + (cr * lan),
                        fyF + (sv * 3) + (sr * lan),
@@ -71,9 +62,7 @@ internal static class EnemiesDrawer
             Pico8.Circ(fxF - (cv * 3) - (cr * lan),
                        fyF - (sv * 3) - (sr * lan),
                        anc, PicoColor._06LightGrey);
-        }
-        else
-        {
+        } else {
             Pico8.Circfill(fxF + (cv * 2) - (cr * lan),
                            fyF + 3 + (sv * 2) - (sr * lan),
                            F32.FromInt(3), PicoColor._01DarkBlue);
@@ -91,12 +80,10 @@ internal static class EnemiesDrawer
         (int mx, int my) = PcraftServices.Mirror(blade);
 
         int weap = 75;
-        if (isPlayer && player.CurItem is not null)
-        {
+        if (isPlayer && player.CurItem is not null) {
             Pico8.Pal();
             weap = player.CurItem.Type.Spr;
-            if (player.CurItem is ToolItem curTool)
-            {
+            if (player.CurItem is ToolItem curTool) {
                 int pw = curTool.Power - 1;
                 if (pw >= 0 && pw < PcraftData.PwrPal.Length)
                     PcraftServices.SetPal(PcraftData.PwrPal[pw]);
@@ -112,8 +99,7 @@ internal static class EnemiesDrawer
 
         if (isPlayer) Pico8.Pal();
 
-        if (belTile.Type != PcraftData.TileWater)
-        {
+        if (belTile.Type != PcraftData.TileWater) {
             Pico8.Circfill(fxF + (cv * 3) + (cr * lan),
                            fyF + (sv * 3) + (sr * lan),
                            F32.FromInt(3), PicoColor._02DarkPurple);
@@ -134,15 +120,12 @@ internal static class EnemiesDrawer
         Pico8.Circfill(fxF - cr, fyF - sr - 3, F32.FromInt(3), PicoColor._04Brown);
     }
 
-    internal static void SortY(List<CharacterEntity> enemies)
-    {
+    internal static void SortY(List<CharacterEntity> enemies) {
         int tv = enemies.Count - 1;
-        for (int i = 0; i < tv; i++)
-        {
+        for (int i = 0; i < tv; i++) {
             CharacterEntity t1 = enemies[i];
             CharacterEntity t2 = enemies[i + 1];
-            if (t1.Y > t2.Y)
-            {
+            if (t1.Y > t2.Y) {
                 enemies[i] = t2;
                 enemies[i + 1] = t1;
             }

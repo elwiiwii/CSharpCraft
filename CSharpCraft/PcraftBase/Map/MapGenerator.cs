@@ -2,16 +2,14 @@ using CSharpCraft.PcraftBase.Data;
 
 namespace CSharpCraft.PcraftBase.Map;
 
-internal static class MapGenerator
-{
+internal static class MapGenerator {
     private static readonly F32 Half = F32.FromDouble(0.5);
 
     /// <summary>
     /// Diamond-square noise. Returns (sx+1) × (sy+1) array with all values initialised to 0.5.
     /// sx/sy must be powers of 2.
     /// </summary>
-    internal static F32[,] Noise(int sx, int sy, F32 startScale, F32 scaleMod, int featStep)
-    {
+    internal static F32[,] Noise(int sx, int sy, F32 startScale, F32 scaleMod, int featStep) {
         F32[,] n = new F32[sx + 1, sy + 1];
         for (int i = 0; i <= sx; i++)
             for (int j = 0; j <= sy; j++)
@@ -20,15 +18,12 @@ internal static class MapGenerator
         int step = sx;
         F32 scale = startScale;
 
-        while (step > 1)
-        {
+        while (step > 1) {
             F32 cscal = (step == featStep) ? F32.One : scale;
 
             // Edge midpoints
-            for (int i = 0; i < sx; i += step)
-            {
-                for (int j = 0; j < sy; j += step)
-                {
+            for (int i = 0; i < sx; i += step) {
+                for (int j = 0; j < sy; j += step) {
                     F32 c1 = n[i, j];
                     F32 c2 = n[i + step, j];
                     F32 c3 = n[i, j + step];
@@ -38,10 +33,8 @@ internal static class MapGenerator
             }
 
             // Center midpoints
-            for (int i = 0; i < sx; i += step)
-            {
-                for (int j = 0; j < sy; j += step)
-                {
+            for (int i = 0; i < sx; i += step) {
+                for (int j = 0; j < sy; j += step) {
                     F32 c1 = n[i, j];
                     F32 c2 = n[i + step, j];
                     F32 c3 = n[i, j + step];
@@ -58,8 +51,7 @@ internal static class MapGenerator
         return n;
     }
 
-    internal static TileId[,] CreateMapStep(int sx, int sy, TileId a, TileId b, TileId c, TileId d, TileId e)
-    {
+    internal static TileId[,] CreateMapStep(int sx, int sy, TileId a, TileId b, TileId c, TileId d, TileId e) {
         F32[,] cur = PcraftServices.Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.2), sx);
         F32[,] cur2 = PcraftServices.Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.4), 8);
         F32[,] cur3 = PcraftServices.Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.3), 8);
@@ -67,10 +59,8 @@ internal static class MapGenerator
 
         TileId[,] result = new TileId[sx + 1, sy + 1];
 
-        for (int i = 0; i <= sx; i++)
-        {
-            for (int j = 0; j <= sy; j++)
-            {
+        for (int i = 0; i <= sx; i++) {
+            for (int j = 0; j <= sy; j++) {
                 F32 v = F32.Abs(cur[i, j] - cur2[i, j]);
                 F32 v2 = F32.Abs(cur[i, j] - cur3[i, j]);
                 F32 v3 = F32.Abs(cur[i, j] - cur4[i, j]);
@@ -95,11 +85,9 @@ internal static class MapGenerator
         return result;
     }
 
-    internal static F32[][] InitRndWat()
-    {
+    internal static F32[][] InitRndWat() {
         F32[][] result = new F32[16][];
-        for (int i = 0; i < 16; i++)
-        {
+        for (int i = 0; i < 16; i++) {
             result[i] = new F32[16];
             for (int j = 0; j < 16; j++)
                 result[i][j] = Pico8.Rnd(100);
@@ -107,8 +95,7 @@ internal static class MapGenerator
         return result;
     }
 
-    internal static (int holeX, int holeY) CreateMap(Level level, PlayerEntity player)
-    {
+    internal static (int holeX, int holeY) CreateMap(Level level, PlayerEntity player) {
         int levelSx = level.Sx;
         int levelSy = level.Sy;
         int levelX = level.X;
@@ -118,40 +105,32 @@ internal static class MapGenerator
         TileId[,] tiles = new TileId[levelSx + 1, levelSy + 1];
         bool needMap = true;
 
-        while (needMap)
-        {
+        while (needMap) {
             needMap = false;
 
             int[] typecount = new int[12];
 
-            if (isUnder)
-            {
+            if (isUnder) {
                 tiles = PcraftServices.CreateMapStep(levelSx, levelSy, TileId.Rock, TileId.Iron, TileId.Sand, TileId.Gold, TileId.Gem);
                 PcraftServices.CountTypes(tiles, levelSx, levelSy, typecount);
                 if (typecount[8] < 30) needMap = true;
                 if (typecount[9] < 20) needMap = true;
                 if (typecount[10] < 15) needMap = true;
-            }
-            else
-            {
+            } else {
                 tiles = PcraftServices.CreateMapStep(levelSx, levelSy, TileId.Water, TileId.Sand, TileId.Grass, TileId.Rock, TileId.Tree);
                 PcraftServices.CountTypes(tiles, levelSx, levelSy, typecount);
                 if (typecount[3] < 30) needMap = true;
                 if (typecount[4] < 30) needMap = true;
             }
 
-            if (!needMap)
-            {
+            if (!needMap) {
                 int plxTile = -1, plyTile = -1;
-                for (int attempt = 0; attempt <= 500; attempt++)
-                {
+                for (int attempt = 0; attempt <= 500; attempt++) {
                     int depx = F32.FloorToInt(F32.FromDouble(levelSx / 8.0) + Pico8.Rnd(levelSx * 6.0 / 8.0));
                     int depy = F32.FloorToInt(F32.FromDouble(levelSy / 8.0) + Pico8.Rnd(levelSy * 6.0 / 8.0));
-                    if (depx >= 0 && depx <= levelSx && depy >= 0 && depy <= levelSy)
-                    {
+                    if (depx >= 0 && depx <= levelSx && depy >= 0 && depy <= levelSy) {
                         int tileId = (int)tiles[depx, depy];
-                        if (tileId is 1 or 2)
-                        {
+                        if (tileId is 1 or 2) {
                             plxTile = depx;
                             plyTile = depy;
                             break;
@@ -160,8 +139,7 @@ internal static class MapGenerator
                 }
                 if (plxTile < 0)
                     needMap = true;
-                else
-                {
+                else {
                     player.X = F32.FromInt((plxTile * 16) + 8);
                     player.Y = F32.FromInt((plyTile * 16) + 8);
                 }
@@ -190,8 +168,7 @@ internal static class MapGenerator
         return (holeX, holeY);
     }
 
-    internal static void CountTypes(TileId[,] tiles, int sx, int sy, int[] typecount)
-    {
+    internal static void CountTypes(TileId[,] tiles, int sx, int sy, int[] typecount) {
         for (int i = 0; i <= sx; i++)
             for (int j = 0; j <= sy; j++)
                 typecount[(int)tiles[i, j]]++;

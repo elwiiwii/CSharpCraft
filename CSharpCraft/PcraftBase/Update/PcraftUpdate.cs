@@ -3,16 +3,13 @@ using PSharp8.Input;
 
 namespace CSharpCraft.PcraftBase.Update;
 
-internal static class PcraftUpdate
-{
-    internal static void Update(PlayerEntity player)
-    {
+internal static class PcraftUpdate {
+    internal static void Update(PlayerEntity player) {
         PcraftSession session = PcraftSession.Current;
         Level level = player.CurrentLevel!;
 
         // ── Level switch (top of frame — matches Lua _update() order) ─────────
-        if (player.SwitchLevel)
-        {
+        if (player.SwitchLevel) {
             player.CurrentLevel = (player.CurrentLevel == session.Cave)
                 ? session.Island!
                 : session.Cave!;
@@ -26,10 +23,8 @@ internal static class PcraftUpdate
 
         // ── Menu guard ────────────────────────────────────────────────────────
         (bool consumed, bool needsReset) = PcraftServices.UpdateMenu(player);
-        if (consumed)
-        {
-            if (needsReset)
-            {
+        if (consumed) {
+            if (needsReset) {
                 PcraftServices.ResetLevel(player);
                 Pico8.Music(1);
             }
@@ -37,8 +32,7 @@ internal static class PcraftUpdate
         }
 
         // ── Curitem validation ────────────────────────────────────────────────
-        if (player.CurItem is not null)
-        {
+        if (player.CurItem is not null) {
             bool stillPresent = player.CurItem is StackableItem curStackable
                 ? PcraftServices.HowMany(player.Invent, curStackable) > 0
                 : player.Invent.Contains(player.CurItem);
@@ -75,13 +69,10 @@ internal static class PcraftUpdate
         dx *= dl;
         dy *= dl;
 
-        if (F32.Abs(dx) > F32.Zero || F32.Abs(dy) > F32.Zero)
-        {
+        if (F32.Abs(dx) > F32.Zero || F32.Abs(dy) > F32.Zero) {
             player.Lrot = PcraftServices.GetRot(dx, dy);
             player.Panim += F32.FromDouble(1.0 / 33.0);
-        }
-        else
-        {
+        } else {
             player.Panim = F32.Zero;
         }
 

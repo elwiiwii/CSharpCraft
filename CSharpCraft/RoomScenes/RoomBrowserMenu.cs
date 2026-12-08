@@ -6,8 +6,7 @@ using PSharp8.Input;
 
 namespace CSharpCraft.RoomScenes;
 
-internal sealed class RoomBrowserMenu
-{
+internal sealed class RoomBrowserMenu {
     private readonly IRoomDirectory _directory;
     private readonly Action<RoomListing> _onJoinRoom;
     private readonly MenuButtonGroup _buttons;
@@ -24,8 +23,7 @@ internal sealed class RoomBrowserMenu
         Action<RoomListing> onJoinRoom,
         Action onBack,
         Action onJoinHiddenRoom,
-        Action onCreateRoom)
-    {
+        Action onCreateRoom) {
         _directory = directory ?? throw new ArgumentNullException(nameof(directory));
         _onJoinRoom = onJoinRoom ?? throw new ArgumentNullException(nameof(onJoinRoom));
 
@@ -43,8 +41,7 @@ internal sealed class RoomBrowserMenu
     internal void ShowMessage(string message)
         => _message = message ?? throw new ArgumentNullException(nameof(message));
 
-    internal void Update()
-    {
+    internal void Update() {
         ReadPointer();
 
         // Read straight from the directory: rooms come and go while the player is looking at the list,
@@ -60,8 +57,7 @@ internal sealed class RoomBrowserMenu
         if (activated is null && _pressed) ActivateHoveredRow();
     }
 
-    internal void Draw()
-    {
+    internal void Draw() {
         Pico8.Cls(PicoColor._17DarkerBlue);
 
         DrawHeader();
@@ -77,15 +73,13 @@ internal sealed class RoomBrowserMenu
     #region Input
     // --------------------------------------------------------------------------
 
-    private void ReadPointer()
-    {
+    private void ReadPointer() {
         PicoMouseState mouse = Pico8.MouseState();
         _cursor = new Vector2(mouse.ScenePosition.X, mouse.ScenePosition.Y);
         _pressed = mouse.LeftButton == InputState.Press;
     }
 
-    private void ActivateHoveredRow()
-    {
+    private void ActivateHoveredRow() {
         int row = _list.ClickRow(_cursor);
         if (row < 0 || row >= _listings.Count) return;
 
@@ -96,8 +90,7 @@ internal sealed class RoomBrowserMenu
     /// The list has no scrollbar handle to drag - the wheel is how it scrolls, and only while the
     /// cursor is over it so the wheel stays free for anything else on screen.
     /// </summary>
-    private void ScrollWithWheel()
-    {
+    private void ScrollWithWheel() {
         int wheel = Pico8.MouseState().ScrollWheelValue;
         int delta = wheel - _lastWheelValue;
         _lastWheelValue = wheel;
@@ -113,20 +106,17 @@ internal sealed class RoomBrowserMenu
     #region Drawing
     // --------------------------------------------------------------------------
 
-    private void DrawHeader()
-    {
+    private void DrawHeader() {
         MenuSprites.DrawTinted(RoomArrows.HeaderUp, RoomBrowserDefs.HeaderArrowX,
             RoomBrowserDefs.HeaderArrowY, PicoColor._06LightGrey);
 
         MenuChrome.Centered(RoomBrowserDefs.Title, RoomBrowserDefs.TitleY, PicoColor._07White);
     }
 
-    private void DrawListings()
-    {
+    private void DrawListings() {
         MenuListDrawer.Draw(_list, RoomSpriteAtlas.ListStyle, DrawListing);
 
-        if (Placeholder() is { } placeholder)
-        {
+        if (Placeholder() is { } placeholder) {
             MenuChrome.Centered(placeholder, RoomBrowserDefs.FirstRowY + RoomBrowserDefs.RowTextY,
                 PicoColor._06LightGrey, RoomBrowserDefs.ListX, RoomBrowserDefs.ListWidth);
         }
@@ -136,15 +126,13 @@ internal sealed class RoomBrowserMenu
     /// What an empty list means, or null while it is simply still arriving. An empty list and a list
     /// that could not be fetched look identical on screen, and only one of them is the player's fault.
     /// </summary>
-    private string? Placeholder() => _directory.Status switch
-    {
+    private string? Placeholder() => _directory.Status switch {
         RoomDirectoryStatus.NotConfigured or RoomDirectoryStatus.Failed => "room list unavailable",
         RoomDirectoryStatus.Connected when _listings.Count == 0 => "no rooms found",
         _ => null,
     };
 
-    private void DrawListing(MenuRowContext row)
-    {
+    private void DrawListing(MenuRowContext row) {
         RoomListing listing = _listings[row.Index];
         Color text = row.Style.TextColor(row.Hover);
 

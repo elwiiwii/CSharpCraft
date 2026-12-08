@@ -6,29 +6,25 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Data;
 
-public sealed class SplashScreenTests
-{
+public sealed class SplashScreenTests {
     // --------------------------------------------------------------------------
     #region Constructor
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_StoresSpr()
-    {
+    public void Constructor_StoresSpr() {
         SplashScreen sut = new(spr: 128, lines: ["by nusan", "2016"]);
         _ = sut.Spr.Should().Be(128);
     }
 
     [Fact]
-    public void Constructor_StoresLines()
-    {
+    public void Constructor_StoresLines() {
         SplashScreen sut = new(spr: 128, lines: ["by nusan", "2016"]);
         _ = sut.Lines.Should().Equal("by nusan", "2016");
     }
 
     [Fact]
-    public void Type_HasNoTypeProperty()
-    {
+    public void Type_HasNoTypeProperty() {
         PropertyInfo? prop = typeof(SplashScreen).GetProperty(
             "Type",
             System.Reflection.BindingFlags.Instance |
@@ -38,8 +34,7 @@ public sealed class SplashScreenTests
     }
 
     [Fact]
-    public void Type_DoesNotExpose_InteractiveListProperty()
-    {
+    public void Type_DoesNotExpose_InteractiveListProperty() {
         PropertyInfo? prop = typeof(SplashScreen).GetProperty(
             "List",
             System.Reflection.BindingFlags.Instance |
@@ -54,8 +49,7 @@ public sealed class SplashScreenTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Type_DoesNotExpose_RecipeListProperty()
-    {
+    public void Type_DoesNotExpose_RecipeListProperty() {
         PropertyInfo? prop = typeof(SplashScreen).GetProperty(
             "RecipeList",
             System.Reflection.BindingFlags.Instance |
@@ -65,8 +59,7 @@ public sealed class SplashScreenTests
     }
 
     [Fact]
-    public void Type_DoesNotExpose_SelProperty()
-    {
+    public void Type_DoesNotExpose_SelProperty() {
         PropertyInfo? prop = typeof(SplashScreen).GetProperty(
             "Sel",
             System.Reflection.BindingFlags.Instance |
@@ -76,8 +69,7 @@ public sealed class SplashScreenTests
     }
 
     [Fact]
-    public void Type_DoesNotExpose_OffProperty()
-    {
+    public void Type_DoesNotExpose_OffProperty() {
         PropertyInfo? prop = typeof(SplashScreen).GetProperty(
             "Off",
             System.Reflection.BindingFlags.Instance |
@@ -87,8 +79,7 @@ public sealed class SplashScreenTests
     }
 
     [Fact]
-    public void Type_DoesNotExpose_ToogleMenuProperty()
-    {
+    public void Type_DoesNotExpose_ToogleMenuProperty() {
         PropertyInfo? prop = typeof(SplashScreen).GetProperty(
             "ToogleMenu",
             System.Reflection.BindingFlags.Instance |
@@ -103,56 +94,47 @@ public sealed class SplashScreenTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void MainMenu_HasExpectedLines()
-    {
+    public void MainMenu_HasExpectedLines() {
         _ = PcraftData.MainMenu.Lines.Should().Equal("by nusan", "2016");
     }
 
     [Fact]
-    public void MainMenu_HasExpectedSpr()
-    {
+    public void MainMenu_HasExpectedSpr() {
         _ = PcraftData.MainMenu.Spr.Should().Be(128);
     }
 
     [Fact]
-    public void IntroMenu_HasExpectedLines()
-    {
+    public void IntroMenu_HasExpectedLines() {
         _ = PcraftData.IntroMenu.Lines.Should().Equal("a storm leaved you", "on a deserted island");
     }
 
     [Fact]
-    public void IntroMenu_HasExpectedSpr()
-    {
+    public void IntroMenu_HasExpectedSpr() {
         _ = PcraftData.IntroMenu.Spr.Should().Be(136);
     }
 
     [Fact]
-    public void DeathMenu_HasExpectedLines()
-    {
+    public void DeathMenu_HasExpectedLines() {
         _ = PcraftData.DeathMenu.Lines.Should().Equal("you died", "alone ...");
     }
 
     [Fact]
-    public void DeathMenu_HasExpectedSpr()
-    {
+    public void DeathMenu_HasExpectedSpr() {
         _ = PcraftData.DeathMenu.Spr.Should().Be(128);
     }
 
     [Fact]
-    public void WinMenu_HasExpectedLines()
-    {
+    public void WinMenu_HasExpectedLines() {
         _ = PcraftData.WinMenu.Lines.Should().Equal("you successfully escaped", "from the island");
     }
 
     [Fact]
-    public void WinMenu_HasExpectedSpr()
-    {
+    public void WinMenu_HasExpectedSpr() {
         _ = PcraftData.WinMenu.Spr.Should().Be(136);
     }
 
     [Fact]
-    public void AllStaticInstances_AreDistinct()
-    {
+    public void AllStaticInstances_AreDistinct() {
         SplashScreen[] all = new[] { PcraftData.MainMenu, PcraftData.IntroMenu, PcraftData.DeathMenu, PcraftData.WinMenu };
         _ = all.Should().OnlyHaveUniqueItems(because: "each screen represents a distinct game state");
     }

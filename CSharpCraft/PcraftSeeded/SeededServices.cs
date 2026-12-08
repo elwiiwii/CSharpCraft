@@ -3,8 +3,7 @@ using CSharpCraft.PcraftBase.Data;
 
 namespace CSharpCraft.PcraftSeeded;
 
-internal class SeededServices : PcraftServices
-{
+internal class SeededServices : PcraftServices {
     internal readonly long IslandSeed;
     internal readonly long CaveSeed;
     internal readonly long NonGenSeed;
@@ -13,8 +12,7 @@ internal class SeededServices : PcraftServices
 
     private const int CaveSalt = 0x4341_5645;
 
-    internal SeededServices(long masterSeed, long? islandSeed = null, long? caveSeed = null, long? nonGenSeed = null)
-    {
+    internal SeededServices(long masterSeed, long? islandSeed = null, long? caveSeed = null, long? nonGenSeed = null) {
         IslandSeed = islandSeed ?? masterSeed;
         CaveSeed = caveSeed ?? SeedMixer.Combine(masterSeed, CaveSalt);
         NonGenSeed = nonGenSeed ?? masterSeed;

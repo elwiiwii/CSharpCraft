@@ -13,8 +13,7 @@ namespace CSharpCraft.PcraftScenes;
 /// Combine a filtered preview with a button-launch by subclassing and adding
 /// a RegisterUpdate call that calls <see cref="LaunchGame"/>.
 /// </summary>
-internal class PreviewFilterScene : PcraftSceneBase
-{
+internal class PreviewFilterScene : PcraftSceneBase {
     public override string Name => "Preview (Filtered)";
 
     protected virtual long PreviewSeed => 0;
@@ -27,8 +26,7 @@ internal class PreviewFilterScene : PcraftSceneBase
     private SampleResult? _result;
     private F32 _time = F32.Zero;
 
-    public override void Init(ISceneSetup setup)
-    {
+    public override void Init(ISceneSetup setup) {
         int side = 2 * PreviewRadius;
         setup.Resolution = (16 * side, 16 * side);
 
@@ -40,19 +38,16 @@ internal class PreviewFilterScene : PcraftSceneBase
         _time = F32.Zero;
     }
 
-    public override void Update()
-    {
+    public override void Update() {
         if (AnimateWater)
             _time += F32.FromDouble(1.0 / 30.0);
     }
 
-    public override void Draw()
-    {
+    public override void Draw() {
         PreviewDrawer.Draw(_result!, _time);
     }
 
-    protected void LaunchGame(FilterSet filters)
-    {
+    protected void LaunchGame(FilterSet filters) {
         Pico8.ScheduleScene(() => new FilteredGameScene(PreviewSeed, filters));
     }
 }

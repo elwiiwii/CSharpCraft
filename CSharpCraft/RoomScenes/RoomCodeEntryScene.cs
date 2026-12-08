@@ -4,16 +4,14 @@ using PSharp8.Scene;
 
 namespace CSharpCraft.RoomScenes;
 
-internal sealed class RoomCodeEntryScene : MenuSceneBase
-{
+internal sealed class RoomCodeEntryScene : MenuSceneBase {
     public override string Name => "Join A Room";
 
     public override string SpritesPath => "Spritesheet_Custom";
 
     private RoomCodeEntryMenu? _menu;
 
-    public override void Init(ISceneSetup setup)
-    {
+    public override void Init(ISceneSetup setup) {
         base.Init(setup);
 
         _menu = new RoomCodeEntryMenu(onJoinRoom: JoinRoom, onBack: Back);
@@ -25,12 +23,10 @@ internal sealed class RoomCodeEntryScene : MenuSceneBase
 
     private static void Back() => Pico8.ScheduleScene(() => new RoomBrowserScene());
 
-    private void JoinRoom(string code)
-    {
+    private void JoinRoom(string code) {
         RoomNetworkManager network = RoomNetworkManager.Current;
 
-        if (network.JoinRoomByCode(code))
-        {
+        if (network.JoinRoomByCode(code)) {
             Pico8.ScheduleScene(() => new RoomLobbyScene());
             return;
         }

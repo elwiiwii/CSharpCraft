@@ -5,8 +5,7 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace CSharpCraft.OptionsMenu;
 
-public class BackOptions2 : IScene, IDisposable
-{
+public class BackOptions2 : IScene, IDisposable {
 
     public string SceneName { get => "options"; }
     public double Fps { get => 60.0; }
@@ -15,21 +14,18 @@ public class BackOptions2 : IScene, IDisposable
 
     GeneralOptions drawScene = new(-1);
 
-    public void Init(Pico8Functions pico8)
-    {
+    public void Init(Pico8Functions pico8) {
         p8 = pico8;
 
         drawScene.Init(p8);
     }
 
-    public void Update()
-    {
+    public void Update() {
         if (p8.Btnp(3)) { p8.ScheduleScene(() => new GeneralOptionsTitle()); return; }
         if (p8.Btnp(4) || p8.Btnp(5)) { p8.ScheduleScene(() => new TitleScreen(false)); return; }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         p8.Cls();
 
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
@@ -46,8 +42,7 @@ public class BackOptions2 : IScene, IDisposable
     public string MapData => @"";
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
 
     }
 

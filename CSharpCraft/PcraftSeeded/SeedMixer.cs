@@ -10,12 +10,9 @@ namespace CSharpCraft.PcraftSeeded;
 /// machines, and .NET versions because it uses only unchecked arithmetic (no runtime seeds).
 /// The finalizer is the MurmurHash3 64-bit avalanche pass.
 /// </remarks>
-internal static class SeedMixer
-{
-    internal static int Combine(long seed, int a, int b = 0, int c = 0, int d = 0)
-    {
-        unchecked
-        {
+internal static class SeedMixer {
+    internal static int Combine(long seed, int a, int b = 0, int c = 0, int d = 0) {
+        unchecked {
             long h = seed;
             h ^= a; h = Avalanche(h);
             h ^= b; h = Avalanche(h);
@@ -31,13 +28,10 @@ internal static class SeedMixer
     /// Unlike <see cref="string.GetHashCode()"/> or <see cref="string.GetHashCode(StringComparison)"/>,
     /// this does not use .NET's randomized Marvin32 seed.
     /// </summary>
-    internal static int HashString(string s)
-    {
-        unchecked
-        {
+    internal static int HashString(string s) {
+        unchecked {
             long h = 0;
-            foreach (char c in s)
-            {
+            foreach (char c in s) {
                 h ^= c;
                 h = Avalanche(h);
             }
@@ -45,10 +39,8 @@ internal static class SeedMixer
         }
     }
 
-    private static long Avalanche(long h)
-    {
-        unchecked
-        {
+    private static long Avalanche(long h) {
+        unchecked {
             h ^= h >> 33;
             h *= unchecked((long)0xff51afd7ed558ccdL);
             h ^= h >> 33;

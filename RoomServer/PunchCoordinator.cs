@@ -2,14 +2,12 @@ using System.Net;
 
 namespace RoomServer;
 
-public sealed class PunchCoordinator
-{
+public sealed class PunchCoordinator {
     private readonly Dictionary<string, Host> _hosts = new(StringComparer.Ordinal);
     private readonly int _capacity;
     private readonly TimeSpan _timeToLive;
 
-    public PunchCoordinator(int capacity, TimeSpan timeToLive)
-    {
+    public PunchCoordinator(int capacity, TimeSpan timeToLive) {
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(timeToLive, TimeSpan.Zero);
 
@@ -25,14 +23,12 @@ public sealed class PunchCoordinator
         string token,
         IPEndPoint internalEndPoint,
         IPEndPoint externalEndPoint,
-        DateTimeOffset now)
-    {
+        DateTimeOffset now) {
         ArgumentNullException.ThrowIfNull(token);
         ArgumentNullException.ThrowIfNull(internalEndPoint);
         ArgumentNullException.ThrowIfNull(externalEndPoint);
 
-        if (!_hosts.TryGetValue(token, out Host host) || now - host.LastSeen > _timeToLive)
-        {
+        if (!_hosts.TryGetValue(token, out Host host) || now - host.LastSeen > _timeToLive) {
             // Over capacity is only a problem for a token we are not already tracking.
             if (!_hosts.ContainsKey(token) && _hosts.Count >= _capacity) return default;
 
@@ -48,12 +44,10 @@ public sealed class PunchCoordinator
         return hostRefreshing ? default : new PunchPlan(host.Internal, host.External);
     }
 
-    public int Prune(DateTimeOffset now)
-    {
+    public int Prune(DateTimeOffset now) {
         List<string>? stale = null;
 
-        foreach ((string token, Host host) in _hosts)
-        {
+        foreach ((string token, Host host) in _hosts) {
             if (now - host.LastSeen <= _timeToLive) continue;
 
             (stale ??= []).Add(token);
@@ -72,7 +66,6 @@ public sealed class PunchCoordinator
         DateTimeOffset LastSeen);
 }
 
-public readonly record struct PunchPlan(IPEndPoint? HostInternal, IPEndPoint? HostExternal)
-{
+public readonly record struct PunchPlan(IPEndPoint? HostInternal, IPEndPoint? HostExternal) {
     public bool ShouldIntroduce => HostInternal is not null && HostExternal is not null;
 }

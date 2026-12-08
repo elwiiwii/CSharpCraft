@@ -4,8 +4,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Data;
 
-public sealed class RecipeTests
-{
+public sealed class RecipeTests {
     private static readonly ItemDef IronBar = new("iron bar", 119);
     private static readonly ItemDef Iron = new("iron", 118);
     private static readonly ItemDef Gem = new("gem", 118);
@@ -16,40 +15,35 @@ public sealed class RecipeTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_StoresOutput_AsStackableItem()
-    {
+    public void Constructor_StoresOutput_AsStackableItem() {
         Recipe sut = new(new StackableItem(IronBar, 1), []);
         _ = sut.Output.Should().BeOfType<StackableItem>()
             .Which.Type.Should().BeSameAs(IronBar);
     }
 
     [Fact]
-    public void Constructor_StoresOutput_AsToolItem()
-    {
+    public void Constructor_StoresOutput_AsToolItem() {
         Recipe sut = new(new ToolItem(Sword, 5), []);
         _ = sut.Output.Should().BeOfType<ToolItem>()
             .Which.Power.Should().Be(5);
     }
 
     [Fact]
-    public void Constructor_StoresOutput_AsUnstackableItem()
-    {
+    public void Constructor_StoresOutput_AsUnstackableItem() {
         Recipe sut = new(new UnstackableItem(IronBar), []);
         _ = sut.Output.Should().BeOfType<UnstackableItem>()
             .Which.Type.Should().BeSameAs(IronBar);
     }
 
     [Fact]
-    public void Constructor_StoresReq()
-    {
+    public void Constructor_StoresReq() {
         List<StackableItem> req = [new(Iron, 3)];
         Recipe sut = new(new StackableItem(IronBar, 1), req);
         _ = sut.Req.Should().BeSameAs(req);
     }
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenOutputIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenOutputIsNull() {
         Func<Recipe> act = () => new Recipe(null!, []);
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("output");
     }
@@ -61,8 +55,7 @@ public sealed class RecipeTests
 
     // recipe(instc(ironbar,1), {instc(iron,3)}) → output=StackableItem(IronBar,1), req=[{Iron,3}]
     [Fact]
-    public void IronBarRecipe_HasCorrectOutputCountAndIngredient()
-    {
+    public void IronBarRecipe_HasCorrectOutputCountAndIngredient() {
         List<StackableItem> req = [new(Iron, 3)];
         Recipe sut = new(new StackableItem(IronBar, 1), req);
 
@@ -76,8 +69,7 @@ public sealed class RecipeTests
 
     // recipe(setpower(5, inst(sword)), {instc(gem, 21)}) → output=ToolItem(Sword,5), req=[{Gem,21}]
     [Fact]
-    public void GemSwordRecipe_HasPowerFiveAndTwentyOneGems()
-    {
+    public void GemSwordRecipe_HasPowerFiveAndTwentyOneGems() {
         List<StackableItem> req = [new(Gem, 21)];
         Recipe sut = new(new ToolItem(Sword, 5), req);
 

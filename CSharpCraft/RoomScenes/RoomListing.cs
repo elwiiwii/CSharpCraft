@@ -12,8 +12,7 @@ internal readonly record struct RoomListing(
     string Name,
     bool RequiresCode,
     int PlayerCount,
-    int MaxPlayers)
-{
+    int MaxPlayers) {
     internal static RoomListing From(RoomAdvertisement room) => new(
         Token: room.Token,
         Name: room.Name,
@@ -21,8 +20,7 @@ internal readonly record struct RoomListing(
         PlayerCount: room.PlayerCount,
         MaxPlayers: room.MaxPlayers);
 
-    internal static IReadOnlyList<RoomListing> From(IReadOnlyList<RoomAdvertisement> rooms)
-    {
+    internal static IReadOnlyList<RoomListing> From(IReadOnlyList<RoomAdvertisement> rooms) {
         ArgumentNullException.ThrowIfNull(rooms);
 
         return [.. rooms.Select(From)];

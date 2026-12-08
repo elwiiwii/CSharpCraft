@@ -2,8 +2,7 @@ using CSharpCraft.PcraftBase.Data;
 
 namespace CSharpCraft.PcraftSeeded.Noise;
 
-internal class MapClassifier
-{
+internal class MapClassifier {
     private readonly SeededNoiseGrid _cur;
     private readonly SeededNoiseGrid _cur2;
     private readonly SeededNoiseGrid _cur3;
@@ -26,8 +25,7 @@ internal class MapClassifier
         int gridSx,
         int gridSy,
         int a, int b, int c, int d, int e,
-        bool generateHole = false)
-    {
+        bool generateHole = false) {
         _cur = cur ?? throw new ArgumentNullException(nameof(cur));
         _cur2 = cur2 ?? throw new ArgumentNullException(nameof(cur2));
         _cur3 = cur3 ?? throw new ArgumentNullException(nameof(cur3));
@@ -42,8 +40,7 @@ internal class MapClassifier
         GenerateHole = generateHole;
     }
 
-    internal virtual int ClassifyTile(int i, int j)
-    {
+    internal virtual int ClassifyTile(int i, int j) {
         if (FixedTileAt(i, j) is { } f) return f;
         (double coast, double v2, double v3) = ComputeIntermediate(i, j);
         return ClassifyFromValues(coast, v2, v3);
@@ -55,8 +52,7 @@ internal class MapClassifier
     /// The 3×3 area around (GridSx/2, GridSy/2) is always Rock (3); the
     /// centre cell itself is always Hole (11).
     /// </summary>
-    protected int? FixedTileAt(int i, int j)
-    {
+    protected int? FixedTileAt(int i, int j) {
         if (!GenerateHole) return null;
         int cx = GridSx / 2;
         int cy = GridSy / 2;
@@ -70,8 +66,7 @@ internal class MapClassifier
     /// <summary>
     /// Returns true if the cell is occupied by a fixed ladder tile that cannot be biased.
     /// </summary>
-    internal bool IsFixedTile(int i, int j)
-    {
+    internal bool IsFixedTile(int i, int j) {
         return FixedTileAt(i, j).HasValue;
     }
 
@@ -79,13 +74,11 @@ internal class MapClassifier
     /// Exposes <see cref="ComputeIntermediate"/> to non-subclass internal callers.
     /// Returns the raw (coast, v2, v3) triple before any bias is applied.
     /// </summary>
-    internal (double coast, double v2, double v3) GetIntermediate(int i, int j)
-    {
+    internal (double coast, double v2, double v3) GetIntermediate(int i, int j) {
         return ComputeIntermediate(i, j);
     }
 
-    protected (double coast, double v2, double v3) ComputeIntermediate(int i, int j)
-    {
+    protected (double coast, double v2, double v3) ComputeIntermediate(int i, int j) {
         double vCur = _cur.GetValue(i, j);
         double vCur2 = _cur2.GetValue(i, j);
         double vCur3 = _cur3.GetValue(i, j);
@@ -104,8 +97,7 @@ internal class MapClassifier
         return (coast, v2, v3);
     }
 
-    protected int ClassifyFromValues(double coast, double v2, double v3)
-    {
+    protected int ClassifyFromValues(double coast, double v2, double v3) {
         int id = TileA;
 
         if (coast > 0.3)

@@ -10,15 +10,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Map;
 
-public sealed class MapOpsPureTests
-{
+public sealed class MapOpsPureTests {
     // --------------------------------------------------------------------------
     #region GetMCoord
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetMCoord_ReturnsZeroZero_ForOrigin()
-    {
+    public void GetMCoord_ReturnsZeroZero_ForOrigin() {
         (int i, int j) = MapOps.GetMCoord(F32.Zero, F32.Zero);
 
         _ = i.Should().Be(0);
@@ -26,8 +24,7 @@ public sealed class MapOpsPureTests
     }
 
     [Fact]
-    public void GetMCoord_ReturnsTileIndex_ForPixelCoordinates()
-    {
+    public void GetMCoord_ReturnsTileIndex_ForPixelCoordinates() {
         // pixel 32 = tile 2  (32/16 = 2)
         (int i, int j) = MapOps.GetMCoord(F32.FromInt(32), F32.FromInt(48));
 
@@ -36,8 +33,7 @@ public sealed class MapOpsPureTests
     }
 
     [Fact]
-    public void GetMCoord_FloorsDown_ForFractionalPixels()
-    {
+    public void GetMCoord_FloorsDown_ForFractionalPixels() {
         // 31 / 16 = 1.9375 → floor = 1
         (int i, int j) = MapOps.GetMCoord(F32.FromInt(31), F32.FromInt(31));
 
@@ -46,8 +42,7 @@ public sealed class MapOpsPureTests
     }
 
     [Fact]
-    public void GetMCoord_ReturnsNegative_ForNegativeCoordinates()
-    {
+    public void GetMCoord_ReturnsNegative_ForNegativeCoordinates() {
         // negative coords are allowed — bounds checks happen upstream
         (int i, int j) = MapOps.GetMCoord(F32.FromInt(-16), F32.FromInt(-32));
 
@@ -59,17 +54,14 @@ public sealed class MapOpsPureTests
     #endregion
     // --------------------------------------------------------------------------
 
-    private static Level MakeState(int sx, int sy)
-    {
+    private static Level MakeState(int sx, int sy) {
         return new(0, 0, sx, sy, LevelTheme.Surface);
     }
 }
 
 [Collection("Fna")]
-public sealed class MapOpsTileTests(FnaFixture fixture)
-{
-    private GameOrchestrator BuildOrchestrator()
-    {
+public sealed class MapOpsTileTests(FnaFixture fixture) {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
                 ".",
                 ".",
@@ -80,8 +72,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
                 fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -98,8 +89,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetDirectTile_ReturnsWaterTile_WhenOutOfBounds_NegativeI()
-    {
+    public void GetDirectTile_ReturnsWaterTile_WhenOutOfBounds_NegativeI() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Level state = MakeState(levelX: 0, sx: 8, sy: 8);
@@ -110,8 +100,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void GetDirectTile_ReturnsWaterTile_WhenOutOfBounds_NegativeJ()
-    {
+    public void GetDirectTile_ReturnsWaterTile_WhenOutOfBounds_NegativeJ() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Level state = MakeState(levelX: 0, sx: 8, sy: 8);
@@ -122,8 +111,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void GetDirectTile_ReturnsWaterTile_WhenOutOfBounds_IAtLevelSx()
-    {
+    public void GetDirectTile_ReturnsWaterTile_WhenOutOfBounds_IAtLevelSx() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Level state = MakeState(levelX: 0, sx: 8, sy: 8);
@@ -134,8 +122,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void GetDirectTile_ReturnsTileFromMap_WhenInBounds()
-    {
+    public void GetDirectTile_ReturnsTileFromMap_WhenInBounds() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Level state = MakeState(levelX: 0, sx: 8, sy: 8);
@@ -158,8 +145,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     [InlineData(5)]  // Farm   — not wall -> free
     [InlineData(6)]  // Wheat  — not wall -> free
     [InlineData(11)] // Hole   — not wall -> free
-    public void IsFree_ReturnsTrue_ForFloorOnlyTile(int tileId)
-    {
+    public void IsFree_ReturnsTrue_ForFloorOnlyTile(int tileId) {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Level state = MakeState(levelX: 0, sx: 8, sy: 8);
@@ -176,8 +162,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     [InlineData(8)]  // Iron  — WallTileType -> blocked
     [InlineData(9)]  // Gold  — WallTileType -> blocked
     [InlineData(10)] // Gem   — WallTileType -> blocked
-    public void IsFree_ReturnsFalse_ForSurfaceTile(int tileId)
-    {
+    public void IsFree_ReturnsFalse_ForSurfaceTile(int tileId) {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Level state = MakeState(levelX: 0, sx: 8, sy: 8);
@@ -191,8 +176,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     [Theory]
     [InlineData(1)] // Sand  → free for enemies
     [InlineData(2)] // Grass → free for enemies
-    public void IsFreeEnem_ReturnsTrue_ForPassableTile(int tileId)
-    {
+    public void IsFreeEnem_ReturnsTrue_ForPassableTile(int tileId) {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Level state = MakeState(levelX: 0, sx: 8, sy: 8);
@@ -207,8 +191,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     [InlineData(0)] // Water → enemies cannot cross water
     [InlineData(3)] // Rock  → surface → blocked
     [InlineData(4)] // Tree  → surface → blocked
-    public void IsFreeEnem_ReturnsFalse_ForBlockingTile(int tileId)
-    {
+    public void IsFreeEnem_ReturnsFalse_ForBlockingTile(int tileId) {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         Level state = MakeState(levelX: 0, sx: 8, sy: 8);
@@ -223,8 +206,7 @@ public sealed class MapOpsTileTests(FnaFixture fixture)
     #endregion
     // --------------------------------------------------------------------------
 
-    private static Level MakeState(int levelX, int sx, int sy)
-    {
+    private static Level MakeState(int levelX, int sx, int sy) {
         return new(levelX, 0, sx, sy, LevelTheme.Surface);
     }
 }

@@ -11,8 +11,7 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace CSharpCraft.Competitive;
 
-public class LobbyScene(Role joinRole) : PcraftBase
-{
+public class LobbyScene(Role joinRole) : PcraftBase {
     private List<Item> actionsItems = new();
     private List<Item> rulesItems = new();
     private string roomName;
@@ -33,26 +32,22 @@ public class LobbyScene(Role joinRole) : PcraftBase
     private RoomSettings actionsSettings;
     private RoomSettings rulesSettings;
 
-    public override async void Init(Pico8Functions pico8)
-    {
+    public override async void Init(Pico8Functions pico8) {
         if (isInitializing) return;
         isInitializing = true;
 
-        try
-        {
+        try {
             p8 = pico8;
 
             await AccountHandler.ConnectToServer();
-            if (!AccountHandler._isLoggedIn)
-            {
+            if (!AccountHandler._isLoggedIn) {
                 p8.ScheduleScene(() => new LoginScene(new CompetitiveScene()));
                 return;
             }
 
             // Connect to room and wait for initial room state
             bool connected = await RoomHandler.JoinRoom(AccountHandler._myself.Username, joinRole);
-            if (!connected)
-            {
+            if (!connected) {
                 Console.WriteLine("Failed to connect to room");
                 p8.ScheduleScene(() => new LoginScene(new CompetitiveScene()));
                 return;
@@ -73,28 +68,21 @@ public class LobbyScene(Role joinRole) : PcraftBase
             ResetLevel();
 
             isInitialized = true;
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error initializing CompetitiveScene: {ex.Message}");
-            if (ex.InnerException is not null)
-            {
+            if (ex.InnerException is not null) {
                 Console.WriteLine($"Inner exception: {ex.InnerException.Message}");
             }
             p8.ScheduleScene(() => new LoginScene(this));
-        }
-        finally
-        {
+        } finally {
             isInitializing = false;
         }
     }
 
-    public override async void Update()
-    {
+    public override async void Update() {
         if (!isInitialized || isInitializing) return;
 
-        if (RoomHandler._myself is null)
-        {
+        if (RoomHandler._myself is null) {
             p8.ScheduleScene(() => new PrivateScene(new CompetitiveScene()));
             return;
         }
@@ -163,8 +151,7 @@ public class LobbyScene(Role joinRole) : PcraftBase
         prevMouseState = mouseState;
     }
 
-    public override void Draw()
-    {
+    public override void Draw() {
         p8.Batch.GraphicsDevice.Clear(Color.Black);
 
         p8.Rectfill(0, 0, 127, 127, 17);
@@ -185,8 +172,7 @@ public class LobbyScene(Role joinRole) : PcraftBase
         Shared.DrawCursor(p8, cursorX, cursorY);
     }
 
-    public override void Dispose()
-    {
+    public override void Dispose() {
         base.Dispose();
     }
 }

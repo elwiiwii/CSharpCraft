@@ -12,16 +12,14 @@ namespace CSharpCraft.Tests.Network;
 /// Integration tests for the room transport. Each manager owns a real UDP socket on an
 /// ephemeral loopback port, and both sides are pumped until the expected state settles.
 /// </summary>
-public sealed class RoomNetworkManagerTests : IDisposable
-{
+public sealed class RoomNetworkManagerTests : IDisposable {
     private const int TimeoutMs = 5000;
     private const int PumpIntervalMs = 5;
 
     private readonly List<RoomNetworkManager> _managers = [];
     private readonly FakeRoomDirectory _directory = new();
 
-    public void Dispose()
-    {
+    public void Dispose() {
         foreach (RoomNetworkManager manager in _managers) manager.Dispose();
     }
 
@@ -33,8 +31,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     /// Every manager is handed the same fake directory, so these tests stay about the room transport
     /// rather than about talking to a server.
     /// </summary>
-    private RoomNetworkManager NewManager(RoomNetworkSettings? settings = null, RoomLeases? leases = null)
-    {
+    private RoomNetworkManager NewManager(RoomNetworkSettings? settings = null, RoomLeases? leases = null) {
         RoomNetworkManager manager = new(settings, _ => _directory, leases);
         _managers.Add(manager);
         return manager;
@@ -44,11 +41,9 @@ public sealed class RoomNetworkManagerTests : IDisposable
         => new(IPAddress.Loopback, host.LocalPort);
 
     /// <summary>Pumps every manager until the condition holds or the timeout elapses.</summary>
-    private static bool PumpUntil(Func<bool> condition, params RoomNetworkManager[] managers)
-    {
+    private static bool PumpUntil(Func<bool> condition, params RoomNetworkManager[] managers) {
         Stopwatch stopwatch = Stopwatch.StartNew();
-        while (!condition())
-        {
+        while (!condition()) {
             if (stopwatch.ElapsedMilliseconds >= TimeoutMs) return false;
 
             foreach (RoomNetworkManager manager in managers) manager.PollEvents();
@@ -62,8 +57,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
         => manager.Players.Any(slot => slot.Number == playerNumber && slot.IsReady);
 
     /// <summary>Starts a host on an ephemeral port and connects one client to it.</summary>
-    private (RoomNetworkManager Host, RoomNetworkManager Client) ConnectPair()
-    {
+    private (RoomNetworkManager Host, RoomNetworkManager Client) ConnectPair() {
         RoomNetworkManager host = NewManager();
         RoomNetworkManager client = NewManager();
 
@@ -83,8 +77,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void StartHost_PublishesHostAsPlayerOne()
-    {
+    public void StartHost_PublishesHostAsPlayerOne() {
         RoomNetworkManager host = NewManager();
 
         host.StartHost(port: 0).Should().BeTrue();
@@ -98,8 +91,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void StartHost_NormalizesRoomCode()
-    {
+    public void StartHost_NormalizesRoomCode() {
         RoomNetworkManager host = NewManager();
 
         host.StartHost("ABCdef", port: 0).Should().BeTrue();
@@ -108,8 +100,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void StartHost_Fails_ForMalformedRoomCode()
-    {
+    public void StartHost_Fails_ForMalformedRoomCode() {
         RoomNetworkManager host = NewManager();
 
         bool started = host.StartHost("nope", port: 0);
@@ -126,8 +117,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void JoinRoomDirect_AssignsPlayerTwo_AndSharesRosterWithBothSides()
-    {
+    public void JoinRoomDirect_AssignsPlayerTwo_AndSharesRosterWithBothSides() {
         (RoomNetworkManager host, RoomNetworkManager client) = ConnectPair();
 
         client.LocalPlayerNumber.Should().Be(2);
@@ -139,8 +129,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void JoinRoomDirect_ReusesFreedNumber_AfterPlayerLeaves()
-    {
+    public void JoinRoomDirect_ReusesFreedNumber_AfterPlayerLeaves() {
         (RoomNetworkManager host, RoomNetworkManager first) = ConnectPair();
 
         first.Leave();
@@ -162,8 +151,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void SetReady_UpdatesBothSides_WhenClientReadiesUp()
-    {
+    public void SetReady_UpdatesBothSides_WhenClientReadiesUp() {
         (RoomNetworkManager host, RoomNetworkManager client) = ConnectPair();
 
         client.SetReady(true);
@@ -175,8 +163,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void SetReady_UpdatesBothSides_WhenHostReadiesUp()
-    {
+    public void SetReady_UpdatesBothSides_WhenHostReadiesUp() {
         (RoomNetworkManager host, RoomNetworkManager client) = ConnectPair();
 
         host.SetReady(true);
@@ -194,8 +181,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Leave_RemovesPlayer_FromHostRoster()
-    {
+    public void Leave_RemovesPlayer_FromHostRoster() {
         (RoomNetworkManager host, RoomNetworkManager client) = ConnectPair();
 
         client.Leave();
@@ -207,8 +193,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void HostLeave_MovesClientToClosed()
-    {
+    public void HostLeave_MovesClientToClosed() {
         (RoomNetworkManager host, RoomNetworkManager client) = ConnectPair();
 
         host.Leave();
@@ -218,8 +203,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void Connection_IsRejected_WhenRoomIsFull()
-    {
+    public void Connection_IsRejected_WhenRoomIsFull() {
         var settings = new RoomNetworkSettings(MaxPlayers: 2);
         RoomNetworkManager host = NewManager(settings);
         RoomNetworkManager first = NewManager(settings);
@@ -244,8 +228,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void JoinRoomByCode_Fails_WhenCodeIsMalformed()
-    {
+    public void JoinRoomByCode_Fails_WhenCodeIsMalformed() {
         RoomNetworkManager client = NewManager(
             new RoomNetworkSettings(DirectoryHost: "directory.example", DirectoryPort: 1234));
 
@@ -257,8 +240,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void JoinRoomByCode_Fails_WhenNoDirectoryIsConfigured()
-    {
+    public void JoinRoomByCode_Fails_WhenNoDirectoryIsConfigured() {
         RoomNetworkManager client = NewManager(
             new RoomNetworkSettings(DirectoryHost: null, DirectoryPort: 0));
 
@@ -276,8 +258,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void StartHost_PublishesTheConfiguredRoomInfo()
-    {
+    public void StartHost_PublishesTheConfiguredRoomInfo() {
         RoomNetworkManager host = NewManager(
             new RoomNetworkSettings(RoomName: "friday race", RequiresCode: false));
 
@@ -288,8 +269,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void StartHost_DefaultsToANamedCodeProtectedRoom()
-    {
+    public void StartHost_DefaultsToANamedCodeProtectedRoom() {
         RoomNetworkManager host = NewManager();
 
         host.StartHost(port: 0).Should().BeTrue();
@@ -301,8 +281,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     [Theory]
     [InlineData("")]    // a room must be named
     [InlineData("   ")] // whitespace is not a name
-    public void StartHost_Fails_ForUnnamedRoom(string roomName)
-    {
+    public void StartHost_Fails_ForUnnamedRoom(string roomName) {
         RoomNetworkManager host = NewManager(new RoomNetworkSettings(RoomName: roomName));
 
         bool started = host.StartHost(port: 0);
@@ -313,8 +292,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void StartHost_Fails_ForRoomNameAboveTheLimit()
-    {
+    public void StartHost_Fails_ForRoomNameAboveTheLimit() {
         RoomNetworkManager host = NewManager(
             new RoomNetworkSettings(RoomName: new string('a', NetworkConfig.MaxRoomNameLength + 1)));
 
@@ -323,8 +301,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void JoinRoomDirect_LearnsTheRoomInfoFromTheHost()
-    {
+    public void JoinRoomDirect_LearnsTheRoomInfoFromTheHost() {
         RoomNetworkManager host = NewManager(
             new RoomNetworkSettings(RoomName: "friday race", RequiresCode: false));
         RoomNetworkManager client = NewManager();
@@ -346,8 +323,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Leave_ResetsStateToIdle()
-    {
+    public void Leave_ResetsStateToIdle() {
         (RoomNetworkManager host, _) = ConnectPair();
 
         host.Leave();
@@ -369,8 +345,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void StartHost_PublishesTheRoomToTheDirectory()
-    {
+    public void StartHost_PublishesTheRoomToTheDirectory() {
         RoomNetworkManager host = NewManager(
             new RoomNetworkSettings(RoomName: "friday race", RequiresCode: false, MaxPlayers: 6));
 
@@ -386,8 +361,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void PollEvents_RepublishesTheRoom_BeforeItsListingCanExpire()
-    {
+    public void PollEvents_RepublishesTheRoom_BeforeItsListingCanExpire() {
         RoomNetworkManager host = NewManager(leases: new RoomLeases(
             Room: TimeSpan.Zero, Punch: TimeSpan.FromHours(1)));
 
@@ -400,8 +374,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void Leave_WithdrawsTheRoomFromTheDirectory()
-    {
+    public void Leave_WithdrawsTheRoomFromTheDirectory() {
         RoomNetworkManager host = NewManager();
         host.StartHost(port: 0).Should().BeTrue();
 
@@ -411,8 +384,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void Leave_KeepsTheDirectoryConnection_WhenWeWereNotHosting()
-    {
+    public void Leave_KeepsTheDirectoryConnection_WhenWeWereNotHosting() {
         RoomNetworkManager client = NewManager();
         client.JoinRoomDirect(new IPEndPoint(IPAddress.Loopback, 1)).Should().BeTrue();
 
@@ -422,12 +394,10 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void ApplyDirectory_MovesTheRoomToTheNewDirectory_WhenTheAddressChanges()
-    {
+    public void ApplyDirectory_MovesTheRoomToTheNewDirectory_WhenTheAddressChanges() {
         FakeRoomDirectory first = new();
         FakeRoomDirectory second = new();
-        Dictionary<string, FakeRoomDirectory> byHost = new()
-        {
+        Dictionary<string, FakeRoomDirectory> byHost = new() {
             ["one.example"] = first,
             ["two.example"] = second,
         };
@@ -447,8 +417,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void ApplyDirectory_LeavesTheRoomSettingsAlone()
-    {
+    public void ApplyDirectory_LeavesTheRoomSettingsAlone() {
         RoomNetworkManager host = NewManager(
             new RoomNetworkSettings(RoomName: "friday race", MaxPlayers: 6, RequiresCode: false));
         host.StartHost(port: 0).Should().BeTrue();
@@ -465,8 +434,7 @@ public sealed class RoomNetworkManagerTests : IDisposable
     }
 
     [Fact]
-    public void EveryLeaseIsRefreshedWellBeforeItExpires()
-    {
+    public void EveryLeaseIsRefreshedWellBeforeItExpires() {
         // The server prunes with these same timings, so a heartbeat that is slower than its lease
         // would unlist a room that is still being hosted, with nothing to show for it at either end.
         RoomLink.RoomRefreshInterval.Should().BeLessThan(RoomLink.RoomLease);

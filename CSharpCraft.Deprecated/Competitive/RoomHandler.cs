@@ -8,8 +8,7 @@ using RaceServer;
 
 namespace CSharpCraft.Competitive;
 
-public static class RoomHandler
-{
+public static class RoomHandler {
     private static readonly GrpcChannel _channel;
     private static readonly GameService.GameServiceClient _service;
     private static CancellationTokenSource? _cancellationTokenSource;
@@ -20,8 +19,7 @@ public static class RoomHandler
 
     public static MatchState? _curMatch;
 
-    static RoomHandler()
-    {
+    static RoomHandler() {
         _channel = GrpcChannel.ForAddress("https://localhost:5072");
         _service = new GameService.GameServiceClient(_channel);
         _cancellationTokenSource = new CancellationTokenSource();
@@ -30,97 +28,67 @@ public static class RoomHandler
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
     }
 
-    private static void OnProcessExit(object? sender, EventArgs e)
-    {
-        try
-        {
+    private static void OnProcessExit(object? sender, EventArgs e) {
+        try {
             LeaveRoom();
             _channel?.Dispose();
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error during process exit cleanup: {ex.Message}");
         }
     }
 
-    private static void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
-    {
-        try
-        {
+    private static void OnUnhandledException(object sender, UnhandledExceptionEventArgs e) {
+        try {
             LeaveRoom();
             _channel?.Dispose();
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error during unhandled exception cleanup: {ex.Message}");
         }
     }
 
-    private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
-    {
-        try
-        {
+    private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e) {
+        try {
             LeaveRoom();
             _channel?.Dispose();
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error during unobserved task exception cleanup: {ex.Message}");
         }
     }
 
-    public static void Shutdown()
-    {
-        try
-        {
+    public static void Shutdown() {
+        try {
             LeaveRoom();
             _channel?.Dispose();
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error during shutdown cleanup: {ex.Message}");
         }
     }
 
-    public static async Task<bool> JoinRoom(string name, Role role)
-    {
-        try
-        {
+    public static async Task<bool> JoinRoom(string name, Role role) {
+        try {
             _roomStream = _service.RoomStream(new RoomStreamRequest { Name = name, Role = role, ThreadCount = Environment.ProcessorCount });
-            _ = Task.Run(async () =>
-            {
-                try
-                {
+            _ = Task.Run(async () => {
+                try {
                     await ReadRoomStream();
-                }
-                catch (OperationCanceledException)
-                {
+                } catch (OperationCanceledException) {
                     // Expected when leaving room, no need to log
-                }
-                catch (Exception ex)
-                {
+                } catch (Exception ex) {
                     Console.WriteLine($"Error in room stream: {ex.Message}");
                 }
             }, _cancellationTokenSource.Token);
             JoinRoomResponse response = _service.JoinRoom(new JoinRoomRequest { Name = name, Role = role });
             _myself = response.Myself;
             return true;
-        }
-        catch (RpcException ex)
-        {
+        } catch (RpcException ex) {
             Console.WriteLine($"Error joining room: {ex.Status.Detail}");
             return false;
         }
     }
 
-    private static async Task ReadRoomStream()
-    {
-        try
-        {
-            await foreach (RoomStreamResponse response in _roomStream.ResponseStream.ReadAllAsync(_cancellationTokenSource.Token))
-            {
-                switch (response.MessageCase)
-                {
+    private static async Task ReadRoomStream() {
+        try {
+            await foreach (RoomStreamResponse response in _roomStream.ResponseStream.ReadAllAsync(_cancellationTokenSource.Token)) {
+                switch (response.MessageCase) {
                     case RoomStreamResponse.MessageOneofCase.JoinRoomNotification:
                         HandleJoinRoomNotification(response.JoinRoomNotification);
                         break;
@@ -148,43 +116,33 @@ public static class RoomHandler
                         throw new ArgumentOutOfRangeException();
                 }
             }
-        }
-        catch (OperationCanceledException)
-        {
+        } catch (OperationCanceledException) {
             // Expected when leaving room, no need to log
             throw; // Re-throw to be handled by the caller
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error in room stream: {ex.Message}");
             throw; // Re-throw to be handled by the caller
         }
     }
 
-    private static void HandleTogglePicksNotification(TogglePicksNotification togglePicksNotification)
-    {
+    private static void HandleTogglePicksNotification(TogglePicksNotification togglePicksNotification) {
         _curMatch = togglePicksNotification.MatchState;
     }
 
-    private static void HandleLeaveRoomNotification(LeaveRoomNotification notification)
-    {
+    private static void HandleLeaveRoomNotification(LeaveRoomNotification notification) {
         UpdatePlayerDictionary(notification.Users);
         UpdateMyself(notification.Users);
     }
 
-    private static void HandleUpdateSeedsNotification(UpdateSeedsNotification updateSeedsNotification)
-    {
+    private static void HandleUpdateSeedsNotification(UpdateSeedsNotification updateSeedsNotification) {
         throw new NotImplementedException();
     }
 
-    private static void HandleStartMatchNotification(StartMatchNotification startMatchNotification)
-    {
+    private static void HandleStartMatchNotification(StartMatchNotification startMatchNotification) {
         _curMatch = startMatchNotification.MatchState;
 
-        if (startMatchNotification.MatchState.PicksOn || startMatchNotification.MatchState.BansOn)
-        {
-            switch (_myself.Role)
-            {
+        if (startMatchNotification.MatchState.PicksOn || startMatchNotification.MatchState.BansOn) {
+            switch (_myself.Role) {
                 case Role.Player:
                     p8.ScheduleScene(() => new PickBanScene());
                     break;
@@ -194,11 +152,8 @@ public static class RoomHandler
                 default:
                     break;
             }
-        }
-        else
-        {
-            switch (_myself.Role)
-            {
+        } else {
+            switch (_myself.Role) {
                 case Role.Player:
                     p8.ScheduleScene(() => new GenSeedCompetitive());
                     break;
@@ -211,12 +166,10 @@ public static class RoomHandler
         }
     }
 
-    private static void HandleSendSeedNotification(SendSeedNotification sendSeedNotification)
-    {
+    private static void HandleSendSeedNotification(SendSeedNotification sendSeedNotification) {
         _curMatch = sendSeedNotification.MatchState;
 
-        switch (_myself.Role)
-        {
+        switch (_myself.Role) {
             case Role.Player:
                 p8.ScheduleScene(() => new PcraftCompetitive());
                 break;
@@ -229,107 +182,84 @@ public static class RoomHandler
         }
     }
 
-    private static void UpdateMyself(IEnumerable<RoomUser> users)
-    {
+    private static void UpdateMyself(IEnumerable<RoomUser> users) {
         _myself = users.FirstOrDefault(x => x.Name == _myself.Name);
         if (_myself is null) users.FirstOrDefault(x => x.Name == AccountHandler._myself.Username);
         if (_myself is null) LeaveRoom();
     }
 
-    private static void UpdatePlayerDictionary(IEnumerable<RoomUser> users)
-    {
+    private static void UpdatePlayerDictionary(IEnumerable<RoomUser> users) {
         _playerDictionary.Clear();
         int dummyIndex = 1;
-        foreach (RoomUser player in users)
-        {
+        foreach (RoomUser player in users) {
             _playerDictionary.TryAdd(dummyIndex, player);
             dummyIndex++;
         }
     }
 
-    private static void HandleJoinRoomNotification(JoinRoomNotification notification)
-    {
+    private static void HandleJoinRoomNotification(JoinRoomNotification notification) {
         UpdatePlayerDictionary(notification.Users);
         UpdateMyself(notification.Users);
     }
 
-    private static void HandlePlayerReadyNotification(PlayerReadyNotification notification)
-    {
+    private static void HandlePlayerReadyNotification(PlayerReadyNotification notification) {
         UpdatePlayerDictionary(notification.Users);
         UpdateMyself(notification.Users);
     }
 
-    public static async Task Password()
-    {
+    public static async Task Password() {
         throw new NotImplementedException();
     }
 
-    public static async Task Settings()
-    {
+    public static async Task Settings() {
         throw new NotImplementedException();
     }
 
-    public static async Task Seeding()
-    {
+    public static async Task Seeding() {
         throw new NotImplementedException();
     }
 
-    public static async Task ChangeHost()
-    {
+    public static async Task ChangeHost() {
         throw new NotImplementedException();
     }
 
-    public static async Task ChangeRole()
-    {
+    public static async Task ChangeRole() {
         throw new NotImplementedException();
     }
 
-    public static async Task LeaveRoom()
-    {
-        try
-        {
+    public static async Task LeaveRoom() {
+        try {
             // First cancel the room stream to prevent any new messages
             _cancellationTokenSource?.Cancel();
             _cancellationTokenSource = new CancellationTokenSource();
             _roomStream = null;
 
             // Then try to leave the room if we have a valid _myself
-            if (_myself is null)
-            {
+            if (_myself is null) {
                 if (AccountHandler._myself is not null) _service.LeaveRoom(new LeaveRoomRequest { Name = AccountHandler._myself.Username });
-            }
-            else
-            {
+            } else {
                 _service.LeaveRoom(new LeaveRoomRequest { Name = _myself.Name });
             }
-        }
-        catch
-        {
+        } catch {
             Console.WriteLine("Error leaving room, _myself may be null or not initialized properly.");
-        }
-        finally
-        {
+        } finally {
             // Clear state first
             _myself = null;
             _playerDictionary.Clear();
 
             // Schedule the scene change for the next frame to avoid texture disposal issues
-            if (p8 is not null)
-            {
+            if (p8 is not null) {
                 p8.ScheduleScene(() => new PrivateScene(new CompetitiveScene()));
             }
         }
     }
 
-    public static async Task StartMatch()
-    {
+    public static async Task StartMatch() {
         _service.StartMatch(new StartMatchRequest { Name = _myself.Name });
     }
 
-    public static async Task PlayerReady()
-    {
-        if (_myself is null)
-        {
+    public static async Task PlayerReady() {
+        if (_myself is null) {
             Console.WriteLine("_myself is null when trying to call PlayerReady");
             return;
         }
@@ -338,67 +268,52 @@ public static class RoomHandler
         Console.WriteLine($"PlayerReady response received, new ready state: {_myself.Ready}");
     }
 
-    internal static async Task BestOfUp()
-    {
+    internal static async Task BestOfUp() {
         throw new NotImplementedException();
     }
 
-    internal static async Task BestOfDown()
-    {
+    internal static async Task BestOfDown() {
         throw new NotImplementedException();
     }
 
-    internal static async Task CategoryUp()
-    {
+    internal static async Task CategoryUp() {
         throw new NotImplementedException();
     }
 
-    internal static async Task CategoryDown()
-    {
+    internal static async Task CategoryDown() {
         throw new NotImplementedException();
     }
 
-    internal static async Task FinishersUp()
-    {
+    internal static async Task FinishersUp() {
         throw new NotImplementedException();
     }
 
-    internal static async Task FinishersDown()
-    {
+    internal static async Task FinishersDown() {
         throw new NotImplementedException();
     }
 
-    internal static async Task TogglePicks()
-    {
-        TogglePicksRequest request = new()
-        {
+    internal static async Task TogglePicks() {
+        TogglePicksRequest request = new() {
             Name = _myself?.Name ?? AccountHandler._myself.Username
         };
 
-        try
-        {
+        try {
             await _service.TogglePicksAsync(request);
-        }
-        catch (RpcException ex)
-        {
+        } catch (RpcException ex) {
             Console.WriteLine($"Error sending seed: {ex.Status.Detail}");
         }
     }
 
-    internal static async Task ToggleBans()
-    {
+    internal static async Task ToggleBans() {
         throw new NotImplementedException();
     }
 
-    internal static async Task ToggleUnbans()
-    {
+    internal static async Task ToggleUnbans() {
         throw new NotImplementedException();
     }
 
-    public static async Task SendSeed(int worldSeed, int surfaceIndex, int caveIndex)
-    {
-        if (_myself is null)
-        {
+    public static async Task SendSeed(int worldSeed, int surfaceIndex, int caveIndex) {
+        if (_myself is null) {
             Console.WriteLine("_myself is null when trying to call SendSeed");
             return;
         }

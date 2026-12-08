@@ -5,22 +5,16 @@ using PSharp8.Input;
 namespace CSharpCraft.PcraftBase.Data;
 
 internal sealed class SplashScreen(int spr, IReadOnlyList<string> lines)
-    : IMenu
-{
+    : IMenu {
     internal int Spr { get; } = spr;
     internal IReadOnlyList<string> Lines { get; } = lines;
 
-    public bool Update(PlayerEntity player)
-    {
+    public bool Update(PlayerEntity player) {
         if (Spr <= 0) return false;
-        if (Pico8.Btnp(PicoButton.Secondary, repeat: false))
-        {
-            if (ReferenceEquals(this, PcraftData.MainMenu))
-            {
+        if (Pico8.Btnp(PicoButton.Secondary, repeat: false)) {
+            if (ReferenceEquals(this, PcraftData.MainMenu)) {
                 player.CurMenu = PcraftData.IntroMenu;
-            }
-            else
-            {
+            } else {
                 player.CurMenu = null;
                 return true;
             }
@@ -28,8 +22,7 @@ internal sealed class SplashScreen(int spr, IReadOnlyList<string> lines)
         return false;
     }
 
-    public void Draw(PlayerEntity player, Level level)
-    {
+    public void Draw(PlayerEntity player, Level level) {
         if (Spr <= 0) return;
 
         Pico8.Camera();

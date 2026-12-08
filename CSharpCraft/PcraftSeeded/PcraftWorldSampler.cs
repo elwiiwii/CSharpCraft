@@ -28,8 +28,7 @@ internal sealed record SampleResult(
 /// Samples a partial view of the Pcraft island world around a target tile using
 /// per-cell seeded diamond-square noise. No global RNG state is mutated.
 /// </summary>
-internal static class PcraftWorldSampler
-{
+internal static class PcraftWorldSampler {
     /// <summary>
     /// Generates a (2×radius+1)² tile window centred on the spawn tile (or a forced
     /// override). Tiles, spawn position, and water-animation table are all
@@ -49,8 +48,7 @@ internal static class PcraftWorldSampler
         long masterSeed,
         int radius,
         int? forceCenterX = null,
-        int? forceCenterY = null)
-    {
+        int? forceCenterY = null) {
         // --- Noise layers ---
         var (cur, cur2, cur3, cur4) = SeededMapGenerator.CreateIslandNoiseGrids(masterSeed);
 

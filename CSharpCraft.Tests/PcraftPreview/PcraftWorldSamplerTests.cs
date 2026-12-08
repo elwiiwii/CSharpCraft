@@ -5,8 +5,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftPreview;
 
-public sealed class PcraftWorldSamplerTests
-{
+public sealed class PcraftWorldSamplerTests {
     // --------------------------------------------------------------------------
     #region Tiles dimensions
     // --------------------------------------------------------------------------
@@ -16,8 +15,7 @@ public sealed class PcraftWorldSamplerTests
     [InlineData(2)]  // small preview
     [InlineData(4)]  // typical radius
     [InlineData(8)]  // larger preview
-    public void Sample_TilesDimensions_AreTwiceRadiusPlusOne(int radius)
-    {
+    public void Sample_TilesDimensions_AreTwiceRadiusPlusOne(int radius) {
         SampleResult result = PcraftWorldSampler.Sample(1L, radius, forceCenterX: 32, forceCenterY: 32);
 
         int expectedSide = (2 * radius) + 1;
@@ -34,8 +32,7 @@ public sealed class PcraftWorldSamplerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sample_CenterTile_EqualsForcedCoordinates_WhenForceCenterProvided()
-    {
+    public void Sample_CenterTile_EqualsForcedCoordinates_WhenForceCenterProvided() {
         SampleResult result = PcraftWorldSampler.Sample(0L, radius: 4, forceCenterX: 30, forceCenterY: 35);
 
         _ = result.CenterTileX.Should().Be(30,
@@ -48,8 +45,7 @@ public sealed class PcraftWorldSamplerTests
     [InlineData(20, 20)]  // away from spawn region
     [InlineData(32, 32)]  // grid centre
     [InlineData(40, 40)]  // typical forced position
-    public void Sample_CenterTile_EqualsForcedCoordinates_ForVariousPositions(int fx, int fy)
-    {
+    public void Sample_CenterTile_EqualsForcedCoordinates_ForVariousPositions(int fx, int fy) {
         SampleResult result = PcraftWorldSampler.Sample(7L, radius: 2, forceCenterX: fx, forceCenterY: fy);
 
         _ = result.CenterTileX.Should().Be(fx);
@@ -60,12 +56,10 @@ public sealed class PcraftWorldSamplerTests
     [InlineData(1L)]
     [InlineData(2L)]
     [InlineData(42L)]
-    public void Sample_CenterTile_EqualsSpawnTile_WhenNoCenterForcedAndSpawnFound(long seed)
-    {
+    public void Sample_CenterTile_EqualsSpawnTile_WhenNoCenterForcedAndSpawnFound(long seed) {
         SampleResult result = PcraftWorldSampler.Sample(seed, radius: 4);
 
-        if (result.SpawnTileX >= 0)
-        {
+        if (result.SpawnTileX >= 0) {
             _ = result.CenterTileX.Should().Be(result.SpawnTileX,
                 because: "CenterTile must equal the spawn tile when no center override is provided");
             _ = result.CenterTileY.Should().Be(result.SpawnTileY,
@@ -81,8 +75,7 @@ public sealed class PcraftWorldSamplerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sample_SpawnTileXAndY_AreBothValidOrBothNegativeOne()
-    {
+    public void Sample_SpawnTileXAndY_AreBothValidOrBothNegativeOne() {
         // SpawnTileX >= 0 iff SpawnTileY >= 0 — they must be a consistent pair.
         SampleResult result = PcraftWorldSampler.Sample(42L, radius: 4);
 
@@ -96,8 +89,7 @@ public sealed class PcraftWorldSamplerTests
     [InlineData(1L)]
     [InlineData(2L)]
     [InlineData(42L)]
-    public void Sample_SpawnTileId_IsInValidSpawnSet_WhenSpawnFound(long seed)
-    {
+    public void Sample_SpawnTileId_IsInValidSpawnSet_WhenSpawnFound(long seed) {
         SampleResult result = PcraftWorldSampler.Sample(seed, radius: 4);
 
         if (result.SpawnTileX < 0)
@@ -122,8 +114,7 @@ public sealed class PcraftWorldSamplerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sample_RndWat_HasDimensions16x16()
-    {
+    public void Sample_RndWat_HasDimensions16x16() {
         SampleResult result = PcraftWorldSampler.Sample(0L, radius: 2, forceCenterX: 32, forceCenterY: 32);
 
         _ = result.RndWat.GetLength(0).Should().Be(16,
@@ -133,8 +124,7 @@ public sealed class PcraftWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_RndWat_AllValuesInRangeZeroToOneHundred()
-    {
+    public void Sample_RndWat_AllValuesInRangeZeroToOneHundred() {
         SampleResult result = PcraftWorldSampler.Sample(5L, radius: 2, forceCenterX: 32, forceCenterY: 32);
 
         for (int i = 0; i < 16; i++)
@@ -144,8 +134,7 @@ public sealed class PcraftWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_RndWat_IsDeterministic_ForSameSeed()
-    {
+    public void Sample_RndWat_IsDeterministic_ForSameSeed() {
         SampleResult first = PcraftWorldSampler.Sample(13L, radius: 2, forceCenterX: 32, forceCenterY: 32);
         SampleResult second = PcraftWorldSampler.Sample(13L, radius: 2, forceCenterX: 32, forceCenterY: 32);
 
@@ -156,8 +145,7 @@ public sealed class PcraftWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_RndWat_DiffersAcrossSeeds()
-    {
+    public void Sample_RndWat_DiffersAcrossSeeds() {
         SampleResult a = PcraftWorldSampler.Sample(1L, radius: 2, forceCenterX: 32, forceCenterY: 32);
         SampleResult b = PcraftWorldSampler.Sample(2L, radius: 2, forceCenterX: 32, forceCenterY: 32);
 
@@ -181,8 +169,7 @@ public sealed class PcraftWorldSamplerTests
     [InlineData(1L)]
     [InlineData(2L)]
     [InlineData(42L)]
-    public void Sample_AllTileIds_AreInValidSet(long seed)
-    {
+    public void Sample_AllTileIds_AreInValidSet(long seed) {
         SampleResult result = PcraftWorldSampler.Sample(seed, radius: 4, forceCenterX: 32, forceCenterY: 32);
 
         int[] valid = [0, 1, 2, 3, 4, 11];
@@ -201,8 +188,7 @@ public sealed class PcraftWorldSamplerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sample_IsIdempotent_ForSameSeed()
-    {
+    public void Sample_IsIdempotent_ForSameSeed() {
         SampleResult first = PcraftWorldSampler.Sample(99L, radius: 3, forceCenterX: 32, forceCenterY: 32);
         SampleResult second = PcraftWorldSampler.Sample(99L, radius: 3, forceCenterX: 32, forceCenterY: 32);
 
@@ -219,8 +205,7 @@ public sealed class PcraftWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_ProducesDifferentTiles_ForDifferentSeeds()
-    {
+    public void Sample_ProducesDifferentTiles_ForDifferentSeeds() {
         SampleResult a = PcraftWorldSampler.Sample(1L, radius: 4, forceCenterX: 32, forceCenterY: 32);
         SampleResult b = PcraftWorldSampler.Sample(2L, radius: 4, forceCenterX: 32, forceCenterY: 32);
 
@@ -242,8 +227,7 @@ public sealed class PcraftWorldSamplerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sample_Tiles00_MatchesDirectClassification_AtRadius0()
-    {
+    public void Sample_Tiles00_MatchesDirectClassification_AtRadius0() {
         // With radius=0, Tiles is 1×1 and Tiles[0,0] must equal the direct
         // classification of the forced center tile using the same noise parameters.
         const long Seed = 42L;
@@ -262,8 +246,7 @@ public sealed class PcraftWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_TileSlice_CornerAndCenterMatchDirectClassification()
-    {
+    public void Sample_TileSlice_CornerAndCenterMatchDirectClassification() {
         // Verifies Tiles[0,0] maps to (Cx-R, Cy-R), Tiles[R,R] to (Cx, Cy),
         // and Tiles[2R,2R] to (Cx+R, Cy+R).
         const long Seed = 7L;

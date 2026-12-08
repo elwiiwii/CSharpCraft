@@ -3,10 +3,8 @@ using CSharpCraft.PcraftSeeded;
 
 namespace CSharpCraft.PcraftPreview;
 
-internal static class PreviewDrawer
-{
-    internal static void Draw(SampleResult result, F32 time)
-    {
+internal static class PreviewDrawer {
+    internal static void Draw(SampleResult result, F32 time) {
         int side = result.Tiles.GetLength(0);
         int[,] tiles = result.Tiles;
         int worldOriginX = result.CenterTileX - (side - 1) / 2;
@@ -15,10 +13,8 @@ internal static class PreviewDrawer
         // Pass 1 — write corner-blended sprite indices into the map, then render with a single Map() call.
         // Sand tiles use randomised flat sprites (no corner blending), matching BackDrawer's sand path.
         // All other tiles use BackDrawer.CornerOffset for proper edge/inner-corner blending.
-        for (int ti = 0; ti < side; ti++)
-        {
-            for (int tj = 0; tj < side; tj++)
-            {
+        for (int ti = 0; ti < side; ti++) {
+            for (int tj = 0; tj < side; tj++) {
                 int mx = ti * 2;
                 int my = tj * 2;
                 int tId = tiles[ti, tj];
@@ -29,9 +25,7 @@ internal static class PreviewDrawer
                     Pico8.Mset(mx + 1, my, RndSand(worldOriginX + ti + 0.5, worldOriginY + tj, result.RndWat));
                     Pico8.Mset(mx, my + 1, RndSand(worldOriginX + ti, worldOriginY + tj + 0.5, result.RndWat));
                     Pico8.Mset(mx + 1, my + 1, RndSand(worldOriginX + ti + 0.5, worldOriginY + tj + 0.5, result.RndWat));
-                }
-                else
-                {
+                } else {
                     int b = SpriteBase(tId);
 
                     bool u = SameGroup(tiles, ti, tj - 1, tId, side);
@@ -60,10 +54,8 @@ internal static class PreviewDrawer
 
         // Pass 2 — tree quad overlay, same sprite layout as BackDrawer's Spr4 for trees
         PcraftServices.SetPal(PcraftData.TileTree.SpritePal!);
-        for (int ti = 0; ti < side; ti++)
-        {
-            for (int tj = 0; tj < side; tj++)
-            {
+        for (int ti = 0; ti < side; ti++) {
+            for (int tj = 0; tj < side; tj++) {
                 if (tiles[ti, tj] != 4) continue;
 
                 int px = ti * 16;
@@ -77,10 +69,8 @@ internal static class PreviewDrawer
         Pico8.Pal();
 
         // Pass 3 — water animation overlay, same formula as BackDrawer.WatAnim
-        for (int ti = 0; ti < side; ti++)
-        {
-            for (int tj = 0; tj < side; tj++)
-            {
+        for (int ti = 0; ti < side; ti++) {
+            for (int tj = 0; tj < side; tj++) {
                 if (tiles[ti, tj] != 0) continue;
 
                 int px = ti * 16;
@@ -93,10 +83,8 @@ internal static class PreviewDrawer
         }
 
         // Pass 4 — hole overlay: sprite 31 (left + right halves) + sprite 77 (ladder), same as BackDrawer.
-        for (int ti = 0; ti < side; ti++)
-        {
-            for (int tj = 0; tj < side; tj++)
-            {
+        for (int ti = 0; ti < side; ti++) {
+            for (int tj = 0; tj < side; tj++) {
                 if (tiles[ti, tj] != 11) continue;
 
                 int px = ti * 16;
@@ -112,10 +100,8 @@ internal static class PreviewDrawer
     }
 
     // --- Sprite base values matching BackDrawer's 'b' variable ---
-    private static int SpriteBase(int tileId)
-    {
-        return tileId switch
-        {
+    private static int SpriteBase(int tileId) {
+        return tileId switch {
             0 => 26,
             3 => 21,
             _ => 16
@@ -125,13 +111,10 @@ internal static class PreviewDrawer
     // --- Blending group: tiles that should blend together share a group.
     // Rare (2) and tree (4) are both grass-base tiles and blend with each other.
     // Out-of-bounds neighbours are treated as same group to avoid hard edges at the viewport rim.
-    private static bool SameGroup(int[,] tiles, int ti, int tj, int tileId, int side)
-    {
+    private static bool SameGroup(int[,] tiles, int ti, int tj, int tileId, int side) {
         if (ti < 0 || ti >= side || tj < 0 || tj >= side) return true;
-        static int Group(int id)
-        {
-            return id switch
-            {
+        static int Group(int id) {
+            return id switch {
                 0 => 0,
                 1 => 1,
                 11 => 1,
@@ -145,30 +128,25 @@ internal static class PreviewDrawer
 
     // --- Rnd helpers — mirror of BackDrawer private helpers, adapted to double[,] RndWat ---
     // i and j are world tile coordinates so the lookup matches PcraftBase.WatVal exactly.
-    internal static F32 WatVal(double i, double j, double[,] rndWat)
-    {
+    internal static F32 WatVal(double i, double j, double[,] rndWat) {
         int xi = (int)(Math.Abs(i * 2) % 16);
         int yj = (int)(Math.Abs(j * 2) % 16);
         return F32.FromDouble(rndWat[xi, yj]);
     }
 
-    private static int RndCenter(double i, double j, double[,] rndWat)
-    {
+    private static int RndCenter(double i, double j, double[,] rndWat) {
         return (F32.FloorToInt(WatVal(i, j, rndWat) / F32.FromInt(34)) + 18) % 20;
     }
 
-    private static int RndSand(double i, double j, double[,] rndWat)
-    {
+    private static int RndSand(double i, double j, double[,] rndWat) {
         return F32.FloorToInt(WatVal(i, j, rndWat) / F32.FromInt(34)) + 1;
     }
 
-    private static int RndTree(double i, double j, double[,] rndWat)
-    {
+    private static int RndTree(double i, double j, double[,] rndWat) {
         return F32.FloorToInt(WatVal(i, j, rndWat) / F32.FromInt(51)) * 32;
     }
 
-    private static void WatAnim(double i, double j, int px, int py, F32 time, double[,] rndWat)
-    {
+    private static void WatAnim(double i, double j, int px, int py, F32 time, double[,] rndWat) {
         F32 a = ((time * F32.FromFloat(0.6f)) + (WatVal(i, j, rndWat) / F32.FromInt(100))) % F32.One * F32.FromInt(19);
         if (a > F32.FromInt(16))
             Pico8.Spr(F32.FloorToInt(F32.FromInt(13) + a - F32.FromInt(16)), px, py);

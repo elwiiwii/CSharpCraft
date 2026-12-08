@@ -5,8 +5,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Update;
 
-public sealed class CameraUpdaterTests
-{
+public sealed class CameraUpdaterTests {
     private const float Eps = 0.001f;
 
     // Lua constants: m = 16, msp = 4, momentum factor = 0.4, dampen = 0.9
@@ -16,8 +15,7 @@ public sealed class CameraUpdaterTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ClampsCmxUp_WhenCmxBelowPlayerMinus16()
-    {
+    public void Update_ClampsCmxUp_WhenCmxBelowPlayerMinus16() {
         PlayerEntity player = new(F32.FromInt(100), F32.Zero);
         player.Camera.Cmx = F32.FromInt(50);
 
@@ -28,8 +26,7 @@ public sealed class CameraUpdaterTests
     }
 
     [Fact]
-    public void Update_ClampsCmxDown_WhenCmxAbovePlayerPlus16()
-    {
+    public void Update_ClampsCmxDown_WhenCmxAbovePlayerPlus16() {
         PlayerEntity player = new(F32.FromInt(100), F32.Zero);
         player.Camera.Cmx = F32.FromInt(200);
 
@@ -40,8 +37,7 @@ public sealed class CameraUpdaterTests
     }
 
     [Fact]
-    public void Update_DoesNotMoveCmx_WhenWithinPlayerRange()
-    {
+    public void Update_DoesNotMoveCmx_WhenWithinPlayerRange() {
         PlayerEntity player = new(F32.FromInt(100), F32.Zero);
         player.Camera.Cmx = F32.FromInt(100);
 
@@ -51,8 +47,7 @@ public sealed class CameraUpdaterTests
     }
 
     [Fact]
-    public void Update_ClampsCmy_WhenCmyOutsidePlayerRange()
-    {
+    public void Update_ClampsCmy_WhenCmyOutsidePlayerRange() {
         PlayerEntity player = new(F32.Zero, F32.FromInt(100));
         player.Camera.Cmy = F32.FromInt(50);
 
@@ -67,8 +62,7 @@ public sealed class CameraUpdaterTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AddsDxMomentum_WhenCmxFarFromPlayer()
-    {
+    public void Update_AddsDxMomentum_WhenCmxFarFromPlayer() {
         // |cmx - plx| = 100 > 16 -> coffx += dx * 0.4, then dampened
         PlayerEntity player = new(F32.Zero, F32.Zero);
         player.Camera.Cmx = F32.FromInt(100);
@@ -81,8 +75,7 @@ public sealed class CameraUpdaterTests
     }
 
     [Fact]
-    public void Update_DoesNotAddDxMomentum_WhenCmxNearPlayer()
-    {
+    public void Update_DoesNotAddDxMomentum_WhenCmxNearPlayer() {
         // |cmx - plx| = 0 <= 16 -> coffx not boosted, only dampened
         PlayerEntity player = new(F32.FromInt(100), F32.Zero);
         player.Camera.Cmx = F32.FromInt(100);
@@ -95,8 +88,7 @@ public sealed class CameraUpdaterTests
     }
 
     [Fact]
-    public void Update_DampensCoffx_EachFrame()
-    {
+    public void Update_DampensCoffx_EachFrame() {
         // Existing momentum decays by 0.9 per frame
         PlayerEntity player = new(F32.FromInt(100), F32.Zero);
         player.Camera.Cmx = F32.FromInt(100);
@@ -108,8 +100,7 @@ public sealed class CameraUpdaterTests
     }
 
     [Fact]
-    public void Update_ClampsCoffx_ToMaxSpeed4()
-    {
+    public void Update_ClampsCoffx_ToMaxSpeed4() {
         // Large preexisting coffx is clamped to msp=4 after dampen
         PlayerEntity player = new(F32.FromInt(100), F32.Zero);
         player.Camera.Cmx = F32.FromInt(100);
@@ -122,8 +113,7 @@ public sealed class CameraUpdaterTests
     }
 
     [Fact]
-    public void Update_DampensCoffy_EachFrame()
-    {
+    public void Update_DampensCoffy_EachFrame() {
         PlayerEntity player = new(F32.Zero, F32.FromInt(100));
         player.Camera.Cmy = F32.FromInt(100);
         player.Camera.Coffy = F32.FromFloat(1f);
@@ -139,8 +129,7 @@ public sealed class CameraUpdaterTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AdvancesClx_ByCoffx()
-    {
+    public void Update_AdvancesClx_ByCoffx() {
         // clx += coffx (after coffx is dampened)
         // coffx=2 -> dampened to 1.8 -> clx = 64 + 1.8 = 65.8
         // cmx=64 plx=64 so [cmx-16=48, cmx+16=80] -> 65.8 in range
@@ -155,8 +144,7 @@ public sealed class CameraUpdaterTests
     }
 
     [Fact]
-    public void Update_ClampsClx_WhenViewportAheadOfCm()
-    {
+    public void Update_ClampsClx_WhenViewportAheadOfCm() {
         // clx is far right of cmx -> clamped to cmx+16
         PlayerEntity player = new(F32.FromInt(100), F32.Zero);
         player.Camera.Cmx = F32.FromInt(100);

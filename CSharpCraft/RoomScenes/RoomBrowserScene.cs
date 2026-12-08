@@ -5,8 +5,7 @@ using PSharp8.Scene;
 
 namespace CSharpCraft.RoomScenes;
 
-internal sealed class RoomBrowserScene : MenuSceneBase
-{
+internal sealed class RoomBrowserScene : MenuSceneBase {
     public override string Name => "Custom Rooms";
 
     public override string SpritesPath => "Spritesheet_Custom";
@@ -15,16 +14,14 @@ internal sealed class RoomBrowserScene : MenuSceneBase
     private RoomBrowserMenu? _menu;
 
     /// <summary>Browses the directory the running game is connected to.</summary>
-    internal RoomBrowserScene()
-    {
+    internal RoomBrowserScene() {
     }
 
     /// <summary>Browses a supplied directory, which is how the screens are tested without a server.</summary>
     internal RoomBrowserScene(IRoomDirectory directory)
         => _injectedDirectory = directory ?? throw new ArgumentNullException(nameof(directory));
 
-    public override void Init(ISceneSetup setup)
-    {
+    public override void Init(ISceneSetup setup) {
         base.Init(setup);
 
         IRoomDirectory directory = _injectedDirectory ?? RoomNetworkManager.Current.Directory;
@@ -45,8 +42,7 @@ internal sealed class RoomBrowserScene : MenuSceneBase
 
     public override void Draw() => _menu!.Draw();
 
-    private static void Back()
-    {
+    private static void Back() {
         RoomNetworkManager.Current.Leave();
         Pico8.ScheduleScene(() => new MainScene());
     }
@@ -57,18 +53,15 @@ internal sealed class RoomBrowserScene : MenuSceneBase
     /// A listed room is joined by its token, which the directory already handed us. One that still asks
     /// for a code is only being advertised by name, so the player goes and types it.
     /// </summary>
-    private void JoinListedRoom(RoomListing listing)
-    {
-        if (listing.RequiresCode)
-        {
+    private void JoinListedRoom(RoomListing listing) {
+        if (listing.RequiresCode) {
             Pico8.ScheduleScene(() => new RoomCodeEntryScene());
             return;
         }
 
         RoomNetworkManager network = RoomNetworkManager.Current;
 
-        if (network.JoinRoomByCode(listing.Token))
-        {
+        if (network.JoinRoomByCode(listing.Token)) {
             Pico8.ScheduleScene(() => new RoomLobbyScene());
             return;
         }
@@ -76,12 +69,10 @@ internal sealed class RoomBrowserScene : MenuSceneBase
         _menu!.ShowMessage(network.FailureReason ?? "could not join room");
     }
 
-    private void CreateRoom()
-    {
+    private void CreateRoom() {
         RoomNetworkManager network = RoomNetworkManager.Current;
 
-        if (network.StartHost())
-        {
+        if (network.StartHost()) {
             Pico8.ScheduleScene(() => new RoomLobbyScene());
             return;
         }

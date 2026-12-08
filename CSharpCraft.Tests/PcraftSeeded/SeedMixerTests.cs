@@ -4,15 +4,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftSeeded;
 
-public sealed class SeedMixerTests
-{
+public sealed class SeedMixerTests {
     // --------------------------------------------------------------------------
     #region Determinism
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Combine_ReturnsSameValue_GivenIdenticalInputs()
-    {
+    public void Combine_ReturnsSameValue_GivenIdenticalInputs() {
         int first = SeedMixer.Combine(12345L, 1, 2, 3, 4);
         int second = SeedMixer.Combine(12345L, 1, 2, 3, 4);
 
@@ -24,8 +22,7 @@ public sealed class SeedMixerTests
     [InlineData(1L)]          // small seed
     [InlineData(long.MaxValue)] // boundary
     [InlineData(long.MinValue)] // negative boundary
-    public void Combine_ReturnsSameValue_ForVariousSeeds(long seed)
-    {
+    public void Combine_ReturnsSameValue_ForVariousSeeds(long seed) {
         int first = SeedMixer.Combine(seed, 7, 3);
         int second = SeedMixer.Combine(seed, 7, 3);
 
@@ -39,8 +36,7 @@ public sealed class SeedMixerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Combine_ReturnsDifferentValue_WhenSeedChanges()
-    {
+    public void Combine_ReturnsDifferentValue_WhenSeedChanges() {
         int a = SeedMixer.Combine(1L, 0, 0, 0, 0);
         int b = SeedMixer.Combine(2L, 0, 0, 0, 0);
 
@@ -48,8 +44,7 @@ public sealed class SeedMixerTests
     }
 
     [Fact]
-    public void Combine_ReturnsDifferentValue_WhenAChanges()
-    {
+    public void Combine_ReturnsDifferentValue_WhenAChanges() {
         int x = SeedMixer.Combine(100L, 0, 0, 0, 0);
         int y = SeedMixer.Combine(100L, 1, 0, 0, 0);
 
@@ -57,8 +52,7 @@ public sealed class SeedMixerTests
     }
 
     [Fact]
-    public void Combine_ReturnsDifferentValue_WhenBChanges()
-    {
+    public void Combine_ReturnsDifferentValue_WhenBChanges() {
         int x = SeedMixer.Combine(100L, 0, 0, 0, 0);
         int y = SeedMixer.Combine(100L, 0, 1, 0, 0);
 
@@ -66,8 +60,7 @@ public sealed class SeedMixerTests
     }
 
     [Fact]
-    public void Combine_ReturnsDifferentValue_WhenCChanges()
-    {
+    public void Combine_ReturnsDifferentValue_WhenCChanges() {
         int x = SeedMixer.Combine(100L, 0, 0, 0, 0);
         int y = SeedMixer.Combine(100L, 0, 0, 1, 0);
 
@@ -75,8 +68,7 @@ public sealed class SeedMixerTests
     }
 
     [Fact]
-    public void Combine_ReturnsDifferentValue_WhenDChanges()
-    {
+    public void Combine_ReturnsDifferentValue_WhenDChanges() {
         int x = SeedMixer.Combine(100L, 0, 0, 0, 0);
         int y = SeedMixer.Combine(100L, 0, 0, 0, 1);
 
@@ -90,8 +82,7 @@ public sealed class SeedMixerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Combine_DefaultParams_MatchExplicitZero()
-    {
+    public void Combine_DefaultParams_MatchExplicitZero() {
         int withDefaults = SeedMixer.Combine(42L, 5);
         int withZeros = SeedMixer.Combine(42L, 5, 0, 0, 0);
 
@@ -99,8 +90,7 @@ public sealed class SeedMixerTests
     }
 
     [Fact]
-    public void Combine_SpawnSalt_DiffersFromWaterSalt_ForSameSeedAndPosition()
-    {
+    public void Combine_SpawnSalt_DiffersFromWaterSalt_ForSameSeedAndPosition() {
         // The two salts used in the codebase must produce distinct series.
         const int spawnSalt = 0x5350_4157;
         const int waterSalt = 0x574F_4154;
@@ -118,8 +108,7 @@ public sealed class SeedMixerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void HashString_ReturnsSameValue_GivenSameString()
-    {
+    public void HashString_ReturnsSameValue_GivenSameString() {
         int first = SeedMixer.HashString("wood");
         int second = SeedMixer.HashString("wood");
 
@@ -127,8 +116,7 @@ public sealed class SeedMixerTests
     }
 
     [Fact]
-    public void HashString_EmptyString_ReturnsZero()
-    {
+    public void HashString_EmptyString_ReturnsZero() {
         int result = SeedMixer.HashString("");
 
         _ = result.Should().Be(0, because: "empty string feeds no chars through avalanche, leaving h=0");
@@ -141,8 +129,7 @@ public sealed class SeedMixerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void HashString_ReturnsDifferentValues_ForDifferentStrings()
-    {
+    public void HashString_ReturnsDifferentValues_ForDifferentStrings() {
         int a = SeedMixer.HashString("sand");
         int b = SeedMixer.HashString("iron");
 
@@ -150,8 +137,7 @@ public sealed class SeedMixerTests
     }
 
     [Fact]
-    public void HashString_ReturnsDifferentValues_WhenCharOrderDiffers()
-    {
+    public void HashString_ReturnsDifferentValues_WhenCharOrderDiffers() {
         int forward = SeedMixer.HashString("ab");
         int reversed = SeedMixer.HashString("ba");
 
@@ -169,8 +155,7 @@ public sealed class SeedMixerTests
     [InlineData("iron", 1102800317)]    // mineral material
     [InlineData("gold", 189377251)]     // mineral material
     [InlineData("gem", 690648055)]      // mineral material
-    public void HashString_ReturnsGoldenValue_GivenKnownString(string input, int expected)
-    {
+    public void HashString_ReturnsGoldenValue_GivenKnownString(string input, int expected) {
         int actual = SeedMixer.HashString(input);
 
         _ = actual.Should().Be(expected,

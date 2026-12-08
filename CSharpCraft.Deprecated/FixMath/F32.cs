@@ -25,27 +25,25 @@ using FixPointCS;
 using System;
 using System.Runtime.CompilerServices;
 
-namespace FixMath
-{
+namespace FixMath {
     /// <summary>
     /// Signed 16.16 fixed point value struct.
     /// </summary>
     [Serializable]
-    public struct F32 : IComparable<F32>, IEquatable<F32>, IComparable
-    {
+    public struct F32 : IComparable<F32>, IEquatable<F32>, IComparable {
         // Constants
-        public static F32 Neg1      { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Neg1); } }
-        public static F32 Zero      { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Zero); } }
-        public static F32 Half      { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Half); } }
-        public static F32 One       { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.One); } }
-        public static F32 Two       { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Two); } }
-        public static F32 Pi        { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Pi); } }
-        public static F32 Pi2       { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Pi2); } }
-        public static F32 PiHalf    { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.PiHalf); } }
-        public static F32 E         { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.E); } }
+        public static F32 Neg1 { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Neg1); } }
+        public static F32 Zero { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Zero); } }
+        public static F32 Half { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Half); } }
+        public static F32 One { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.One); } }
+        public static F32 Two { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Two); } }
+        public static F32 Pi { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Pi); } }
+        public static F32 Pi2 { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.Pi2); } }
+        public static F32 PiHalf { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.PiHalf); } }
+        public static F32 E { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.E); } }
 
-        public static F32 MinValue  { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.MinValue); } }
-        public static F32 MaxValue  { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.MaxValue); } }
+        public static F32 MinValue { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.MinValue); } }
+        public static F32 MaxValue { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed32.MaxValue); } }
 
         // Raw fixed point value
         public int Raw;
@@ -184,44 +182,37 @@ namespace FixMath
         public static F32 Clamp(F32 a, F32 min, F32 max) { return FromRaw(Fixed32.Clamp(a.Raw, min.Raw, max.Raw)); }
         public static F32 Clamp01(F32 a) { return FromRaw(Fixed32.Clamp(a.Raw, Fixed32.Zero, Fixed32.One)); }
 
-        public static F32 Lerp(F32 a, F32 b, F32 t)
-        {
+        public static F32 Lerp(F32 a, F32 b, F32 t) {
             int tb = t.Raw;
             int ta = Fixed32.One - tb;
             return FromRaw(Fixed32.Mul(a.Raw, ta) + Fixed32.Mul(b.Raw, tb));
         }
 
-        public bool Equals(F32 other)
-        {
+        public bool Equals(F32 other) {
             return (Raw == other.Raw);
         }
 
-        public override bool Equals(object obj)
-        {
+        public override bool Equals(object obj) {
             if (!(obj is F32))
                 return false;
             return ((F32)obj).Raw == Raw;
         }
 
-        public int CompareTo(F32 other)
-        {
+        public int CompareTo(F32 other) {
             if (Raw < other.Raw) return -1;
             if (Raw > other.Raw) return +1;
             return 0;
         }
 
-        public override string ToString()
-        {
+        public override string ToString() {
             return Fixed32.ToString(Raw);
         }
 
-        public override int GetHashCode()
-        {
+        public override int GetHashCode() {
             return Raw;
         }
 
-        int IComparable.CompareTo(object obj)
-        {
+        int IComparable.CompareTo(object obj) {
             if (obj is F32 other)
                 return CompareTo(other);
             else if (obj is null)

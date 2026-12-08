@@ -2,14 +2,12 @@ using CSharpCraft.PcraftBase.Data;
 
 namespace CSharpCraft.PcraftSeeded;
 
-internal static class SeededDropManager
-{
+internal static class SeededDropManager {
     internal static void AddItem(
         ItemDef mat, int minCount, int maxCount, F32 hitX, F32 hitY, List<Entity> entities,
         long nonGenSeed, Dictionary<string, int> harvestCounts,
         bool useRelativeFacing,
-        F32? playerFacing = null, double dropChance = 1.0)
-    {
+        F32? playerFacing = null, double dropChance = 1.0) {
         int harvestIndex = harvestCounts.GetValueOrDefault(mat.Name, 0);
         harvestCounts[mat.Name] = harvestIndex + 1;
 
@@ -25,16 +23,14 @@ internal static class SeededDropManager
         int tileX = F32.FloorToInt(hitX / F32.FromInt(16)) * 16;
         int tileY = F32.FloorToInt(hitY / F32.FromInt(16)) * 16;
 
-        for (int k = 0; k < count; k++)
-        {
+        for (int k = 0; k < count; k++) {
             double dx = rng.NextDouble() * 14.0 - 7.0;
             double dy = rng.NextDouble() * 14.0 - 7.0;
             double vx = rng.NextDouble() * 3.0 - 1.5;
             double vy = rng.NextDouble() * 3.0 - 1.5;
             int timer = 110 + rng.Next(20);
 
-            if (useRelativeFacing && playerFacing.HasValue)
-            {
+            if (useRelativeFacing && playerFacing.HasValue) {
                 int cardinalIndex = (int)Math.Round(playerFacing.Value.Double / 0.25) % 4;
                 double snapped = cardinalIndex * 0.25;
                 double cosA = Math.Cos(-2.0 * Math.PI * snapped);

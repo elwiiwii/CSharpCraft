@@ -4,8 +4,7 @@ namespace CSharpCraft.MenuShared;
 
 // todo move this stuff to Pico8 facade
 
-internal static class MenuChrome
-{
+internal static class MenuChrome {
     internal const int ScreenWidth = 141;
     internal const int ScreenHeight = 141;
 

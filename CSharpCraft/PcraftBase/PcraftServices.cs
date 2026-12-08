@@ -10,8 +10,7 @@ using PSharp8.Graphics;
 
 namespace CSharpCraft.PcraftBase;
 
-internal class PcraftServices
-{
+internal class PcraftServices {
     private static PcraftServices _current = new();
     internal static void SetServices(PcraftServices s) => _current = s;
 
@@ -245,7 +244,7 @@ internal class PcraftServices
     #endregion
     #region Inventory
     // ---------------------------------------------------------------------------
-    
+
     internal static void AddItemInList(List<InventorySlot> list, InventorySlot item, int pos)
         => _current.OnAddItemInList(list, item, pos);
 
@@ -257,7 +256,7 @@ internal class PcraftServices
 
     protected virtual InventorySlot? OnFindByType(List<InventorySlot> list, ItemDef type)
         => InventoryOps.FindByType(list, type);
-    
+
     internal static StackableItem? FindStackable(List<InventorySlot> list, StackableItem query)
         => _current.OnFindStackable(list, query);
 

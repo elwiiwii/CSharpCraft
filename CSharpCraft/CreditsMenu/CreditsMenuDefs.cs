@@ -3,8 +3,7 @@ using CSharpCraft.PcraftScenes;
 
 namespace CSharpCraft.CreditsMenu;
 
-internal static class CreditsMenuDefs
-{
+internal static class CreditsMenuDefs {
     internal static readonly MenuButtonDef[] All =
     [
         // return to main menu

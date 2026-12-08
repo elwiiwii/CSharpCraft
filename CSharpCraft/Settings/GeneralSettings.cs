@@ -3,8 +3,7 @@ using PSharp8.Input;
 
 namespace CSharpCraft.Settings;
 
-public class GeneralSettings
-{
+public class GeneralSettings {
     public int MusicVolume { get; set; } = 100;
     public int SfxVolume { get; set; } = 100;
     public bool Fullscreen { get; set; } = false;

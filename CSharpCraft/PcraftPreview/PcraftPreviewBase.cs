@@ -4,8 +4,7 @@ using PSharp8.Scene;
 
 namespace CSharpCraft.PcraftPreview;
 
-internal class PcraftPreviewBase : PcraftSceneBase
-{
+internal class PcraftPreviewBase : PcraftSceneBase {
     public override string Name => "Pcraft Preview Base";
 
     /// <summary>World seed — determines the entire map deterministically.</summary>
@@ -29,8 +28,7 @@ internal class PcraftPreviewBase : PcraftSceneBase
     private SampleResult? _result;
     private F32 _time = F32.Zero;
 
-    public override void Init(ISceneSetup setup)
-    {
+    public override void Init(ISceneSetup setup) {
         int side = 2 * PreviewRadius;
         setup.Resolution = (16 * side, 16 * side);
 
@@ -41,14 +39,12 @@ internal class PcraftPreviewBase : PcraftSceneBase
         _time = F32.Zero;
     }
 
-    public override void Update()
-    {
+    public override void Update() {
         if (AnimateWater)
             _time += F32.FromDouble(1.0 / 30.0);
     }
 
-    public override void Draw()
-    {
+    public override void Draw() {
         PreviewDrawer.Draw(_result!, _time);
     }
 }

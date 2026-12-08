@@ -2,8 +2,7 @@ using CSharpCraft.MenuShared;
 
 namespace CSharpCraft.RoomScenes;
 
-internal static class RoomArrows
-{
+internal static class RoomArrows {
     private static readonly MenuSprite Source = new(55, 46, 3, 5);
     internal static readonly MenuSprite HeaderUp = Source;
     internal static readonly MenuSprite ScrollUp = Source;

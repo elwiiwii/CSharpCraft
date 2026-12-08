@@ -7,7 +7,6 @@ internal sealed record MenuListStyle(
     MenuListRowStyle SecondBand,
     PicoColor ScrollBar,
     MenuSprite ScrollUpArrow,
-    MenuSprite ScrollDownArrow)
-{
+    MenuSprite ScrollDownArrow) {
     internal MenuListRowStyle Band(int index) => index % 2 == 0 ? FirstBand : SecondBand;
 }

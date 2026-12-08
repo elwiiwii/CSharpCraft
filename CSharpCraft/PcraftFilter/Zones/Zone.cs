@@ -1,23 +1,19 @@
 namespace CSharpCraft.PcraftFilter.Zones;
 
-internal abstract record Zone
-{
+internal abstract record Zone {
     internal abstract string HashString { get; }
     internal abstract bool Contains(int x, int y);
     internal abstract IEnumerable<(int x, int y)> Cells(int gridSx, int gridSy);
 }
 
-internal sealed record RectangleZone(int X, int Y, int Width, int Height) : Zone
-{
+internal sealed record RectangleZone(int X, int Y, int Width, int Height) : Zone {
     internal override string HashString => $"rect.{X}.{Y}.{Width}.{Height}";
 
-    internal override bool Contains(int x, int y)
-    {
+    internal override bool Contains(int x, int y) {
         return x >= X && x < X + Width && y >= Y && y < Y + Height;
     }
 
-    internal override IEnumerable<(int x, int y)> Cells(int gridSx, int gridSy)
-    {
+    internal override IEnumerable<(int x, int y)> Cells(int gridSx, int gridSy) {
         int x0 = Math.Max(0, X);
         int y0 = Math.Max(0, Y);
         int x1 = Math.Min(gridSx, X + Width);
@@ -29,19 +25,16 @@ internal sealed record RectangleZone(int X, int Y, int Width, int Height) : Zone
     }
 }
 
-internal sealed record RadiusZone(int CenterX, int CenterY, int Radius) : Zone
-{
+internal sealed record RadiusZone(int CenterX, int CenterY, int Radius) : Zone {
     internal override string HashString => $"rad.{CenterX}.{CenterY}.{Radius}";
 
-    internal override bool Contains(int x, int y)
-    {
+    internal override bool Contains(int x, int y) {
         int dx = x - CenterX;
         int dy = y - CenterY;
         return (dx * dx) + (dy * dy) <= Radius * Radius;
     }
 
-    internal override IEnumerable<(int x, int y)> Cells(int gridSx, int gridSy)
-    {
+    internal override IEnumerable<(int x, int y)> Cells(int gridSx, int gridSy) {
         int x0 = Math.Max(0, CenterX - Radius);
         int y0 = Math.Max(0, CenterY - Radius);
         int x1 = Math.Min(gridSx, CenterX + Radius + 1);

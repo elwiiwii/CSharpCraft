@@ -2,8 +2,7 @@ using CSharpCraft.MenuShared;
 
 namespace CSharpCraft.RoomScenes;
 
-internal static class RoomLobbyDefs
-{
+internal static class RoomLobbyDefs {
     // header
     internal const int NameY = 9;
     internal const int CodeY = 19;

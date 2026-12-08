@@ -7,8 +7,7 @@ namespace CSharpCraft.PcraftSeeded.Noise;
 /// Each cell's jitter is derived from (masterSeed, layerIndex, step, x, y), so any cell
 /// can be evaluated independently without running the full sequential algorithm.
 /// </summary>
-internal class SeededNoiseGrid
-{
+internal class SeededNoiseGrid {
     private readonly long _masterSeed;
     private readonly int _gridSx;
     private readonly int _gridSy;
@@ -19,8 +18,7 @@ internal class SeededNoiseGrid
     private readonly Dictionary<(int, int), double> _cache = [];
 
     internal SeededNoiseGrid(long masterSeed, int gridSx, int gridSy, int featStep,
-        double startScale, double scaleMod, int layerIndex)
-    {
+        double startScale, double scaleMod, int layerIndex) {
         if (!BitOperations.IsPow2(gridSx))
             throw new ArgumentException("Must be a positive power of 2.", nameof(gridSx));
         if (!BitOperations.IsPow2(gridSy))
@@ -40,8 +38,7 @@ internal class SeededNoiseGrid
     /// corner) always return 0.5. All other cells are computed recursively from their
     /// diamond-square parents and memoized.
     /// </summary>
-    internal virtual double GetValue(int x, int y)
-    {
+    internal virtual double GetValue(int x, int y) {
         // Right boundary (x == gridSx), bottom boundary (y == gridSy), and the top-left corner
         // (0, 0) are never written by the algorithm — they remain permanently at 0.5.
         if (x == _gridSx || y == _gridSy || (x == 0 && y == 0))
@@ -64,11 +61,9 @@ internal class SeededNoiseGrid
 
     // Returns the step S (largest power-of-2 ≤ gridSx) at which (x, y) was placed
     // by the diamond-square algorithm.
-    private int FindStep(int x, int y)
-    {
+    private int FindStep(int x, int y) {
         int s = _gridSx;
-        while (s >= 2)
-        {
+        while (s >= 2) {
             int half = s >> 1;
             bool isHMid = x % s == half && y % s == 0;
             bool isVMid = x % s == 0 && y % s == half;
@@ -83,8 +78,7 @@ internal class SeededNoiseGrid
 
     // cscal mirrors the original algorithm: 1.0 when step == featStep, otherwise
     // startScale × scaleMod^halvings where halvings = log2(gridSx / step).
-    private double ComputeCscal(int step)
-    {
+    private double ComputeCscal(int step) {
         if (step == _featStep)
             return 1.0;
 
@@ -93,8 +87,7 @@ internal class SeededNoiseGrid
     }
 
     // Computes the average of the diamond-square parents for (x, y) at the given step.
-    private double ComputeParentAverage(int x, int y, int step)
-    {
+    private double ComputeParentAverage(int x, int y, int step) {
         int half = step >> 1;
 
         // Horizontal midpoint: parents are left and right along the x-axis

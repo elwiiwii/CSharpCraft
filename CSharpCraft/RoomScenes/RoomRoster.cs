@@ -11,8 +11,7 @@ internal readonly record struct RosterRow(
     bool IsHost,
     bool IsSpectator);
 
-internal static class RoomRoster
-{
+internal static class RoomRoster {
     internal static RosterRow Describe(PlayerSlot slot, int? localPlayerNumber)
         => new(
             Name: RoomDisplay.PlayerLabel(slot.Number),
@@ -23,8 +22,7 @@ internal static class RoomRoster
             IsHost: slot.IsHost,
             IsSpectator: false);
 
-    internal static IReadOnlyList<RosterRow> Describe(IReadOnlyList<PlayerSlot> slots, int? localPlayerNumber)
-    {
+    internal static IReadOnlyList<RosterRow> Describe(IReadOnlyList<PlayerSlot> slots, int? localPlayerNumber) {
         ArgumentNullException.ThrowIfNull(slots);
 
         return [.. slots.Select(slot => Describe(slot, localPlayerNumber))];

@@ -7,8 +7,7 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace CSharpCraft;
 
-public class TitleScreen(bool animation = false) : IScene, IDisposable
-{
+public class TitleScreen(bool animation = false) : IScene, IDisposable {
     public string SceneName { get => "TitleScreen"; }
     public double Fps { get => 30.0; }
     public (int w, int h) Resolution { get => (128, 128); }
@@ -19,8 +18,7 @@ public class TitleScreen(bool animation = false) : IScene, IDisposable
     private KeyboardState prevState;
     private int frame;
 
-    public void Init(Pico8Functions pico8)
-    {
+    public void Init(Pico8Functions pico8) {
         p8 = pico8;
 
         menuSelected = 0;
@@ -28,19 +26,14 @@ public class TitleScreen(bool animation = false) : IScene, IDisposable
         frame = animation ? 0 : 50;
     }
 
-    public void Update()
-    {
+    public void Update() {
         KeyboardState state = Keyboard.GetState();
 
-        if (state.IsKeyDown(Keys.LeftControl) && state.IsKeyDown(Keys.Q) && !prevState.IsKeyDown(Keys.Q))
-        {
-            try
-            {
+        if (state.IsKeyDown(Keys.LeftControl) && state.IsKeyDown(Keys.Q) && !prevState.IsKeyDown(Keys.Q)) {
+            try {
                 AccountHandler.Shutdown();
                 RoomHandler.Shutdown();
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 Console.WriteLine($"Error during AccountHandler shutdown: {ex.Message}");
             }
             Environment.Exit(0);
@@ -51,8 +44,7 @@ public class TitleScreen(bool animation = false) : IScene, IDisposable
 
         menuSelected = GeneralFunctions.Loop(menuSelected, p8.Scenes);
 
-        if (frame >= 39 && ((state.IsKeyDown(Keys.Enter) && !prevState.IsKeyDown(Keys.Enter)) || p8.Btnp(4) || p8.Btnp(5)))
-        {
+        if (frame >= 39 && ((state.IsKeyDown(Keys.Enter) && !prevState.IsKeyDown(Keys.Enter)) || p8.Btnp(4) || p8.Btnp(5))) {
             p8.ScheduleScene(() => p8.Scenes[menuSelected]);
         }
 
@@ -60,8 +52,7 @@ public class TitleScreen(bool animation = false) : IScene, IDisposable
         if (animation) { frame++; }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         p8.Batch.GraphicsDevice.Clear(Color.Black);
 
         Vector2 position = new(1 * p8.Cell.Width, 1 * p8.Cell.Height);
@@ -80,12 +71,10 @@ public class TitleScreen(bool animation = false) : IScene, IDisposable
 
         if (frame >= 29) { p8.Print("choose a game mode", 0, 50, 6); }
 
-        if (frame >= 39)
-        {
+        if (frame >= 39) {
             p8.Print(">", 0, 62 + (menuSelected * 6), 7);
             int i = 0;
-            foreach (IScene scene in p8.Scenes)
-            {
+            foreach (IScene scene in p8.Scenes) {
                 p8.Print(scene.SceneName, 8, 62 + i, 7);
 
                 i += 6;
@@ -99,8 +88,7 @@ public class TitleScreen(bool animation = false) : IScene, IDisposable
     public string MapData => @"";
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
         // No cleanup needed here as we handle it in Update
     }
 }

@@ -12,15 +12,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Update;
 
-public sealed class MenuUpdaterPureTests
-{
+public sealed class MenuUpdaterPureTests {
     // --------------------------------------------------------------------------
     #region No menu active
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ReturnsFalse_WhenCurMenuIsNull()
-    {
+    public void Update_ReturnsFalse_WhenCurMenuIsNull() {
         PlayerEntity player = new(F32.Zero, F32.Zero);
 
         (bool consumed, bool needsReset) result = MenuUpdater.Update(player);
@@ -33,20 +31,17 @@ public sealed class MenuUpdaterPureTests
 }
 
 [Collection("Fna")]
-public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
-{
+public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable {
     private TempMusicDirectory? _musicDir;
     private string? _sfxDir;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _musicDir?.Dispose();
         if (_sfxDir is not null && Directory.Exists(_sfxDir))
             Directory.Delete(_sfxDir, recursive: true);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -58,8 +53,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
         public IReadOnlyList<SfxPack> Sfx => [new SfxPack("test", "pcraft_og_")];
     }
 
-    private GameOrchestrator BuildOrchestrator(IInputManager? input = null)
-    {
+    private GameOrchestrator BuildOrchestrator(IInputManager? input = null) {
         _musicDir = FnaFixture.CreateTempMusicDirectory(
             "s0.ogg", "s1.ogg", "s2.ogg", "s3.ogg", "s4.ogg");
         _sfxDir = FnaFixture.CreateTempSfxDirectory(
@@ -96,8 +90,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ReturnsTrue_WhenSplashMenuActive()
-    {
+    public void Update_ReturnsTrue_WhenSplashMenuActive() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero) { CurMenu = PcraftData.MainMenu };
@@ -106,8 +99,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotChangeCurMenu_WhenSplashAndNoBtnp4()
-    {
+    public void Update_DoesNotChangeCurMenu_WhenSplashAndNoBtnp4() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero) { CurMenu = PcraftData.MainMenu };
@@ -123,8 +115,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AdvancesToIntroMenu_WhenMainMenuAndBtnp4()
-    {
+    public void Update_AdvancesToIntroMenu_WhenMainMenuAndBtnp4() {
         // Lua: if curmenu==mainmenu then curmenu=intromenu
         FakeInputManager fake = new();
         fake.PressOnce(5); // Btnp(PicoButton.Secondary) fires once
@@ -138,8 +129,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_StartsGame_WhenNonMainSplashAndBtnp4()
-    {
+    public void Update_StartsGame_WhenNonMainSplashAndBtnp4() {
         // Lua: else resetlevel() ; curmenu=nil ; music(1)
         FakeInputManager fake = new();
         fake.PressOnce(5);
@@ -158,8 +148,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ReturnsTrue_WhenInteractiveMenuActive()
-    {
+    public void Update_ReturnsTrue_WhenInteractiveMenuActive() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -169,8 +158,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotCloseCurMenu_WhenNoBtnp4()
-    {
+    public void Update_DoesNotCloseCurMenu_WhenNoBtnp4() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -183,8 +171,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotMoveSel_WhenNoNavButtons()
-    {
+    public void Update_DoesNotMoveSel_WhenNoNavButtons() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -205,8 +192,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ClosesCurMenu_WhenBtnp4()
-    {
+    public void Update_ClosesCurMenu_WhenBtnp4() {
         // Lua: if btnp(4) and not lb4 then curmenu=nil
         FakeInputManager fake = new();
         fake.PressOnce(5);
@@ -221,8 +207,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_IncrementsSel_WhenBtnp3()
-    {
+    public void Update_IncrementsSel_WhenBtnp3() {
         // Lua: if(btnp(3)) intmenu.sel+=1
         FakeInputManager fake = new();
         fake.PressOnce(3);
@@ -241,8 +226,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DecrementsSel_WhenBtnp2()
-    {
+    public void Update_DecrementsSel_WhenBtnp2() {
         // Lua: if(btnp(2)) intmenu.sel-=1
         FakeInputManager fake = new();
         fake.PressOnce(2);
@@ -261,8 +245,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_WrapsSel_WhenBtnp3AtLastItem()
-    {
+    public void Update_WrapsSel_WhenBtnp3AtLastItem() {
         // Lua: intmenu.sel = loop(intmenu.sel, intmenu.list) — wraps 0-based
         FakeInputManager fake = new();
         fake.PressOnce(3);
@@ -281,8 +264,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_EquipsItem_WhenBtnp5_OnInventoryMenu()
-    {
+    public void Update_EquipsItem_WhenBtnp5_OnInventoryMenu() {
         // Lua: curitem = curmenu.list[curmenu.sel] ; curmenu=nil ; block5=true
         FakeInputManager fake = new();
         fake.PressOnce(4);
@@ -303,8 +285,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_CraftsItem_WhenBtnp5_OnCraftingMenu_WithIngredients()
-    {
+    public void Update_CraftsItem_WhenBtnp5_OnCraftingMenu_WithIngredients() {
         // Lua: if cancraft(rec) then craft(rec)
         FakeInputManager fake = new();
         fake.PressOnce(4);
@@ -314,8 +295,7 @@ public sealed class MenuUpdaterFnaTests(FnaFixture fixture) : IDisposable
 
         // Wood axe requires 5 wood
         player.Invent.Add(new StackableItem(PcraftData.Wood, 5));
-        CraftingMenu craftMenu = new(PcraftData.Workbench, player.Invent)
-        {
+        CraftingMenu craftMenu = new(PcraftData.Workbench, player.Invent) {
             Sel = 0 // first entry = wood haxe recipe
         };
         player.CurMenu = craftMenu;

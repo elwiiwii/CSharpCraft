@@ -1,7 +1,6 @@
 ﻿namespace CSharpCraft.Pcraft;
 
-public class Material
-{
+public class Material {
     public bool BeCraft { get; set; }
     public int? BigSpr { get; set; }
     public bool Drop { get; set; }

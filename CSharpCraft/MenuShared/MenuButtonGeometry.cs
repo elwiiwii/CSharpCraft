@@ -2,12 +2,10 @@ using Microsoft.Xna.Framework;
 
 namespace CSharpCraft.MenuShared;
 
-internal static class MenuButtonGeometry
-{
+internal static class MenuButtonGeometry {
     private const char LineSeparator = '\n';
 
-    internal static Vector2[] GetRectCorners(int x, int y, int w, int h)
-    {
+    internal static Vector2[] GetRectCorners(int x, int y, int w, int h) {
         return
         [
             new(x, y),                // top-left
@@ -21,8 +19,7 @@ internal static class MenuButtonGeometry
         => GetLabelBounds(label, labelX, labelY, 0);
 
     internal static (int X, int Y, int W, int H)? GetLabelBounds(
-        string label, int labelX, int labelY, int lineSpacing)
-    {
+        string label, int labelX, int labelY, int lineSpacing) {
         if (string.IsNullOrEmpty(label))
             return null;
 
@@ -39,23 +36,20 @@ internal static class MenuButtonGeometry
         return (labelX, labelY, widest * MenuChrome.CharWidth, height);
     }
 
-    internal static Vector2[] ConvexHull(ReadOnlySpan<Vector2> points)
-    {
+    internal static Vector2[] ConvexHull(ReadOnlySpan<Vector2> points) {
         if (points.Length <= 2)
             return points.ToArray();
 
         // Sort by x, then y
         Vector2[] sorted = points.ToArray();
-        Array.Sort(sorted, (a, b) =>
-        {
+        Array.Sort(sorted, (a, b) => {
             int cmp = a.X.CompareTo(b.X);
             return cmp != 0 ? cmp : a.Y.CompareTo(b.Y);
         });
 
         // Build lower hull
         List<Vector2> lower = new(sorted.Length);
-        foreach (var t in sorted)
-        {
+        foreach (var t in sorted) {
             while (lower.Count >= 2 && Cross(lower[^2], lower[^1], t) <= 0)
                 lower.RemoveAt(lower.Count - 1);
             lower.Add(t);
@@ -63,8 +57,7 @@ internal static class MenuButtonGeometry
 
         // Build upper hull
         List<Vector2> upper = new(sorted.Length);
-        for (int i = sorted.Length - 1; i >= 0; i--)
-        {
+        for (int i = sorted.Length - 1; i >= 0; i--) {
             while (upper.Count >= 2 && Cross(upper[^2], upper[^1], sorted[i]) <= 0)
                 upper.RemoveAt(upper.Count - 1);
             upper.Add(sorted[i]);
@@ -82,13 +75,11 @@ internal static class MenuButtonGeometry
         return hull;
     }
 
-    private static float Cross(Vector2 a, Vector2 b, Vector2 c)
-    {
+    private static float Cross(Vector2 a, Vector2 b, Vector2 c) {
         return (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
     }
 
-    internal static bool IsPointInRoundedHull(Vector2 point, IReadOnlyList<Vector2> hull, float radius)
-    {
+    internal static bool IsPointInRoundedHull(Vector2 point, IReadOnlyList<Vector2> hull, float radius) {
         if (hull.Count == 0)
             return false;
 
@@ -100,8 +91,7 @@ internal static class MenuButtonGeometry
             return true;
 
         // Check distance to each edge segment
-        for (int i = 0; i < hull.Count; i++)
-        {
+        for (int i = 0; i < hull.Count; i++) {
             Vector2 a = hull[i];
             Vector2 b = hull[(i + 1) % hull.Count];
             float dist = DistanceToSegment(point, a, b);
@@ -120,8 +110,7 @@ internal static class MenuButtonGeometry
     /// interior depth = <c>radius + dist_to_polygon_edge</c>,
     /// exterior (within radius) depth = <c>radius - dist_to_polygon_edge</c>.
     /// </summary>
-    internal static float SignedDistanceToRoundedHull(Vector2 point, IReadOnlyList<Vector2> hull, float radius)
-    {
+    internal static float SignedDistanceToRoundedHull(Vector2 point, IReadOnlyList<Vector2> hull, float radius) {
         if (hull.Count == 0)
             return float.MinValue;
 
@@ -130,8 +119,7 @@ internal static class MenuButtonGeometry
 
         // Distance to the nearest edge segment
         float minEdgeDist = float.MaxValue;
-        for (int i = 0; i < hull.Count; i++)
-        {
+        for (int i = 0; i < hull.Count; i++) {
             Vector2 a = hull[i];
             Vector2 b = hull[(i + 1) % hull.Count];
             float dist = DistanceToSegment(point, a, b);
@@ -150,13 +138,11 @@ internal static class MenuButtonGeometry
         return -(minEdgeDist - radius); // negative: how far outside
     }
 
-    private static bool IsPointInConvexPolygon(Vector2 point, IReadOnlyList<Vector2> hull)
-    {
+    private static bool IsPointInConvexPolygon(Vector2 point, IReadOnlyList<Vector2> hull) {
         // For CCW hull: all cross products should be >= 0 (or all <= 0 for CW)
         bool? positive = null;
 
-        for (int i = 0; i < hull.Count; i++)
-        {
+        for (int i = 0; i < hull.Count; i++) {
             Vector2 a = hull[i];
             Vector2 b = hull[(i + 1) % hull.Count];
             float cross = Cross(a, b, point);
@@ -166,12 +152,9 @@ internal static class MenuButtonGeometry
 
             bool isPositive = cross > 0;
 
-            if (positive is null)
-            {
+            if (positive is null) {
                 positive = isPositive;
-            }
-            else if (positive != isPositive)
-            {
+            } else if (positive != isPositive) {
                 return false; // sign change => outside
             }
         }
@@ -179,8 +162,7 @@ internal static class MenuButtonGeometry
         return true;
     }
 
-    private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
-    {
+    private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b) {
         Vector2 ab = b - a;
         Vector2 ap = p - a;
         float lenSq = ab.LengthSquared();

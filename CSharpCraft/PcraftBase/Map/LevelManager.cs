@@ -2,22 +2,17 @@ using CSharpCraft.PcraftBase.Data;
 
 namespace CSharpCraft.PcraftBase.Map;
 
-internal static class LevelManager
-{
-    internal static void SetLevel(Level level, PlayerEntity player)
-    {
+internal static class LevelManager {
+    internal static void SetLevel(Level level, PlayerEntity player) {
         player.X = level.Stx;
         player.Y = level.Sty;
     }
 
-    internal static void FillEne(Level level, PlayerEntity player)
-    {
+    internal static void FillEne(Level level, PlayerEntity player) {
         level.Ene.Clear();
 
-        for (int i = 0; i < level.Sx; i++)
-        {
-            for (int j = 0; j < level.Sy; j++)
-            {
+        for (int i = 0; i < level.Sx; i++) {
+            for (int j = 0; j < level.Sy; j++) {
                 Tile tile = PcraftServices.GetDirectTile(i, j, level);
                 F32 r = Pico8.Rnd(100);
                 var ex = F32.FromInt((i * 16) + 8);
@@ -28,11 +23,10 @@ internal static class LevelManager
                     tile.Type is WallTileType ||
                     tile.Type == PcraftData.TileWater ||
                     dist <= F32.FromInt(50)) continue;
-                
-                ZombieEntity zombie = new(ex, ey)
-                {
+
+                ZombieEntity zombie = new(ex, ey) {
                     Life = F32.FromInt(10),
-                
+
                     Prot = F32.Zero,
                     Lrot = F32.Zero,
                     Panim = F32.Zero,
@@ -47,8 +41,7 @@ internal static class LevelManager
         }
     }
 
-    internal static Level CreateLevel(int x, int y, int sx, int sy, LevelTheme theme, PlayerEntity player)
-    {
+    internal static Level CreateLevel(int x, int y, int sx, int sy, LevelTheme theme, PlayerEntity player) {
         Level level = new(x, y, sx, sy, theme);
         PcraftServices.SetLevel(level, player);
         (int holeX, int holeY) = PcraftServices.CreateMap(level, player);
@@ -58,8 +51,7 @@ internal static class LevelManager
         return level;
     }
 
-    internal static void ResetLevel(PlayerEntity player)
-    {
+    internal static void ResetLevel(PlayerEntity player) {
         player.Prot = F32.Zero;
         player.Lrot = F32.Zero;
         player.Panim = F32.Zero;
@@ -79,8 +71,7 @@ internal static class LevelManager
 
         // Init RndWat on both levels
         F32[][] rndWat = PcraftServices.InitRndWat();
-        foreach (Level? lev in new[] { session.Cave, session.Island })
-        {
+        foreach (Level? lev in new[] { session.Cave, session.Island }) {
             for (int i = 0; i < 16; i++)
                 for (int j = 0; j < 16; j++)
                     lev.RndWat[i][j] = rndWat[i][j];
@@ -95,16 +86,14 @@ internal static class LevelManager
     }
 
     internal static void AddItem(ItemDef mat, int minCount, int maxCount, F32 hitX, F32 hitY, List<Entity> entities,
-        F32? playerFacing = null, double dropChance = 1.0)
-    {
+        F32? playerFacing = null, double dropChance = 1.0) {
         if (dropChance < 1.0 && Pico8.Rnd(F32.One) >= F32.FromDouble(dropChance)) return;
 
         int tileX = F32.FloorToInt(hitX / F32.FromInt(16)) * 16;
         int tileY = F32.FloorToInt(hitY / F32.FromInt(16)) * 16;
 
         int count = F32.FloorToInt(Pico8.Rnd(F32.FromInt(maxCount - minCount + 1))) + minCount;
-        for (int k = 0; k < count; k++)
-        {
+        for (int k = 0; k < count; k++) {
             F32 ex = tileX + Pico8.Rnd(14) + 1;
             F32 ey = tileY + Pico8.Rnd(14) + 1;
             F32 vx = Pico8.Rnd(3) - F32.FromDouble(1.5);
@@ -114,16 +103,13 @@ internal static class LevelManager
         }
     }
 
-    internal static void UpGround(Level level, PlayerEntity player)
-    {
+    internal static void UpGround(Level level, PlayerEntity player) {
         CameraState camera = player.Camera;
         int ci = F32.FloorToInt((camera.Clx - F32.FromInt(64)) / F32.FromInt(16));
         int cj = F32.FloorToInt((camera.Cly - F32.FromInt(64)) / F32.FromInt(16));
 
-        for (int i = ci; i <= ci + 8; i++)
-        {
-            for (int j = cj; j <= cj + 8; j++)
-            {
+        for (int i = ci; i <= ci + 8; i++) {
+            for (int j = cj; j <= cj + 8; j++) {
                 if (PcraftServices.OutOfBounds(i, j, level)) continue;
                 Tile tile = level.Map[i, j];
                 if (tile.Type == PcraftData.TileFarm && tile.GrowthTimer.HasValue && level.Time > tile.GrowthTimer.Value)

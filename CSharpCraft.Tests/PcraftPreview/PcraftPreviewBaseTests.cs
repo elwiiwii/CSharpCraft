@@ -6,15 +6,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftPreview;
 
-public sealed class PcraftPreviewBaseTests
-{
+public sealed class PcraftPreviewBaseTests {
     // --------------------------------------------------------------------------
     #region Helpers
     // --------------------------------------------------------------------------
 
     // Minimal concrete subclass with controllable properties.
-    private sealed class StubPreview : PcraftPreviewBase
-    {
+    private sealed class StubPreview : PcraftPreviewBase {
         internal long Seed { get; init; }
         internal int Radius { get; init; }
         internal (int X, int Y)? OverrideCenter { get; init; }
@@ -36,8 +34,7 @@ public sealed class PcraftPreviewBaseTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CenterOverride_DefaultsToNull()
-    {
+    public void CenterOverride_DefaultsToNull() {
         // The default implementation of CenterOverride must return null so that
         // PcraftWorldSampler uses the spawn tile as center.
         StubPreview sut = MakeSut();
@@ -47,8 +44,7 @@ public sealed class PcraftPreviewBaseTests
     }
 
     [Fact]
-    public void AnimateWater_DefaultsToTrue()
-    {
+    public void AnimateWater_DefaultsToTrue() {
         StubPreview sut = MakeSut();
 
         _ = sut.AnimateWater.Should().BeTrue(
@@ -65,8 +61,7 @@ public sealed class PcraftPreviewBaseTests
     [InlineData(1)]   // minimal radius: side = 2
     [InlineData(2)]   // side = 4
     [InlineData(4)]   // side = 8
-    public void Init_SetsResolution_To16TimesSquareSide(int radius)
-    {
+    public void Init_SetsResolution_To16TimesSquareSide(int radius) {
         Mock<ISceneSetup> setup = new();
         StubPreview sut = MakeSut(radius: radius);
         int side = 2 * radius;
@@ -84,8 +79,7 @@ public sealed class PcraftPreviewBaseTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_DoesNotThrow_WhenInvokedRepeatedly_AnimateWaterTrue()
-    {
+    public void Update_DoesNotThrow_WhenInvokedRepeatedly_AnimateWaterTrue() {
         StubPreview sut = MakeSut(radius: 2, water: true);
         sut.Init(new Mock<ISceneSetup>().Object);
 
@@ -95,8 +89,7 @@ public sealed class PcraftPreviewBaseTests
     }
 
     [Fact]
-    public void Update_DoesNotThrow_WhenAnimateWaterFalse()
-    {
+    public void Update_DoesNotThrow_WhenAnimateWaterFalse() {
         StubPreview sut = MakeSut(radius: 2, water: false);
         sut.Init(new Mock<ISceneSetup>().Object);
 

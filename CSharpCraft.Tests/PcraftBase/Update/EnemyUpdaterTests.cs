@@ -10,20 +10,17 @@ using Xunit;
 namespace CSharpCraft.Tests.PcraftBase.Update;
 
 [Collection("Fna")]
-public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
-{
+public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable {
     private TempMusicDirectory? _musicDir;
     private string? _sfxDir;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _musicDir?.Dispose();
         if (_sfxDir is not null && Directory.Exists(_sfxDir))
             Directory.Delete(_sfxDir, recursive: true);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -35,8 +32,7 @@ public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
         public IReadOnlyList<SfxPack> Sfx => [new SfxPack("test", "pcraft_og_")];
     }
 
-    private GameOrchestrator BuildOrchestrator()
-    {
+    private GameOrchestrator BuildOrchestrator() {
         _musicDir = FnaFixture.CreateTempMusicDirectory(
             "s0.ogg", "s1.ogg", "s2.ogg", "s3.ogg", "s4.ogg");
         _sfxDir = FnaFixture.CreateTempSfxDirectory(
@@ -72,8 +68,7 @@ public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ClearsNearEnemies_AtStartOfFrame()
-    {
+    public void Update_ClearsNearEnemies_AtStartOfFrame() {
         // nearenemies={} at top of loop
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -88,8 +83,7 @@ public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_AddsZombieToNearEnemies_WhenWithinAttackRadius()
-    {
+    public void Update_AddsZombieToNearEnemies_WhenWithinAttackRadius() {
         // disten = getlen(e.x-plx - ebx*8, e.y-ply - eby*8) < 10 → add to nearenemies
         // With prot=0: ebx=cos(0)=1, eby=sin(0)=0
         // Place zombie at (plx+8+4, ply) → disten = getlen(4, 0) = 4 < 10
@@ -98,8 +92,7 @@ public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
         PlayerEntity player = new(F32.Zero, F32.Zero);
         // player.Prot defaults to F32.Zero
         Level level = new(0, 0, 64, 64, LevelTheme.Surface);
-        ZombieEntity zombie = new(F32.FromInt(12), F32.Zero)
-        {
+        ZombieEntity zombie = new(F32.FromInt(12), F32.Zero) {
             Life = F32.FromInt(10),
             Dtim = F32.FromInt(10), // non-zero so AI step doesn't reset
             Step = EnStep.Wait
@@ -113,8 +106,7 @@ public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotAddZombie_WhenOutsideViewport()
-    {
+    public void Update_DoesNotAddZombie_WhenOutsideViewport() {
         // isin(e, 100) is false → skip entirely, not added to nearenemies
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -137,15 +129,13 @@ public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_TransitionsFromWait_ToWalk_WhenDtimZero()
-    {
+    public void Update_TransitionsFromWait_ToWalk_WhenDtimZero() {
         // e.dtim<=0 and step==wait → step=walk, dtim=30+rnd(60)
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.FromInt(30), F32.Zero);
         Level level = new(0, 0, 64, 64, LevelTheme.Surface);
-        ZombieEntity zombie = new(F32.FromInt(30), F32.Zero)
-        {
+        ZombieEntity zombie = new(F32.FromInt(30), F32.Zero) {
             Life = F32.FromInt(10),
             Dtim = F32.Zero,  // expired
             Step = EnStep.Wait
@@ -160,15 +150,13 @@ public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_TransitionsFromWalk_ToWait_WhenDtimZero()
-    {
+    public void Update_TransitionsFromWalk_ToWait_WhenDtimZero() {
         // e.dtim<=0 and step==walk → step=wait, dx=dy=0, dtim=30+rnd(60)
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.FromInt(30), F32.Zero);
         Level level = new(0, 0, 64, 64, LevelTheme.Surface);
-        ZombieEntity zombie = new(F32.FromInt(30), F32.Zero)
-        {
+        ZombieEntity zombie = new(F32.FromInt(30), F32.Zero) {
             Life = F32.FromInt(10),
             Dtim = F32.Zero,
             Step = EnStep.Walk
@@ -184,8 +172,7 @@ public sealed class EnemyUpdaterTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_TransitionsToChase_WhenZombieCloseToPlayer()
-    {
+    public void Update_TransitionsToChase_WhenZombieCloseToPlayer() {
         // distp<40 and step!=chase → step=enstep_chase
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);

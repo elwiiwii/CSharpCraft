@@ -9,8 +9,7 @@ using CSharpCraft.Competitive;
 
 namespace CSharpCraft.Pico8;
 
-public class Pico8Functions : IDisposable
-{
+public class Pico8Functions : IDisposable {
     public SpriteBatch Batch { get; }
     public (F32 x, F32 y) CameraOffset { get; internal set; } = (F32.Zero, F32.Zero);
     public (int Width, int Height) Cell { get; internal set; }
@@ -93,8 +92,7 @@ public class Pico8Functions : IDisposable
     Random random = new();
     private Func<IScene>? scheduledSceneChange;
 
-    public Pico8Functions(IScene cart, TitleScreen _titleScreen, List<IScene> _scenes, Dictionary<string, Texture2D> _textureDictionary, Dictionary<string, SoundEffect> _soundEffectDictionary, Dictionary<string, SoundEffect> _musicDictionary, Texture2D _pixel, SpriteBatch _batch, GraphicsDeviceManager _graphics, GraphicsDevice _graphicsDevice, GameWindow _window, OptionsFile _optionsFile)
-    {
+    public Pico8Functions(IScene cart, TitleScreen _titleScreen, List<IScene> _scenes, Dictionary<string, Texture2D> _textureDictionary, Dictionary<string, SoundEffect> _soundEffectDictionary, Dictionary<string, SoundEffect> _musicDictionary, Texture2D _pixel, SpriteBatch _batch, GraphicsDeviceManager _graphics, GraphicsDevice _graphicsDevice, GameWindow _window, OptionsFile _optionsFile) {
         Batch = _batch;
         Graphics = _graphics;
         GraphicsDevice = _graphicsDevice;
@@ -130,15 +128,12 @@ public class Pico8Functions : IDisposable
         LoadCart(cart);
     }
 
-    public void ScheduleScene(Func<IScene> sceneFactory)
-    {
+    public void ScheduleScene(Func<IScene> sceneFactory) {
         scheduledSceneChange = sceneFactory;
     }
 
-    private void LoadCart(IScene cart)
-    {
-        if (_cart is not null)
-        {
+    private void LoadCart(IScene cart) {
+        if (_cart is not null) {
             _cart.Dispose();
         }
         _sprites = [];
@@ -157,31 +152,24 @@ public class Pico8Functions : IDisposable
 
         UpdateViewport();
 
-        void Continue()
-        {
-            if (Btnp(4) || Btnp(5))
-            {
+        void Continue() {
+            if (Btnp(4) || Btnp(5)) {
                 isPaused = false;
             }
         }
         Menuitem(0, () => "continue", () => Continue(), mainMenuItems);
 
-        void Options()
-        {
-            if (Btnp(4) || Btnp(5))
-            {
+        void Options() {
+            if (Btnp(4) || Btnp(5)) {
                 menuSelected = 0;
                 mainMenuItems.Clear();
-                foreach (var item in curMenuItems)
-                {
+                foreach (var item in curMenuItems) {
                     mainMenuItems.Add(item.Clone());
                 }
                 curMenuItems.Clear();
 
-                void Sound()
-                {
-                    if (Btnp(0) || Btnp(1) || Btnp(4) || Btnp(5))
-                    {
+                void Sound() {
+                    if (Btnp(0) || Btnp(1) || Btnp(4) || Btnp(5)) {
                         PropertyInfo? propertyName = typeof(OptionsFile).GetProperty("Gen_Sound_On");
                         if (propertyName is null) { return; }
                         propertyName.SetValue(OptionsFile, !OptionsFile.Gen_Sound_On);
@@ -191,17 +179,14 @@ public class Pico8Functions : IDisposable
                 }
                 Menuitem(0, () => $"sound:{(OptionsFile.Gen_Sound_On ? "on" : "off")}", () => Sound(), curMenuItems);
 
-                void MusicVol()
-                {
-                    if (Btnp(0))
-                    {
+                void MusicVol() {
+                    if (Btnp(0)) {
                         PropertyInfo? propertyName = typeof(OptionsFile).GetProperty("Gen_Music_Vol");
                         if (propertyName is null) { return; }
                         propertyName.SetValue(OptionsFile, Math.Max(OptionsFile.Gen_Music_Vol - 10, 0));
                         OptionsFile.JsonWrite(OptionsFile);
                     }
-                    if (Btnp(1))
-                    {
+                    if (Btnp(1)) {
                         PropertyInfo? propertyName = typeof(OptionsFile).GetProperty("Gen_Music_Vol");
                         if (propertyName is null) { return; }
                         propertyName.SetValue(OptionsFile, Math.Min(OptionsFile.Gen_Music_Vol + 10, 100));
@@ -210,17 +195,14 @@ public class Pico8Functions : IDisposable
                 }
                 Menuitem(1, () => $"music vol:{OptionsFile.Gen_Music_Vol}%", () => MusicVol(), curMenuItems);
 
-                void SfxVol()
-                {
-                    if (Btnp(0))
-                    {
+                void SfxVol() {
+                    if (Btnp(0)) {
                         PropertyInfo? propertyName = typeof(OptionsFile).GetProperty("Gen_Sfx_Vol");
                         if (propertyName is null) { return; }
                         propertyName.SetValue(OptionsFile, Math.Max(OptionsFile.Gen_Sfx_Vol - 10, 0));
                         OptionsFile.JsonWrite(OptionsFile);
                     }
-                    if (Btnp(1))
-                    {
+                    if (Btnp(1)) {
                         PropertyInfo? propertyName = typeof(OptionsFile).GetProperty("Gen_Sfx_Vol");
                         if (propertyName is null) { return; }
                         propertyName.SetValue(OptionsFile, Math.Min(OptionsFile.Gen_Sfx_Vol + 10, 100));
@@ -229,10 +211,8 @@ public class Pico8Functions : IDisposable
                 }
                 Menuitem(2, () => $"sfx vol:{OptionsFile.Gen_Sfx_Vol}%", () => SfxVol(), curMenuItems);
 
-                void Fullscreen()
-                {
-                    if (Btnp(4) || Btnp(5))
-                    {
+                void Fullscreen() {
+                    if (Btnp(4) || Btnp(5)) {
                         PropertyInfo? propertyName = typeof(OptionsFile).GetProperty("Gen_Fullscreen");
                         if (propertyName is null) { return; }
                         propertyName.SetValue(OptionsFile, !OptionsFile.Gen_Fullscreen);
@@ -246,28 +226,22 @@ public class Pico8Functions : IDisposable
                 }
                 Menuitem(3, () => $"fullscreen:{(OptionsFile.Gen_Fullscreen ? "on" : "off")}", () => Fullscreen(), curMenuItems);
 
-                void Back()
-                {
-                    if (Btnp(4) || Btnp(5))
-                    {
+                void Back() {
+                    if (Btnp(4) || Btnp(5)) {
                         menuSelected = 0;
                         curMenuItems.Clear();
-                        foreach (var item in mainMenuItems)
-                        {
+                        foreach (var item in mainMenuItems) {
                             curMenuItems.Add(item.Clone());
                         }
                     }
                 }
                 Menuitem(4, () => "back", () => Back(), curMenuItems);
 
-                void Sfx()
-                {
-                    if (Btnp(0))
-                    {
+                void Sfx() {
+                    if (Btnp(0)) {
                         curSfxPack -= 1;
                     }
-                    if (Btnp(1))
-                    {
+                    if (Btnp(1)) {
                         curSfxPack += 1;
                     }
                     curSfxPack = GeneralFunctions.Loop(curSfxPack, _sfx.Count);
@@ -276,19 +250,15 @@ public class Pico8Functions : IDisposable
                     propertyName.SetValue(OptionsFile, curSfxPack);
                     OptionsFile.JsonWrite(OptionsFile);
                 }
-                if (_sfx.Count > 1)
-                {
+                if (_sfx.Count > 1) {
                     Menuitem(3, () => $"sfx:{_sfx.ElementAt(OptionsFile.Pcraft_Sfx_Pack).Key}", () => Sfx(), curMenuItems);
                 }
 
-                void Soundtrack()
-                {
-                    if (Btnp(0))
-                    {
+                void Soundtrack() {
+                    if (Btnp(0)) {
                         curSoundtrack -= 1;
                     }
-                    if (Btnp(1))
-                    {
+                    if (Btnp(1)) {
                         curSoundtrack += 1;
                     }
                     curSoundtrack = GeneralFunctions.Loop(curSoundtrack, _music.Count);
@@ -296,41 +266,34 @@ public class Pico8Functions : IDisposable
                     if (propertyName is null) { return; }
                     propertyName.SetValue(OptionsFile, curSoundtrack);
                     OptionsFile.JsonWrite(OptionsFile);
-                    if (Btnp(0) || Btnp(1))
-                    {
+                    if (Btnp(0) || Btnp(1)) {
                         SoundDispose();
                         if (lastMusicCall is not null) { Music((int)lastMusicCall); }
                     }
                 }
-                if (_music.Count > 1)
-                {
+                if (_music.Count > 1) {
                     Menuitem(3, () => $"music:{_music.ElementAt(OptionsFile.Pcraft_Soundtrack).Key}", () => Soundtrack(), curMenuItems);
                 }
             }
         }
         Menuitem(1, () => "options", () => Options(), mainMenuItems);
 
-        void ResetCart()
-        {
-            if (Btnp(4) || Btnp(5))
-            {
+        void ResetCart() {
+            if (Btnp(4) || Btnp(5)) {
                 LoadCart(_cart);
             }
         }
         Menuitem(2, () => "reset cart", () => ResetCart(), mainMenuItems);
 
-        void Exit()
-        {
-            if (Btnp(4) || Btnp(5))
-            {
+        void Exit() {
+            if (Btnp(4) || Btnp(5)) {
                 LoadCart(new TitleScreen(false));
             }
         }
         Menuitem(3, () => "exit", () => Exit(), mainMenuItems);
 
         curMenuItems.Clear();
-        foreach (var item in mainMenuItems)
-        {
+        foreach (var item in mainMenuItems) {
             curMenuItems.Add(item.Clone());
         }
 
@@ -339,25 +302,21 @@ public class Pico8Functions : IDisposable
     }
 
 
-    public void Init()
-    {
+    public void Init() {
         isPaused = false;
         _cart.Init(this);
     }
 
 
-    public void Update()
-    {
+    public void Update() {
         Cell = (GraphicsDevice.Viewport.Width / _cart.Resolution.w, GraphicsDevice.Viewport.Height / _cart.Resolution.h);
-        if (!(_cart.SceneName == "TitleScreen") && Btnp(6))
-        {
+        if (!(_cart.SceneName == "TitleScreen") && Btnp(6)) {
             isPaused = !isPaused;
             menuSelected = 0;
         }
         buttons.UpPause(this);
 
-        if (isPaused)
-        {
+        if (isPaused) {
             buttons.UpLockout(this, isPaused);
 
             if (Btnp(0) || Btnp(1) || Btnp(4) || Btnp(5)) { curMenuItems[menuSelected].Function(); }
@@ -367,17 +326,14 @@ public class Pico8Functions : IDisposable
             menuSelected = GeneralFunctions.Loop(menuSelected, curMenuItems);
 
             PlaySound(false);
-        }
-        else
-        {
+        } else {
             buttons.UpLockout(this, isPaused);
 
             PlaySound(true);
 
             _cart.Update();
 
-            if (scheduledSceneChange is not null)
-            {
+            if (scheduledSceneChange is not null) {
                 LoadCart(scheduledSceneChange());
                 scheduledSceneChange = null;
             }
@@ -387,12 +343,9 @@ public class Pico8Functions : IDisposable
 
         float fadeStep = OptionsFile.Gen_Music_Vol / 1600.0f;
 
-        foreach (List<MusicInst> song in channelMusic)
-        {
-            if (song[curTrack].Track.State == SoundState.Stopped)
-            {
-                if (song.Count > curTrack + 1)
-                {
+        foreach (List<MusicInst> song in channelMusic) {
+            if (song[curTrack].Track.State == SoundState.Stopped) {
+                if (song.Count > curTrack + 1) {
                     curTrack += 1;
                     song[curTrack].Track.IsLooped = song[curTrack].Loop;
                     song[curTrack].Track.Play();
@@ -400,28 +353,22 @@ public class Pico8Functions : IDisposable
                 }
             }
 
-            if (musicTransition.fromSong is null || musicTransition.toSong is null)
-            {
+            if (musicTransition.fromSong is null || musicTransition.toSong is null) {
                 musicTransition = new();
-                if (OptionsFile.Gen_Sound_On && lastMusicCall is not null && song[curTrack].Name == _music.ElementAt(curSoundtrack).Value[(int)lastMusicCall].Tracks[curTrack].name)
-                {
+                if (OptionsFile.Gen_Sound_On && lastMusicCall is not null && song[curTrack].Name == _music.ElementAt(curSoundtrack).Value[(int)lastMusicCall].Tracks[curTrack].name) {
                     song[curTrack].Track.Volume = OptionsFile.Gen_Music_Vol / 100.0f;
                 }
             }
         }
 
-        if (OptionsFile.Gen_Sound_On && musicTransition.fromSong is not null && musicTransition.toSong is not null && musicTransition.fromSong[curTrack].State == SoundState.Playing && musicTransition.toSong[curTrack].State == SoundState.Playing)
-        {
-            if (musicTransition.fromSong[curTrack].Volume > 0.0f)
-            {
+        if (OptionsFile.Gen_Sound_On && musicTransition.fromSong is not null && musicTransition.toSong is not null && musicTransition.fromSong[curTrack].State == SoundState.Playing && musicTransition.toSong[curTrack].State == SoundState.Playing) {
+            if (musicTransition.fromSong[curTrack].Volume > 0.0f) {
                 musicTransition.fromSong[curTrack].Volume -= fadeStep;
             }
-            if (musicTransition.toSong[curTrack].Volume < OptionsFile.Gen_Music_Vol / 100.0f)
-            {
+            if (musicTransition.toSong[curTrack].Volume < OptionsFile.Gen_Music_Vol / 100.0f) {
                 musicTransition.toSong[curTrack].Volume += fadeStep;
             }
-            if (musicTransition.fromSong[curTrack].Volume <= 0.0f && musicTransition.toSong[curTrack].Volume >= OptionsFile.Gen_Music_Vol / 100.0f)
-            {
+            if (musicTransition.fromSong[curTrack].Volume <= 0.0f && musicTransition.toSong[curTrack].Volume >= OptionsFile.Gen_Music_Vol / 100.0f) {
                 musicTransition.fromSong[curTrack].Volume = 0.0f;
                 musicTransition.toSong[curTrack].Volume = OptionsFile.Gen_Music_Vol / 100.0f;
                 musicTransition = new();
@@ -429,31 +376,23 @@ public class Pico8Functions : IDisposable
         }
     }
 
-    private void PlaySound(bool play)
-    {
-        foreach (List<MusicInst> song in channelMusic)
-        {
-            if (song[curTrack].Track.State == SoundState.Paused && play) { song[curTrack].Track.Play(); }
-            else if (song[curTrack].Track.State == SoundState.Playing && !play) { song[curTrack].Track.Pause(); }
+    private void PlaySound(bool play) {
+        foreach (List<MusicInst> song in channelMusic) {
+            if (song[curTrack].Track.State == SoundState.Paused && play) { song[curTrack].Track.Play(); } else if (song[curTrack].Track.State == SoundState.Playing && !play) { song[curTrack].Track.Pause(); }
         }
-        foreach (List<SoundEffectInstance> channel in new List<List<SoundEffectInstance>>([channel0, channel1, channel2, channel3]))
-        {
-            foreach (SoundEffectInstance sfx in channel)
-            {
-                if (sfx.State == SoundState.Paused && play) { sfx.Play(); }
-                else if (sfx.State == SoundState.Playing && !play) { sfx.Pause(); }
+        foreach (List<SoundEffectInstance> channel in new List<List<SoundEffectInstance>>([channel0, channel1, channel2, channel3])) {
+            foreach (SoundEffectInstance sfx in channel) {
+                if (sfx.State == SoundState.Paused && play) { sfx.Play(); } else if (sfx.State == SoundState.Playing && !play) { sfx.Pause(); }
             }
         }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         Pal();
         Palt();
         _cart.Draw();
 
-        if (isPaused)
-        {
+        if (isPaused) {
             Vector2 size = new(Cell.Width, Cell.Height);
 
             int i = (int)Math.Floor(64 - (curMenuItems.Count / 2.0) * 8);
@@ -465,8 +404,7 @@ public class Pico8Functions : IDisposable
 
             Batch.Draw(TextureDictionary["PauseArrow"], new Vector2((xborder + 4) * Cell.Width, (i - 1 + menuSelected * 8) * Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
 
-            for (int j = 0; j < curMenuItems.Count; j++)
-            {
+            for (int j = 0; j < curMenuItems.Count; j++) {
                 int indent = menuSelected == j ? 1 : 0;
                 Print(curMenuItems[j].GetName(), xborder + indent + 12, i, 7);
                 i += 8;
@@ -493,8 +431,7 @@ public class Pico8Functions : IDisposable
     {
         int initDelay = 15;
         int repDelay = 4;
-        if (i != 6 && Btn(i) && (!buttons.Prev[i] || buttons.HeldCount[i] == initDelay || buttons.HeldCount[i] > initDelay && (buttons.HeldCount[i] - initDelay) % repDelay == 0)) { return true; }
-        else if (i == 6 && Btn(i) && !buttons.Prev[6]) { return true; }
+        if (i != 6 && Btn(i) && (!buttons.Prev[i] || buttons.HeldCount[i] == initDelay || buttons.HeldCount[i] > initDelay && (buttons.HeldCount[i] - initDelay) % repDelay == 0)) { return true; } else if (i == 6 && Btn(i) && !buttons.Prev[6]) { return true; }
         return false;
     }
 
@@ -526,10 +463,8 @@ public class Pico8Functions : IDisposable
         int rFlr = (int)Math.Floor(r);
         Color drawCol = PalColors.FindAll(x => x.C0 == Colors[c]).Count > 0 ? PalColors.First(x => x.C0 == Colors[c]).C1 : Colors[c];
 
-        for (int i = xFlr - rFlr; i <= xFlr + rFlr; i++)
-        {
-            for (int j = yFlr - rFlr; j <= yFlr + rFlr; j++)
-            {
+        for (int i = xFlr - rFlr; i <= xFlr + rFlr; i++) {
+            for (int j = yFlr - rFlr; j <= yFlr + rFlr; j++) {
                 // Check if the point 0.36 units into the grid space from the center of the circle is within the circle
                 double offsetX = i < xFlr ? 0.35D : -0.35D;
                 double offsetY = j < yFlr ? 0.35D : -0.35D;
@@ -544,8 +479,7 @@ public class Pico8Functions : IDisposable
                 bool isUpOutsideCircle = Math.Pow(i + offsetX - xFlr, 2) + Math.Pow(j + 1 + offsetY - yFlr, 2) > rFlr * rFlr;
                 bool isDownOutsideCircle = Math.Pow(i + offsetX - xFlr, 2) + Math.Pow(j - 1 + offsetY - yFlr, 2) > rFlr * rFlr;
 
-                if (isCurrentInCircle && (isRightOutsideCircle || isLeftOutsideCircle || isUpOutsideCircle || isDownOutsideCircle))
-                {
+                if (isCurrentInCircle && (isRightOutsideCircle || isLeftOutsideCircle || isUpOutsideCircle || isDownOutsideCircle)) {
                     // Calculate the position and size of the line
                     Vector2 position = new((i - F32.FloorToInt(CameraOffset.x)) * Cell.Width, (j - F32.FloorToInt(CameraOffset.y)) * Cell.Height);
                     Vector2 size = new(Cell.Width, Cell.Height);
@@ -567,18 +501,15 @@ public class Pico8Functions : IDisposable
         int rFlr = (int)Math.Floor(r);
         Color drawCol = PalColors.FindAll(x => x.C0 == Colors[c]).Count > 0 ? PalColors.First(x => x.C0 == Colors[c]).C1 : Colors[c];
 
-        for (int i = xFlr - rFlr; i <= xFlr + rFlr; i++)
-        {
-            for (int j = yFlr - rFlr; j <= yFlr + rFlr; j++)
-            {
+        for (int i = xFlr - rFlr; i <= xFlr + rFlr; i++) {
+            for (int j = yFlr - rFlr; j <= yFlr + rFlr; j++) {
                 // Check if the point 0.36 units into the grid space from the center of the circle is within the circle
                 double offsetX = i < xFlr ? 0.35D : -0.35D;
                 double offsetY = j < yFlr ? 0.35D : -0.35D;
                 double gridCenterX = i + offsetX;
                 double gridCenterY = j + offsetY;
 
-                if (Math.Pow(gridCenterX - xFlr, 2) + Math.Pow(gridCenterY - yFlr, 2) <= rFlr * rFlr)
-                {
+                if (Math.Pow(gridCenterX - xFlr, 2) + Math.Pow(gridCenterY - yFlr, 2) <= rFlr * rFlr) {
                     // Calculate the position and size
                     Vector2 position = new((i - F32.FloorToInt(CameraOffset.x)) * Cell.Width, (j - F32.FloorToInt(CameraOffset.y)) * Cell.Height);
                     Vector2 size = new(Cell.Width, Cell.Height);
@@ -636,8 +567,7 @@ public class Pico8Functions : IDisposable
     }
 
 
-    public static void Load(string fileName)
-    {
+    public static void Load(string fileName) {
 
     }
 
@@ -647,12 +577,9 @@ public class Pico8Functions : IDisposable
         int cwFlr = (int)Math.Floor(celw);
         int chFlr = (int)Math.Floor(celh);
 
-        for (int i = 0; i <= cwFlr; i++)
-        {
-            for (int j = 0; j <= chFlr; j++)
-            {
-                if (flags == 0 || flags == Fget(Mget(celx + i, cely + j)))
-                {
+        for (int i = 0; i <= cwFlr; i++) {
+            for (int j = 0; j <= chFlr; j++) {
+                if (flags == 0 || flags == Fget(Mget(celx + i, cely + j))) {
                     Spr(Mget(i + celx, j + cely), sx + i * 8, sy + j * 8);
                 }
             }
@@ -662,8 +589,7 @@ public class Pico8Functions : IDisposable
 
     public void Memcpy(int destaddr, int sourceaddr, int len) // https://pico-8.fandom.com/wiki/Memcpy - https://pico-8.fandom.com/wiki/Memory
     {
-        if (destaddr == 0x1000 && sourceaddr == 0x2000 && len == 0x1000)
-        {
+        if (destaddr == 0x1000 && sourceaddr == 0x2000 && len == 0x1000) {
             Dispose();
             Color[] secondHalf = Pico8Utils.MapDataToColorArray(this, _cart.MapData.Substring(0, _cart.MapDimensions.x * _cart.MapDimensions.y), 1);
             secondHalf.CopyTo(_sprites, _cart.MapDimensions.x * _cart.MapDimensions.y);
@@ -687,8 +613,7 @@ public class Pico8Functions : IDisposable
     }
 
 
-    public static F32 Mod(F32 x, int m)
-    {
+    public static F32 Mod(F32 x, int m) {
         F32 r = x % m;
         return r < 0 ? r + m : r;
     }
@@ -709,47 +634,34 @@ public class Pico8Functions : IDisposable
         lastMusicCall = n;
         SongInst curSong = _music.ElementAt(OptionsFile.Pcraft_Soundtrack).Value[n];
 
-        if (channelMusic.Count > 0 && channelMusic[0][0].Group == curSong.Group)
-        {
-            foreach (List<MusicInst> item in channelMusic)
-            {
-                if (item[0].Name != curSong.Tracks[0].name)
-                {
-                    foreach (MusicInst sfxInst in item)
-                    {
+        if (channelMusic.Count > 0 && channelMusic[0][0].Group == curSong.Group) {
+            foreach (List<MusicInst> item in channelMusic) {
+                if (item[0].Name != curSong.Tracks[0].name) {
+                    foreach (MusicInst sfxInst in item) {
                         musicTransition.fromSong = [];
                         musicTransition.fromSong.Add(sfxInst.Track);
                     }
-                }
-                else
-                {
-                    foreach (MusicInst sfxInst in item)
-                    {
+                } else {
+                    foreach (MusicInst sfxInst in item) {
                         musicTransition.toSong = [];
                         musicTransition.toSong.Add(sfxInst.Track);
                     }
                 }
             }
-        }
-        else
-        {
+        } else {
             SoundDispose();
 
-            foreach (SongInst song in _music.ElementAt(OptionsFile.Pcraft_Soundtrack).Value)
-            {
-                if (song.Group == curSong.Group)
-                {
+            foreach (SongInst song in _music.ElementAt(OptionsFile.Pcraft_Soundtrack).Value) {
+                if (song.Group == curSong.Group) {
                     List<MusicInst> listOfTracks = [];
-                    foreach ((string name, bool loop) in song.Tracks)
-                    {
+                    foreach ((string name, bool loop) in song.Tracks) {
                         listOfTracks.Add(new(name, MusicDictionary[name].CreateInstance(), loop, song.Group));
                     }
                     channelMusic.Add(listOfTracks);
                 }
             }
 
-            foreach (List<MusicInst> item in channelMusic)
-            {
+            foreach (List<MusicInst> item in channelMusic) {
                 item[0].Track.IsLooped = item[0].Loop;
                 item[0].Track.Play();
                 item[0].Track.Volume = item[0].Name == curSong.Tracks[0].name ? OptionsFile.Gen_Sound_On ? OptionsFile.Gen_Music_Vol / 100.0f : 0 : 0;
@@ -759,19 +671,14 @@ public class Pico8Functions : IDisposable
     }
 
 
-    public void Mute()
-    {
-        foreach (List<MusicInst> song in channelMusic)
-        {
-            foreach (MusicInst track in song)
-            {
+    public void Mute() {
+        foreach (List<MusicInst> song in channelMusic) {
+            foreach (MusicInst track in song) {
                 track.Track.Volume = 0.0f;
             }
         }
-        foreach (List<SoundEffectInstance> channel in new List<List<SoundEffectInstance>>([channel0, channel1, channel2, channel3]))
-        {
-            foreach (SoundEffectInstance sfx in channel)
-            {
+        foreach (List<SoundEffectInstance> channel in new List<List<SoundEffectInstance>>([channel0, channel1, channel2, channel3])) {
+            foreach (SoundEffectInstance sfx in channel) {
                 sfx.Volume = 0.0f;
             }
         }
@@ -829,16 +736,12 @@ public class Pico8Functions : IDisposable
         int charWidth = 4;
         //int charHeight = 5;
 
-        for (int s = 0; s < str.Length; s++)
-        {
+        for (int s = 0; s < str.Length; s++) {
             char letter = str[s];
 
-            for (int i = 0; i < 5; i++)
-            {
-                for (int j = 0; j < 3; j++)
-                {
-                    if (Font.chars[letter][i, j] == 1)
-                    {
+            for (int i = 0; i < 5; i++) {
+                for (int j = 0; j < 3; j++) {
+                    if (Font.chars[letter][i, j] == 1) {
                         int charStartX = (s * charWidth + xFlr + j - F32.FloorToInt(CameraOffset.x)) * Cell.Width;
                         //int charEndX = charStartX + Cell.Width - CameraOffset.x;
                         int charStartY = (yFlr + i - F32.FloorToInt(CameraOffset.y)) * Cell.Height;
@@ -854,19 +757,16 @@ public class Pico8Functions : IDisposable
     }
 
 
-    public void PrintBig(string text, int x, int y, Color color)
-    {
+    public void PrintBig(string text, int x, int y, Color color) {
         Texture2D fontTexture = TextureDictionary["BigFont"];
         const int charWidth = 8;
         const int charHeight = 12;
         const string fontChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
         int charsPerRow = fontTexture.Width / charWidth;
 
-        foreach (char c in text)
-        {
+        foreach (char c in text) {
             int charIndex = fontChars.IndexOf(c);
-            if (charIndex < 0)
-            {
+            if (charIndex < 0) {
                 x += charWidth;
                 continue;
             }
@@ -878,12 +778,9 @@ public class Pico8Functions : IDisposable
             Color[] pixelData = new Color[charWidth * charHeight];
             fontTexture.GetData(0, srcRect, pixelData, 0, pixelData.Length);
 
-            for (int py = 0; py < charHeight; py++)
-            {
-                for (int px = 0; px < charWidth; px++)
-                {
-                    if (pixelData[py * charWidth + px].A > 0)
-                    {
+            for (int py = 0; py < charHeight; py++) {
+                for (int px = 0; px < charWidth; px++) {
+                    if (pixelData[py * charWidth + px].A > 0) {
                         Batch.Draw(fontTexture, new Rectangle((x + px - F32.FloorToInt(CameraOffset.x)) * Cell.Width, (y + py - F32.FloorToInt(CameraOffset.y)) * Cell.Height, Cell.Width, Cell.Height), new Rectangle(srcX + px, srcY + py, 1, 1), color);
                     }
                 }
@@ -1012,8 +909,7 @@ public class Pico8Functions : IDisposable
         int nFlr = (int)Math.Floor(n);
         int channelFlr = (int)Math.Floor(channel);
 
-        List<SoundEffectInstance>? c = channelFlr switch
-        {
+        List<SoundEffectInstance>? c = channelFlr switch {
             0 => channel0,
             1 => channel1,
             2 => channel2,
@@ -1021,10 +917,8 @@ public class Pico8Functions : IDisposable
             _ => throw new ArgumentOutOfRangeException(nameof(channel)),
         };
 
-        if (c is not null)
-        {
-            foreach (SoundEffectInstance sfxInstance in c)
-            {
+        if (c is not null) {
+            foreach (SoundEffectInstance sfxInstance in c) {
                 sfxInstance.Dispose();
             }
 
@@ -1034,9 +928,7 @@ public class Pico8Functions : IDisposable
 
             instance.Play();
             instance.Volume = OptionsFile.Gen_Sound_On ? OptionsFile.Gen_Sfx_Vol / 100.0f : 0;
-        }
-        else
-        {
+        } else {
             return;
         }
     }
@@ -1055,14 +947,12 @@ public class Pico8Functions : IDisposable
         int xFlr = (int)Math.Floor(x);
         int yFlr = (int)Math.Floor(y);
 
-        if (xFlr < 0 || yFlr < 0 || xFlr > 127 || yFlr > 127)
-        {
+        if (xFlr < 0 || yFlr < 0 || xFlr > 127 || yFlr > 127) {
             return 0;
         }
 
         Color col = _sprites[xFlr + yFlr * 128];
-        if (Colors.Contains(col))
-        {
+        if (Colors.Contains(col)) {
             return Colors.IndexOf(col);
         }
         return 0;
@@ -1081,8 +971,7 @@ public class Pico8Functions : IDisposable
         int yFlr = (int)Math.Floor(y);
         int colFlr = (int)Math.Floor(col);
 
-        if (xFlr < 0 || yFlr < 0 || xFlr > 127 || yFlr > 127)
-        {
+        if (xFlr < 0 || yFlr < 0 || xFlr > 127 || yFlr > 127) {
             _sprites[xFlr + yFlr * 128] = Colors[colFlr];
         }
     }
@@ -1102,15 +991,13 @@ public class Pico8Functions : IDisposable
         int spriteY = spriteNumberFlr / 16 * spriteHeight;
 
         List<int> cacheList = [spriteNumberFlr];
-        for (int i = 0; i < PalColors.Count; i++)
-        {
+        for (int i = 0; i < PalColors.Count; i++) {
             cacheList.Add((int)PalColors[i].C0.PackedValue);
             cacheList.Add((int)PalColors[i].C1.PackedValue);
             cacheList.Add(PalColors[i].Trans ? 0 : 1);
         }
         int[] cache = cacheList.ToArray();
-        if (!spriteTextures.TryGetValue(cache, out Texture2D? texture))
-        {
+        if (!spriteTextures.TryGetValue(cache, out Texture2D? texture)) {
             texture = Pico8Utils.CreateTextureFromSpriteData(this, _sprites, spriteX, spriteY, spriteWidth * wFlr, spriteHeight * hFlr);
             spriteTextures[cache] = texture;
         }
@@ -1140,15 +1027,13 @@ public class Pico8Functions : IDisposable
         int spriteNumberFlr = sxFlr * 100 + syFlr * 100 + swFlr * 100 + shFlr * 100;
 
         List<int> cacheList = [spriteNumberFlr];
-        for (int i = 0; i < PalColors.Count; i++)
-        {
+        for (int i = 0; i < PalColors.Count; i++) {
             cacheList.Add((int)PalColors[i].C0.PackedValue);
             cacheList.Add((int)PalColors[i].C1.PackedValue);
             cacheList.Add(PalColors[i].Trans ? 0 : 1);
         }
         int[] cache = cacheList.ToArray();
-        if (!spriteTextures.TryGetValue(cache, out Texture2D? texture))
-        {
+        if (!spriteTextures.TryGetValue(cache, out Texture2D? texture)) {
             texture = Pico8Utils.CreateTextureFromSpriteData(this, _sprites, sxFlr, syFlr, swFlr, shFlr);
             spriteTextures[cache] = texture;
         }
@@ -1161,57 +1046,45 @@ public class Pico8Functions : IDisposable
     }
 
 
-    public void Dispose()
-    {
-        foreach (Texture2D texture in spriteTextures.Values)
-        {
+    public void Dispose() {
+        foreach (Texture2D texture in spriteTextures.Values) {
             texture.Dispose();
         }
         spriteTextures.Clear();
     }
 
 
-    public void SoundDispose()
-    {
-        if (channelMusic is not null)
-        {
-            foreach (List<MusicInst> songList in channelMusic)
-            {
-                foreach (MusicInst song in songList)
-                {
+    public void SoundDispose() {
+        if (channelMusic is not null) {
+            foreach (List<MusicInst> songList in channelMusic) {
+                foreach (MusicInst song in songList) {
                     song.Track.Dispose();
                 }
             }
             channelMusic = [];
         }
 
-        for (int i = 0; i < 4; i++)
-        {
-            List<SoundEffectInstance>? c = i switch
-            {
+        for (int i = 0; i < 4; i++) {
+            List<SoundEffectInstance>? c = i switch {
                 0 => channel0,
                 1 => channel1,
                 2 => channel2,
                 3 => channel3,
                 _ => throw new ArgumentOutOfRangeException(nameof(i)),
             };
-            if (c is not null)
-            {
-                foreach (SoundEffectInstance sfxInstance in c)
-                {
+            if (c is not null) {
+                foreach (SoundEffectInstance sfxInstance in c) {
                     sfxInstance.Dispose();
                 }
             }
         }
     }
 
-    public void UpdateViewport()
-    {
+    public void UpdateViewport() {
         double windowWidth = Window.ClientBounds.Width;
         double windowHeight = Window.ClientBounds.Height;
 
-        if (!Graphics.IsFullScreen)
-        {
+        if (!Graphics.IsFullScreen) {
             windowWidth /= Resolution.w;
             windowHeight /= Resolution.h;
             windowWidth *= _cart.Resolution.w;

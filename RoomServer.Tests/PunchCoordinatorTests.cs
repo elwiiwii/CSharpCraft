@@ -9,8 +9,7 @@ namespace RoomServer.Tests;
 /// The mediator's decision about who to introduce. LiteNetLib has no punch server, so this is the
 /// piece that stands in for one: first peer on a token becomes the host, everyone else meets it.
 /// </summary>
-public sealed class PunchCoordinatorTests
-{
+public sealed class PunchCoordinatorTests {
     private const int Capacity = 4;
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(10);
     private static readonly DateTimeOffset Start = new(2026, 9, 16, 12, 0, 0, TimeSpan.Zero);
@@ -35,8 +34,7 @@ public sealed class PunchCoordinatorTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Constructor_Throws_WhenCapacityIsNotPositive(int capacity)
-    {
+    public void Constructor_Throws_WhenCapacityIsNotPositive(int capacity) {
         var act = () => new PunchCoordinator(capacity, Ttl);
 
         act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("capacity");
@@ -45,8 +43,7 @@ public sealed class PunchCoordinatorTests
     [Theory]
     [InlineData(0)]
     [InlineData(-600)]
-    public void Constructor_Throws_WhenTimeToLiveIsNotPositive(int seconds)
-    {
+    public void Constructor_Throws_WhenTimeToLiveIsNotPositive(int seconds) {
         var act = () => new PunchCoordinator(Capacity, TimeSpan.FromSeconds(seconds));
 
         act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeToLive");
@@ -59,8 +56,7 @@ public sealed class PunchCoordinatorTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Plan_RegistersTheFirstPeerAsHost_WithoutIntroducingAnyone()
-    {
+    public void Plan_RegistersTheFirstPeerAsHost_WithoutIntroducingAnyone() {
         PunchCoordinator sut = Coordinator();
 
         PunchPlan plan = sut.Plan("abc123", Internal(1000), External(2000), Start);
@@ -72,8 +68,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_IntroducesALaterPeer_ToTheFirstPeer()
-    {
+    public void Plan_IntroducesALaterPeer_ToTheFirstPeer() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("abc123", Internal(1000), External(2000), Start);
 
@@ -85,8 +80,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_KeepsTheOriginalHost_ForEveryFurtherPeer()
-    {
+    public void Plan_KeepsTheOriginalHost_ForEveryFurtherPeer() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("abc123", Internal(1000), External(2000), Start);
         sut.Plan("abc123", Internal(1001), External(2001), Start);
@@ -98,8 +92,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_DoesNotIntroduceTheHost_ToItself()
-    {
+    public void Plan_DoesNotIntroduceTheHost_ToItself() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("abc123", Internal(1000), External(2000), Start);
 
@@ -110,8 +103,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_TreatsTheSameExternalOnly_AsADifferentPeer()
-    {
+    public void Plan_TreatsTheSameExternalOnly_AsADifferentPeer() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("abc123", Internal(1000), External(2000), Start);
 
@@ -122,8 +114,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_KeepsTokensApart()
-    {
+    public void Plan_KeepsTokensApart() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("abc123", Internal(1000), External(2000), Start);
 
@@ -140,8 +131,7 @@ public sealed class PunchCoordinatorTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Plan_HandsTheTokenToANewPeer_WhenThePreviousHostWentQuiet()
-    {
+    public void Plan_HandsTheTokenToANewPeer_WhenThePreviousHostWentQuiet() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("abc123", Internal(1000), External(2000), Start);
 
@@ -153,8 +143,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_RefusesANewToken_WhenTheTableIsFull()
-    {
+    public void Plan_RefusesANewToken_WhenTheTableIsFull() {
         PunchCoordinator sut = Coordinator();
         for (int i = 0; i < Capacity; i++)
             sut.Plan($"token{i}", Internal(1000 + i), External(2000 + i), Start).ShouldIntroduce.Should().BeFalse();
@@ -166,8 +155,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_StillServesAKnownToken_WhenTheTableIsFull()
-    {
+    public void Plan_StillServesAKnownToken_WhenTheTableIsFull() {
         PunchCoordinator sut = Coordinator();
         for (int i = 0; i < Capacity; i++)
             sut.Plan($"token{i}", Internal(1000 + i), External(2000 + i), Start);
@@ -179,8 +167,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_FreesACapacitySlot_OnceTheSweepDropsAQuietHost()
-    {
+    public void Plan_FreesACapacitySlot_OnceTheSweepDropsAQuietHost() {
         PunchCoordinator sut = Coordinator();
         for (int i = 0; i < Capacity; i++)
             sut.Plan($"token{i}", Internal(1000 + i), External(2000 + i), Start);
@@ -198,8 +185,7 @@ public sealed class PunchCoordinatorTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Prune_ReturnsZero_WhenEveryHostIsFresh()
-    {
+    public void Prune_ReturnsZero_WhenEveryHostIsFresh() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("abc123", Internal(1000), External(2000), Start);
 
@@ -208,8 +194,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Prune_RemovesOnlyTheQuietHosts()
-    {
+    public void Prune_RemovesOnlyTheQuietHosts() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("quiet", Internal(1000), External(2000), Start);
         sut.Plan("chatty", Internal(1001), External(2001), Start + TimeSpan.FromMinutes(9));
@@ -219,8 +204,7 @@ public sealed class PunchCoordinatorTests
     }
 
     [Fact]
-    public void Plan_ExtendsTheLease_SoATokenSurvivesOnActivityAlone()
-    {
+    public void Plan_ExtendsTheLease_SoATokenSurvivesOnActivityAlone() {
         PunchCoordinator sut = Coordinator();
         sut.Plan("abc123", Internal(1000), External(2000), Start);
 

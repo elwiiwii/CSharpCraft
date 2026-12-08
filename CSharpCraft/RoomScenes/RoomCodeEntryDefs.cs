@@ -3,8 +3,7 @@ using PSharp8.Graphics;
 
 namespace CSharpCraft.RoomScenes;
 
-internal static class RoomCodeEntryDefs
-{
+internal static class RoomCodeEntryDefs {
     internal const int HeaderArrowX = 68;
     internal const int HeaderArrowY = 14;
     internal const int HeaderIconX = 63;

@@ -4,12 +4,10 @@ using Microsoft.Xna.Framework.Input;
 
 namespace CSharpCraft.Pico8;
 
-public static class Pico8Utils
-{
-    public static Color[] ImageToColorArray(Pico8Functions p8, string filename)
-    {
+public static class Pico8Utils {
+    public static Color[] ImageToColorArray(Pico8Functions p8, string filename) {
         Texture2D texture = p8.TextureDictionary[filename];
-        
+
         if (texture is null)
             throw new ArgumentNullException(nameof(filename));
 
@@ -26,11 +24,9 @@ public static class Pico8Utils
         return colorArray;
     }
 
-    public static Color[] DataToColorArray(Pico8Functions p8, string s, int n)
-    {
+    public static Color[] DataToColorArray(Pico8Functions p8, string s, int n) {
         Color[] val = new Color[s.Length / n];
-        for (int i = 0; i < s.Length / n; i++)
-        {
+        for (int i = 0; i < s.Length / n; i++) {
             int index = Convert.ToInt32($"0x{s.Substring(i * n, n)}", 16);
             val[i] = p8.Colors[index % 16];
         }
@@ -38,15 +34,12 @@ public static class Pico8Utils
         return val;
     }
 
-    public static Color[] MapDataToColorArray(Pico8Functions p8, string s, int n)
-    {
+    public static Color[] MapDataToColorArray(Pico8Functions p8, string s, int n) {
         Color[] val = new Color[s.Length / n];
-        for (int i = 0; i < s.Length / n; i++)
-        {
+        for (int i = 0; i < s.Length / n; i++) {
             char[] chunk = s.Substring(i * n, n).ToCharArray();
             int index = 0;
-            for (int j = 0; j < n; j++)
-            {
+            for (int j = 0; j < n; j++) {
                 index += (chunk[j] - 35) * 91 * (n - j);
             }
             val[i] = p8.Colors[index % 16];
@@ -56,22 +49,18 @@ public static class Pico8Utils
     }
 
 
-    public static int[] DataToArray(string s, int n)
-    {
+    public static int[] DataToArray(string s, int n) {
         int[] val = new int[s.Length / n];
-        for (int i = 0; i < s.Length / n; i++)
-        {
+        for (int i = 0; i < s.Length / n; i++) {
             val[i] = Convert.ToInt32($"0x{s.Substring(i * n, n)}", 16);
         }
 
         return val;
     }
 
-    public static int[] MapDataToArray(string s)
-    {
+    public static int[] MapDataToArray(string s) {
         int[] val = new int[s.Length / 2];
-        for (int i = 0; i < s.Length / 2; i++)
-        {
+        for (int i = 0; i < s.Length / 2; i++) {
             char[] chunk = s.Substring(i * 2, 2).ToCharArray();
             int sprNum = (chunk[0] - 35) * 91 + chunk[1] - 35;
             val[i] = sprNum;
@@ -79,8 +68,7 @@ public static class Pico8Utils
         return val;
     }
 
-    public static string MapFlip(string s)
-    {
+    public static string MapFlip(string s) {
         return string.Concat(
             Enumerable.Range(0, (int)Math.Ceiling(s.Length / 2.0))
                 .Select(i => new string(s
@@ -91,8 +79,7 @@ public static class Pico8Utils
         );
     }
 
-    public static Color HexToColor(string hex)
-    {
+    public static Color HexToColor(string hex) {
         hex = hex.TrimStart('#');
         byte r = Convert.ToByte(hex.Substring(0, 2), 16);
         byte g = Convert.ToByte(hex.Substring(2, 2), 16);
@@ -100,21 +87,16 @@ public static class Pico8Utils
         return new Color(r, g, b);
     }
 
-    public static Texture2D CreateTextureFromSpriteData(Pico8Functions p8, Color[] spriteData, int spriteX, int spriteY, int spriteWidth, int spriteHeight)
-    {
+    public static Texture2D CreateTextureFromSpriteData(Pico8Functions p8, Color[] spriteData, int spriteX, int spriteY, int spriteWidth, int spriteHeight) {
         Texture2D texture = new(p8.GraphicsDevice, spriteWidth, spriteHeight);
 
         Color[] colorData = new Color[spriteWidth * spriteHeight];
 
-        for (int i = spriteX + spriteY * 128, j = 0; j < spriteWidth * spriteHeight; i++, j++)
-        {
+        for (int i = spriteX + spriteY * 128, j = 0; j < spriteWidth * spriteHeight; i++, j++) {
             Color col = p8.PalColors.FindAll(x => x.C0 == spriteData[i]).Count > 0 ? p8.PalColors.First(x => x.C0 == spriteData[i]).C1 : spriteData[i];
-            if (p8.PalColors.FindAll(x => x.C0 == spriteData[i]).Count > 0 && p8.PalColors.First(x => x.C0 == spriteData[i]).Trans == false)
-            {
+            if (p8.PalColors.FindAll(x => x.C0 == spriteData[i]).Count > 0 && p8.PalColors.First(x => x.C0 == spriteData[i]).Trans == false) {
                 colorData[j] = p8.PalColors.First(x => x.C0 == spriteData[i]).C1;
-            }
-            else if (p8.PalColors.FindAll(x => x.C0 == spriteData[i]).Count <= 0)
-            {
+            } else if (p8.PalColors.FindAll(x => x.C0 == spriteData[i]).Count <= 0) {
                 colorData[j] = spriteData[i];
             }
 
@@ -126,27 +108,20 @@ public static class Pico8Utils
         return texture;
     }
 
-    public static bool IsBindingDown(int device, string bind)
-    {
+    public static bool IsBindingDown(int device, string bind) {
         KeyboardState Kbm_state = Keyboard.GetState();
         GamePadState con_state = GamePad.GetState(PlayerIndex.One);
 
-        if (device == 0)
-        {
-            if (Enum.TryParse(bind, out Keys key))
-            {
+        if (device == 0) {
+            if (Enum.TryParse(bind, out Keys key)) {
                 return Kbm_state.IsKeyDown(key);
             }
 
-            if (IsMouseButton(bind))
-            {
+            if (IsMouseButton(bind)) {
                 return true;
             }
-        }
-        else
-        {
-            if (Enum.TryParse(bind, out Buttons button))
-            {
+        } else {
+            if (Enum.TryParse(bind, out Buttons button)) {
                 return con_state.IsButtonDown(button);
             }
         }
@@ -155,12 +130,10 @@ public static class Pico8Utils
     }
 
 
-    private static bool IsMouseButton(string bind)
-    {
+    private static bool IsMouseButton(string bind) {
         MouseState mouse_state = Mouse.GetState();
 
-        return bind switch
-        {
+        return bind switch {
             "LeftButton" => mouse_state.LeftButton == ButtonState.Pressed,
             "RightButton" => mouse_state.RightButton == ButtonState.Pressed,
             "MiddleButton" => mouse_state.MiddleButton == ButtonState.Pressed,
@@ -173,8 +146,7 @@ public static class Pico8Utils
 
     public static bool Ptn(Pico8Functions p8, int i, int p = 0) // https://pico-8.fandom.com/wiki/Btn
     {
-        return i switch
-        {
+        return i switch {
             0 => IsBindingDown(0, p8.OptionsFile.Kbm_Left.Bind1) ||
                  IsBindingDown(0, p8.OptionsFile.Kbm_Left.Bind2) ||
                  IsBindingDown(1, p8.OptionsFile.Con_Left.Bind1) ||

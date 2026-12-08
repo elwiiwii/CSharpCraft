@@ -1,7 +1,6 @@
 ﻿namespace CSharpCraft;
 
-public class KeyNames
-{
+public class KeyNames {
     public static readonly Dictionary<string, string> keyNames = new()
     {
         { "LeftButton", "l click" },

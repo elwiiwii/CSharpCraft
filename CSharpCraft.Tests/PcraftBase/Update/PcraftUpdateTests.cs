@@ -12,20 +12,17 @@ using Xunit;
 namespace CSharpCraft.Tests.PcraftBase.Update;
 
 [Collection("Fna")]
-public sealed class PcraftUpdateTests(FnaFixture fixture) : IDisposable
-{
+public sealed class PcraftUpdateTests(FnaFixture fixture) : IDisposable {
     private TempMusicDirectory? _musicDir;
     private string? _sfxDir;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _musicDir?.Dispose();
         if (_sfxDir is not null && Directory.Exists(_sfxDir))
             Directory.Delete(_sfxDir, recursive: true);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -37,8 +34,7 @@ public sealed class PcraftUpdateTests(FnaFixture fixture) : IDisposable
         public IReadOnlyList<SfxPack> Sfx => [new SfxPack("test", "pcraft_og_")];
     }
 
-    private GameOrchestrator BuildOrchestrator(IInputManager? input = null)
-    {
+    private GameOrchestrator BuildOrchestrator(IInputManager? input = null) {
         _musicDir = FnaFixture.CreateTempMusicDirectory(
             "s0.ogg", "s1.ogg", "s2.ogg", "s3.ogg", "s4.ogg");
         _sfxDir = FnaFixture.CreateTempSfxDirectory(
@@ -75,14 +71,12 @@ public sealed class PcraftUpdateTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SkipsGameLogic_WhenMenuActive()
-    {
+    public void Update_SkipsGameLogic_WhenMenuActive() {
         // if curmenu → MenuUpdater returns true → PlayerActionUpdater never runs
         // Verifiable: level.Time does NOT advance (time advance is in PlayerActionUpdater)
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Life = F32.FromInt(100),
             CurMenu = PcraftData.DeathMenu   // splash menu: spr=128 → MenuUpdater returns true
         };
@@ -102,13 +96,11 @@ public sealed class PcraftUpdateTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AdvancesTime_WhenNoMenuActive()
-    {
+    public void Update_AdvancesTime_WhenNoMenuActive() {
         // CurMenu=null → full pipeline → PlayerActionUpdater advances time by 1/30
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Life = F32.FromInt(100)
         };
         Level level = new(0, 0, 64, 64, LevelTheme.Surface);
@@ -127,15 +119,13 @@ public sealed class PcraftUpdateTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SetsLrot_WhenLeftButtonPressed()
-    {
+    public void Update_SetsLrot_WhenLeftButtonPressed() {
         // btn(0) pressed → dx=-1; GetInvLen normalises; GetRot(-1,0) → lrot ≈ 0.5
         FakeInputManager fakeInput = new();
         fakeInput.SetBtn(0, true);
         using GameOrchestrator orch = BuildOrchestrator(fakeInput);
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Life = F32.FromInt(100)
         };
         Level level = new(0, 0, 64, 64, LevelTheme.Surface);
@@ -149,15 +139,13 @@ public sealed class PcraftUpdateTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_IncrementsPanim_WhenMoving()
-    {
+    public void Update_IncrementsPanim_WhenMoving() {
         // btn(1) pressed → dx=1, abs(dx)>0 → panim += 1/33
         FakeInputManager fakeInput = new();
         fakeInput.SetBtn(1, true);
         using GameOrchestrator orch = BuildOrchestrator(fakeInput);
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Life = F32.FromInt(100)
         };
         Level level = new(0, 0, 64, 64, LevelTheme.Surface);
@@ -171,13 +159,11 @@ public sealed class PcraftUpdateTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_ResetsPanim_WhenNotMoving()
-    {
+    public void Update_ResetsPanim_WhenNotMoving() {
         // no direction buttons → dx=dy=0 → panim = 0
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Life = F32.FromInt(100),
             Panim = F32.FromInt(5)
         };

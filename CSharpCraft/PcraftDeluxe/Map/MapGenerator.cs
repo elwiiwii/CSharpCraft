@@ -2,12 +2,10 @@ using CSharpCraft.PcraftBase.Data;
 
 namespace CSharpCraft.PcraftDeluxe.Map;
 
-internal static class MapGenerator
-{
+internal static class MapGenerator {
     private static readonly F32 Half = F32.FromDouble(0.5);
 
-    internal static TileId[,] CreateMapStep(int sx, int sy, TileId a, TileId b, TileId c, TileId d, TileId e)
-    {
+    internal static TileId[,] CreateMapStep(int sx, int sy, TileId a, TileId b, TileId c, TileId d, TileId e) {
         F32[,] cur = DeluxeServices.Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.2), sx);
         F32[,] cur2 = DeluxeServices.Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.4), 8);
         F32[,] cur3 = DeluxeServices.Noise(sx, sy, F32.FromDouble(0.9), F32.FromDouble(0.3), 8);
@@ -15,10 +13,8 @@ internal static class MapGenerator
 
         TileId[,] result = new TileId[sx + 1, sy + 1];
 
-        for (int i = 0; i <= sx; i++)
-        {
-            for (int j = 0; j <= sy; j++)
-            {
+        for (int i = 0; i <= sx; i++) {
+            for (int j = 0; j <= sy; j++) {
                 F32 v = F32.Abs(cur[i, j] - cur2[i, j]);
                 F32 v2 = F32.Abs(cur[i, j] - cur3[i, j]);
                 F32 v3 = F32.Abs(cur[i, j] - cur4[i, j]);

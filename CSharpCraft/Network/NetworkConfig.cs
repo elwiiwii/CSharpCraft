@@ -2,8 +2,7 @@ using RoomNet;
 
 namespace CSharpCraft.Network;
 
-internal static class NetworkConfig
-{
+internal static class NetworkConfig {
     internal const int DefaultHostPort = 47777;
     internal const int DefaultMaxPlayers = 8;
     internal const int RoomCodeLength = 6;

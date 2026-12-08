@@ -3,8 +3,7 @@ using PSharp8.Graphics;
 
 namespace CSharpCraft.MenuShared;
 
-internal static class MenuPalette
-{
+internal static class MenuPalette {
     internal const int WhiteIndex = 7;
     internal const float HoverStep = 1f / 12f;
     internal const float HoverRadius = 4f;

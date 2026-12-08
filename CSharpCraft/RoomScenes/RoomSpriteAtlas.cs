@@ -3,8 +3,7 @@ using PSharp8.Graphics;
 
 namespace CSharpCraft.RoomScenes;
 
-internal static class RoomSpriteAtlas
-{
+internal static class RoomSpriteAtlas {
     // --------------------------------------------------------------------------
     #region Level 1 - public room browser
     // --------------------------------------------------------------------------

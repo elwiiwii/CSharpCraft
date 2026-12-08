@@ -6,15 +6,12 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Crafting;
 
-public sealed class CraftingSystemTests
-{
-    private static StackableItem Stack(ItemDef type, int count)
-    {
+public sealed class CraftingSystemTests {
+    private static StackableItem Stack(ItemDef type, int count) {
         return new(type, count);
     }
 
-    private static Recipe MakeRecipe(ItemDef result, int? count, int? power, params (ItemDef type, int qty)[] reqs)
-    {
+    private static Recipe MakeRecipe(ItemDef result, int? count, int? power, params (ItemDef type, int qty)[] reqs) {
         List<StackableItem> req = new(reqs.Length);
         foreach ((ItemDef? t, int q) in reqs)
             req.Add(new StackableItem(t, q));
@@ -31,8 +28,7 @@ public sealed class CraftingSystemTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CanCraft_ReturnsTrue_WhenAllIngredientsPresent()
-    {
+    public void CanCraft_ReturnsTrue_WhenAllIngredientsPresent() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 5)];
         Recipe recipe = MakeRecipe(PcraftData.Haxe, count: 1, power: null, (PcraftData.Wood, 5));
 
@@ -40,8 +36,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void CanCraft_ReturnsFalse_WhenIngredientMissing()
-    {
+    public void CanCraft_ReturnsFalse_WhenIngredientMissing() {
         List<InventorySlot> invent = [];
         Recipe recipe = MakeRecipe(PcraftData.Haxe, count: 1, power: null, (PcraftData.Wood, 5));
 
@@ -49,8 +44,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void CanCraft_ReturnsFalse_WhenNotEnoughCount()
-    {
+    public void CanCraft_ReturnsFalse_WhenNotEnoughCount() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 3)];
         Recipe recipe = MakeRecipe(PcraftData.Haxe, count: 1, power: null, (PcraftData.Wood, 5));
 
@@ -58,8 +52,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void CanCraft_ReturnsTrue_WhenPlayerHasMoreThanRequired()
-    {
+    public void CanCraft_ReturnsTrue_WhenPlayerHasMoreThanRequired() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 10)];
         Recipe recipe = MakeRecipe(PcraftData.Haxe, count: 1, power: null, (PcraftData.Wood, 5));
 
@@ -67,8 +60,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void CanCraft_ReturnsFalse_WhenOneOfMultipleIngredientsMissing()
-    {
+    public void CanCraft_ReturnsFalse_WhenOneOfMultipleIngredientsMissing() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 5)];
         Recipe recipe = MakeRecipe(PcraftData.Workbench, count: null, power: null,
             (PcraftData.Wood, 5), (PcraftData.Stone, 10));
@@ -77,8 +69,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void CanCraft_ReturnsTrue_WhenAllMultipleIngredientsPresent()
-    {
+    public void CanCraft_ReturnsTrue_WhenAllMultipleIngredientsPresent() {
         List<InventorySlot> invent =
         [
             Stack(PcraftData.Wood,  15),
@@ -91,8 +82,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void CanCraft_ReturnsTrue_WhenRecipeHasNoIngredients()
-    {
+    public void CanCraft_ReturnsTrue_WhenRecipeHasNoIngredients() {
         List<InventorySlot> invent = [];
         Recipe recipe = new(new StackableItem(PcraftData.Wood, 1), []);
 
@@ -105,8 +95,7 @@ public sealed class CraftingSystemTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Craft_RemovesIngredients_FromInventory()
-    {
+    public void Craft_RemovesIngredients_FromInventory() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 5)];
         Recipe recipe = MakeRecipe(PcraftData.Haxe, count: 1, power: null, (PcraftData.Wood, 5));
 
@@ -116,8 +105,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void Craft_RemovesExactCount_LeavingRemainder()
-    {
+    public void Craft_RemovesExactCount_LeavingRemainder() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 10)];
         Recipe recipe = MakeRecipe(PcraftData.Haxe, count: 1, power: null, (PcraftData.Wood, 5));
 
@@ -128,8 +116,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void Craft_AddsResult_AtEndOfInventory()
-    {
+    public void Craft_AddsResult_AtEndOfInventory() {
         List<InventorySlot> invent =
         [
             Stack(PcraftData.Stone, 10),
@@ -143,8 +130,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void Craft_ProducesStackableItem_WhenCountIsSet()
-    {
+    public void Craft_ProducesStackableItem_WhenCountIsSet() {
         List<InventorySlot> invent = [Stack(PcraftData.Sand, 10)];
         Recipe recipe = MakeRecipe(PcraftData.Glass, count: 3, power: null, (PcraftData.Sand, 3));
 
@@ -155,8 +141,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void Craft_ProducesUnstackableItem_WhenCountAndPowerAreNull()
-    {
+    public void Craft_ProducesUnstackableItem_WhenCountAndPowerAreNull() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 15)];
         Recipe recipe = MakeRecipe(PcraftData.Workbench, count: null, power: null, (PcraftData.Wood, 15));
 
@@ -167,8 +152,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void Craft_ProducesToolItem_WhenPowerIsSet()
-    {
+    public void Craft_ProducesToolItem_WhenPowerIsSet() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 5)];
         Recipe recipe = MakeRecipe(PcraftData.Haxe, count: 1, power: 1, (PcraftData.Wood, 5));
 
@@ -179,8 +163,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void Craft_ProducesStackableItem_WhenCountIsSetAndPowerIsNull()
-    {
+    public void Craft_ProducesStackableItem_WhenCountIsSetAndPowerIsNull() {
         List<InventorySlot> invent = [Stack(PcraftData.Wood, 15)];
         Recipe recipe = MakeRecipe(PcraftData.Workbench, count: 1, power: null, (PcraftData.Wood, 15));
 
@@ -191,8 +174,7 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
-    public void Craft_RemovesMultipleIngredients_AndAddsResult()
-    {
+    public void Craft_RemovesMultipleIngredients_AndAddsResult() {
         List<InventorySlot> invent =
         [
             Stack(PcraftData.Wood,  15),

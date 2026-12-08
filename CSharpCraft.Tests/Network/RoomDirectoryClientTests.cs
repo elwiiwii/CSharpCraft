@@ -18,14 +18,12 @@ namespace CSharpCraft.Tests.Network;
 /// publishes is a room another game can see, and that withdrawing really unlists it. Fake-driven tests
 /// cover the surrounding behaviour; this covers the wire.
 /// </remarks>
-public sealed class RoomDirectoryClientTests : IDisposable
-{
+public sealed class RoomDirectoryClientTests : IDisposable {
     private const int TimeoutMs = 5000;
 
     private readonly List<IDisposable> _owned = [];
 
-    public void Dispose()
-    {
+    public void Dispose() {
         foreach (IDisposable owned in _owned) owned.Dispose();
     }
 
@@ -33,8 +31,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
     #region Helpers
     // --------------------------------------------------------------------------
 
-    private RoomServerHost StartServer(int roomCapacity = RoomServerOptions.DefaultRoomCapacity)
-    {
+    private RoomServerHost StartServer(int roomCapacity = RoomServerOptions.DefaultRoomCapacity) {
         RoomServerHost server = new(new RoomServerOptions(Port: 0, RoomCapacity: roomCapacity));
         _owned.Add(server);
 
@@ -42,8 +39,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
         return server;
     }
 
-    private RoomDirectoryClient NewClient(RoomServerHost server)
-    {
+    private RoomDirectoryClient NewClient(RoomServerHost server) {
         RoomDirectoryClient client = new("127.0.0.1", server.Port);
         _owned.Add(client);
         return client;
@@ -55,11 +51,9 @@ public sealed class RoomDirectoryClientTests : IDisposable
 
     /// <summary>Pumps the server and every client until the condition holds or the timeout elapses.</summary>
     private static bool PumpUntil(
-        Func<bool> condition, RoomServerHost server, params RoomDirectoryClient[] clients)
-    {
+        Func<bool> condition, RoomServerHost server, params RoomDirectoryClient[] clients) {
         Stopwatch stopwatch = Stopwatch.StartNew();
-        while (!condition())
-        {
+        while (!condition()) {
             if (stopwatch.ElapsedMilliseconds >= TimeoutMs) return false;
 
             server.Poll();
@@ -71,8 +65,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
     }
 
     /// <summary>A loopback port that nothing is listening on, for the unreachable-server cases.</summary>
-    private static int ClosedPort()
-    {
+    private static int ClosedPort() {
         using UdpClient probe = new(new IPEndPoint(IPAddress.Loopback, 0));
         return ((IPEndPoint)probe.Client.LocalEndPoint!).Port;
     }
@@ -83,8 +76,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Publish_AddsTheRoomToTheDirectory()
-    {
+    public void Publish_AddsTheRoomToTheDirectory() {
         RoomServerHost server = StartServer();
         RoomDirectoryClient host = NewClient(server);
 
@@ -94,8 +86,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
     }
 
     [Fact]
-    public void Publish_IsRefused_WhenTheDirectoryIsFull()
-    {
+    public void Publish_IsRefused_WhenTheDirectoryIsFull() {
         RoomServerHost server = StartServer(roomCapacity: 1);
         RoomDirectoryClient first = NewClient(server);
         RoomDirectoryClient second = NewClient(server);
@@ -111,8 +102,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
     }
 
     [Fact]
-    public void Withdraw_RemovesTheRoomFromTheDirectory()
-    {
+    public void Withdraw_RemovesTheRoomFromTheDirectory() {
         RoomServerHost server = StartServer();
         RoomDirectoryClient host = NewClient(server);
 
@@ -131,8 +121,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void RequestListings_ReturnsTheRoomsOtherGamesHavePublished()
-    {
+    public void RequestListings_ReturnsTheRoomsOtherGamesHavePublished() {
         RoomServerHost server = StartServer();
         RoomDirectoryClient host = NewClient(server);
         RoomDirectoryClient browser = NewClient(server);
@@ -154,8 +143,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
     }
 
     [Fact]
-    public void RequestListings_StopsReturningARoomOnceItIsWithdrawn()
-    {
+    public void RequestListings_StopsReturningARoomOnceItIsWithdrawn() {
         RoomServerHost server = StartServer();
         RoomDirectoryClient host = NewClient(server);
         RoomDirectoryClient browser = NewClient(server);
@@ -178,15 +166,13 @@ public sealed class RoomDirectoryClientTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Status_IsNotConfigured_WhenThereIsNoServerAddress()
-    {
+    public void Status_IsNotConfigured_WhenThereIsNoServerAddress() {
         using RoomDirectoryClient client = new(host: null, port: 0);
 
         client.Status.Should().Be(RoomDirectoryStatus.NotConfigured);
 
         // Not configured means quietly useless, not broken: asking must not throw or open a socket.
-        var act = () =>
-        {
+        var act = () => {
             client.RequestListings();
             client.Publish(Room());
             client.Withdraw();
@@ -198,8 +184,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
     }
 
     [Fact]
-    public void Status_BecomesFailed_WhenNothingAnswers()
-    {
+    public void Status_BecomesFailed_WhenNothingAnswers() {
         using RoomDirectoryClient client = new("127.0.0.1", ClosedPort());
 
         client.RequestListings();
@@ -207,8 +192,7 @@ public sealed class RoomDirectoryClientTests : IDisposable
         // The link is attempted on the next poll, so wait out both the idle lead-in and the attempt.
         Stopwatch stopwatch = Stopwatch.StartNew();
         while (client.Status is RoomDirectoryStatus.Idle or RoomDirectoryStatus.Connecting
-            && stopwatch.ElapsedMilliseconds < TimeoutMs)
-        {
+            && stopwatch.ElapsedMilliseconds < TimeoutMs) {
             client.Poll();
             Thread.Sleep(5);
         }

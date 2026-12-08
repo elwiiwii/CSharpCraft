@@ -9,16 +9,14 @@ namespace CSharpCraft.Tests.MenuShared;
 /// use a room-code-like rule (lowercase, no letters that look like digits) without the field itself
 /// knowing anything about room codes.
 /// </summary>
-public sealed class TextInputModelTests
-{
+public sealed class TextInputModelTests {
     private const int Length = 6;
 
     private static readonly char[] Excluded = ['i', 'o', '0', '1'];
 
     /// <summary>Lowercases letters, rejects anything outside a-z and 0-9, and rejects the
     /// characters room codes omit.</summary>
-    private static char? AcceptRoomCodeChar(char c)
-    {
+    private static char? AcceptRoomCodeChar(char c) {
         char lower = char.ToLowerInvariant(c);
 
         if (lower is not (>= 'a' and <= 'z') and not (>= '0' and <= '9')) return null;
@@ -30,8 +28,7 @@ public sealed class TextInputModelTests
     private static TextInputModel Field(int maxLength = Length)
         => new(maxLength, AcceptRoomCodeChar);
 
-    private static TextInputModel Filled(string text)
-    {
+    private static TextInputModel Filled(string text) {
         TextInputModel field = Field();
         foreach (char c in text) field.Append(c);
 
@@ -45,16 +42,14 @@ public sealed class TextInputModelTests
     [Theory]
     [InlineData(0)]   // a zero-length field can never accept anything
     [InlineData(-6)]
-    public void Constructor_Throws_WhenMaxLengthIsNotPositive(int maxLength)
-    {
+    public void Constructor_Throws_WhenMaxLengthIsNotPositive(int maxLength) {
         var act = () => new TextInputModel(maxLength, AcceptRoomCodeChar);
 
         act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxLength");
     }
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenAcceptIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenAcceptIsNull() {
         var act = () => new TextInputModel(Length, null!);
 
         act.Should().Throw<ArgumentNullException>().WithParameterName("accept");
@@ -67,8 +62,7 @@ public sealed class TextInputModelTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void NewField_IsEmptyAndIncomplete()
-    {
+    public void NewField_IsEmptyAndIncomplete() {
         TextInputModel sut = Field();
 
         sut.Text.Should().BeEmpty();
@@ -84,8 +78,7 @@ public sealed class TextInputModelTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Append_AcceptsAllowedCharacters_InOrder()
-    {
+    public void Append_AcceptsAllowedCharacters_InOrder() {
         TextInputModel sut = Field();
 
         sut.Append('a');
@@ -96,8 +89,7 @@ public sealed class TextInputModelTests
     }
 
     [Fact]
-    public void Append_StoresWhatTheAcceptRuleReturns()
-    {
+    public void Append_StoresWhatTheAcceptRuleReturns() {
         TextInputModel sut = Field();
 
         sut.Append('A').Should().BeTrue();
@@ -112,8 +104,7 @@ public sealed class TextInputModelTests
     [InlineData('1')]  // omitted from the alphabet
     [InlineData('!')]  // punctuation
     [InlineData(' ')]  // whitespace
-    public void Append_RejectsCharactersTheRuleRefuses(char c)
-    {
+    public void Append_RejectsCharactersTheRuleRefuses(char c) {
         TextInputModel sut = Field();
 
         sut.Append(c).Should().BeFalse();
@@ -121,8 +112,7 @@ public sealed class TextInputModelTests
     }
 
     [Fact]
-    public void Append_RejectsInput_OnceTheFieldIsFull()
-    {
+    public void Append_RejectsInput_OnceTheFieldIsFull() {
         TextInputModel sut = Filled("ABCDEF");
 
         sut.Append('G').Should().BeFalse();
@@ -130,8 +120,7 @@ public sealed class TextInputModelTests
     }
 
     [Fact]
-    public void IsComplete_BecomesTrue_OnlyOnTheLastCharacter()
-    {
+    public void IsComplete_BecomesTrue_OnlyOnTheLastCharacter() {
         TextInputModel sut = Filled("ABCDE");
 
         sut.IsComplete.Should().BeFalse();
@@ -148,8 +137,7 @@ public sealed class TextInputModelTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Backspace_RemovesTheLastCharacter()
-    {
+    public void Backspace_RemovesTheLastCharacter() {
         TextInputModel sut = Filled("AB");
 
         sut.Backspace().Should().BeTrue();
@@ -157,8 +145,7 @@ public sealed class TextInputModelTests
     }
 
     [Fact]
-    public void Backspace_ReturnsFalse_WhenTheFieldIsEmpty()
-    {
+    public void Backspace_ReturnsFalse_WhenTheFieldIsEmpty() {
         TextInputModel sut = Field();
 
         sut.Backspace().Should().BeFalse();
@@ -166,8 +153,7 @@ public sealed class TextInputModelTests
     }
 
     [Fact]
-    public void Backspace_ReopensACompleteField()
-    {
+    public void Backspace_ReopensACompleteField() {
         TextInputModel sut = Filled("ABCDEF");
 
         sut.Backspace();
@@ -176,8 +162,7 @@ public sealed class TextInputModelTests
     }
 
     [Fact]
-    public void Clear_EmptiesTheField()
-    {
+    public void Clear_EmptiesTheField() {
         TextInputModel sut = Filled("ABCD");
 
         sut.Clear();

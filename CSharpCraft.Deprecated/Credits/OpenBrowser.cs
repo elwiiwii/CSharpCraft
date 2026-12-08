@@ -3,52 +3,31 @@ using System.Runtime.InteropServices;
 
 namespace CSharpCraft.Credits.Credits;
 
-public class OpenBrowser
-{
-    public static void OpenUrl(string url)
-    {
-        try
-        {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                try
-                {
+public class OpenBrowser {
+    public static void OpenUrl(string url) {
+        try {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
+                try {
                     Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-                }
-                catch
-                {
+                } catch {
                     return;
                 }
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                try
-                {
+            } else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
+                try {
                     Process.Start("xdg-open", url);
-                }
-                catch
-                {
+                } catch {
                     return;
                 }
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            {
-                try
-                {
+            } else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) {
+                try {
                     Process.Start("open", url);
-                }
-                catch
-                {
+                } catch {
                     return;
                 }
-            }
-            else
-            {
+            } else {
                 throw new PlatformNotSupportedException("OS not supported");
             }
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Failed to open URL: {ex.Message}");
             throw;
         }

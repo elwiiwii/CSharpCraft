@@ -11,8 +11,7 @@ namespace CSharpCraft.Tests.PcraftPreview;
 // texture lookup matches the game's PcraftBase.WatVal for the same tile.
 // --------------------------------------------------------------------------
 
-public sealed class PreviewDrawerTests
-{
+public sealed class PreviewDrawerTests {
     private const long Seed = 12345L;
 
     // --------------------------------------------------------------------------
@@ -25,8 +24,7 @@ public sealed class PreviewDrawerTests
     [InlineData(15, 15)]   // boundary index (wraps to 30 % 16 = 14)
     [InlineData(8, 0)]     // x wraps: 8*2 = 16 % 16 = 0
     [InlineData(31, 28)]   // typical spawn-area world coordinates
-    public void WatVal_MatchesRndWatLookup_ForWorldCoordinates(int worldX, int worldY)
-    {
+    public void WatVal_MatchesRndWatLookup_ForWorldCoordinates(int worldX, int worldY) {
         double[,] rndWat = PcraftWorldSampler.Sample(Seed, radius: 4).RndWat;
 
         int expectedXi = (int)(Math.Abs(worldX * 2.0) % 16);
@@ -43,8 +41,7 @@ public sealed class PreviewDrawerTests
     [InlineData(3, 5)]    // half-tile x offset
     [InlineData(0, 9)]    // half-tile y offset
     [InlineData(12, 12)]  // half-tile both
-    public void WatVal_MatchesRndWatLookup_ForHalfTileWorldCoordinates(int baseTileX, int baseTileY)
-    {
+    public void WatVal_MatchesRndWatLookup_ForHalfTileWorldCoordinates(int baseTileX, int baseTileY) {
         double[,] rndWat = PcraftWorldSampler.Sample(Seed, radius: 4).RndWat;
         double i = baseTileX + 0.5;
         double j = baseTileY + 0.5;
@@ -60,8 +57,7 @@ public sealed class PreviewDrawerTests
     }
 
     [Fact]
-    public void WatVal_DiffersAtDifferentWorldCoordinates_WhenRndWatVariesAcrossTable()
-    {
+    public void WatVal_DiffersAtDifferentWorldCoordinates_WhenRndWatVariesAcrossTable() {
         // Verify world offset matters: tile (0,0) and tile (1,0) should differ
         // whenever RndWat[0,0] != RndWat[2,0] (they virtually always will for any real seed).
         double[,] rndWat = PcraftWorldSampler.Sample(Seed, radius: 4).RndWat;
@@ -81,8 +77,7 @@ public sealed class PreviewDrawerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void WatVal_AtCentreTile_MatchesGameRndWatLookup()
-    {
+    public void WatVal_AtCentreTile_MatchesGameRndWatLookup() {
         // The centre tile in the preview has world coordinates (CenterTileX, CenterTileY).
         // PreviewDrawer should look it up the same way the game does.
         SampleResult result = PcraftWorldSampler.Sample(Seed, radius: 4);

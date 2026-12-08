@@ -1,7 +1,6 @@
 namespace CSharpCraft.RoomScenes;
 
-internal static class RoomDisplay
-{
+internal static class RoomDisplay {
     internal const string RoomName = "custom room";
     internal const string PlayerName = "player";
     internal const char HiddenCodeChar = '*';

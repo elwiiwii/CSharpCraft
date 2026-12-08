@@ -6,8 +6,7 @@ using PSharp8.Input;
 
 namespace CSharpCraft.RoomScenes;
 
-internal sealed class RoomLobbyMenu
-{
+internal sealed class RoomLobbyMenu {
     private readonly RoomNetworkManager _network;
     private readonly MenuButtonGroup _buttons;
     private readonly MenuList _roster;
@@ -19,8 +18,7 @@ internal sealed class RoomLobbyMenu
     private bool _pressed;
     private int _lastWheelValue;
 
-    internal RoomLobbyMenu(RoomNetworkManager network, Action onLeave)
-    {
+    internal RoomLobbyMenu(RoomNetworkManager network, Action onLeave) {
         _network = network ?? throw new ArgumentNullException(nameof(network));
         _onLeave = onLeave ?? throw new ArgumentNullException(nameof(onLeave));
 
@@ -35,8 +33,7 @@ internal sealed class RoomLobbyMenu
             RoomLobbyDefs.RowHeight, RoomLobbyDefs.VisibleRows);
     }
 
-    internal void Update()
-    {
+    internal void Update() {
         ReadPointer();
 
         _rows = RoomRoster.Describe(_network.Players, _network.LocalPlayerNumber);
@@ -47,8 +44,7 @@ internal sealed class RoomLobbyMenu
         ScrollWithWheel();
     }
 
-    internal void Draw()
-    {
+    internal void Draw() {
         Pico8.Cls(PicoColor._17DarkerBlue);
 
         DrawHeader();
@@ -61,15 +57,13 @@ internal sealed class RoomLobbyMenu
     #region Input
     // --------------------------------------------------------------------------
 
-    private void ReadPointer()
-    {
+    private void ReadPointer() {
         PicoMouseState mouse = Pico8.MouseState();
         _cursor = new Vector2(mouse.ScenePosition.X, mouse.ScenePosition.Y);
         _pressed = mouse.LeftButton == InputState.Press;
     }
 
-    private void ScrollWithWheel()
-    {
+    private void ScrollWithWheel() {
         int wheel = Pico8.MouseState().ScrollWheelValue;
         int delta = wheel - _lastWheelValue;
         _lastWheelValue = wheel;
@@ -81,8 +75,7 @@ internal sealed class RoomLobbyMenu
 
     private void ToggleCodeRevealed() => _codeRevealed = !_codeRevealed;
 
-    private static void OpenSettings()
-    {
+    private static void OpenSettings() {
     }
 
     private void ToggleReady() => _network.SetReady(!LocalIsReady);
@@ -98,8 +91,7 @@ internal sealed class RoomLobbyMenu
     private bool LocalIsReady
         => _network.Players.Any(slot => slot.Number == _network.LocalPlayerNumber && slot.IsReady);
 
-    private void DrawHeader()
-    {
+    private void DrawHeader() {
         MenuChrome.Centered(_network.RoomName ?? RoomDisplay.RoomName, RoomLobbyDefs.NameY,
             PicoColor._07White);
 
@@ -113,8 +105,7 @@ internal sealed class RoomLobbyMenu
             MenuChrome.Centered(status.Text, RoomLobbyDefs.StatusY, status.Color);
     }
 
-    internal (string Text, PicoColor Color)? StatusLine()
-    {
+    internal (string Text, PicoColor Color)? StatusLine() {
         // A host with no working listing is hosting a room nobody can find, and there is no fallback:
         // joining is done by looking the code up, so it has to say so. Only the settled failures are
         // reported - while the first publish is still in flight the lobby stays quiet rather than
@@ -122,8 +113,7 @@ internal sealed class RoomLobbyMenu
         if (_network.IsHost && (NotListed || _network.Directory.PublishRejected))
             return ("room is not listed", PicoColor._10Yellow);
 
-        return _network.Status switch
-        {
+        return _network.Status switch {
             RoomNetworkStatus.Connecting => ("joining room...", PicoColor._06LightGrey),
             RoomNetworkStatus.Failed => (_network.FailureReason ?? "connection failed", PicoColor._08Red),
             RoomNetworkStatus.Closed => ("host disconnected", PicoColor._08Red),
@@ -134,8 +124,7 @@ internal sealed class RoomLobbyMenu
     private bool NotListed => _network.Directory.Status is RoomDirectoryStatus.NotConfigured
         or RoomDirectoryStatus.Failed;
 
-    private void DrawRoster()
-    {
+    private void DrawRoster() {
         MenuListDrawer.Draw(_roster, RoomSpriteAtlas.ListStyle, DrawPlayer);
 
         if (_rows.Count == 0)
@@ -145,8 +134,7 @@ internal sealed class RoomLobbyMenu
 
     private void DrawPlayer(MenuRowContext row) => DrawPlayerRow(row, _rows[row.Index]);
 
-    internal static void DrawPlayerRow(MenuRowContext row, RosterRow player)
-    {
+    internal static void DrawPlayerRow(MenuRowContext row, RosterRow player) {
         if (player.IsSelf)
             MenuSprites.DrawTinted(RoomArrows.RowCursor,
                 row.X + RoomLobbyDefs.RowCursorX, row.Y + RoomLobbyDefs.RowCursorY, PicoColor._10Yellow);

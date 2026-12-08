@@ -22,8 +22,7 @@ namespace CSharpCraft.Tests.RoomScenes;
 /// constructor. Nothing is compared pixel by pixel; the assertion is that it renders at all.
 /// </remarks>
 [Collection("Fna")]
-public sealed class RoomSceneRenderTests(FnaFixture fixture)
-{
+public sealed class RoomSceneRenderTests(FnaFixture fixture) {
     /// <summary>The game's real graphics folder, which is where both sprite sheets live.</summary>
     private static string GraphicsDirectory => Path.GetFullPath(Path.Combine(
         AppContext.BaseDirectory, "..", "..", "..", "..", "CSharpCraft", "Content", "Graphics"));
@@ -38,8 +37,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
         window: fixture.Window);
 
     /// <summary>Renders whatever <paramref name="draw"/> hands it, with the custom sheet loaded.</summary>
-    private void AssertDraws(Action draw)
-    {
+    private void AssertDraws(Action draw) {
         using GameOrchestrator orchestrator = BuildOrchestrator(new ProbeScene(draw));
 
         var act = () => orchestrator.Draw(TimeSpan.Zero);
@@ -66,8 +64,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void RoomBrowserScene_DrawsWithoutThrowing_WithNoPublicRooms()
-    {
+    public void RoomBrowserScene_DrawsWithoutThrowing_WithNoPublicRooms() {
         using GameOrchestrator orchestrator = BuildOrchestrator(Browser());
 
         var act = () => orchestrator.Draw(TimeSpan.Zero);
@@ -76,8 +73,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void RoomBrowserScene_DrawsWithoutThrowing_WhenNoDirectoryIsConfigured()
-    {
+    public void RoomBrowserScene_DrawsWithoutThrowing_WhenNoDirectoryIsConfigured() {
         using GameOrchestrator orchestrator = BuildOrchestrator(Browser(RoomDirectoryStatus.NotConfigured));
 
         var act = () => orchestrator.Draw(TimeSpan.Zero);
@@ -86,8 +82,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void RoomBrowserScene_DrawsWithoutThrowing_WhenTheDirectoryCannotBeReached()
-    {
+    public void RoomBrowserScene_DrawsWithoutThrowing_WhenTheDirectoryCannotBeReached() {
         using GameOrchestrator orchestrator = BuildOrchestrator(Browser(RoomDirectoryStatus.Failed));
 
         var act = () => orchestrator.Draw(TimeSpan.Zero);
@@ -99,8 +94,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     [InlineData(1)]   // a single room
     [InlineData(5)]   // exactly filling the visible rows
     [InlineData(12)]  // overflowing, so the scrollbar is drawn
-    public void RoomBrowserScene_DrawsWithoutThrowing_WithRoomsListed(int roomCount)
-    {
+    public void RoomBrowserScene_DrawsWithoutThrowing_WithRoomsListed(int roomCount) {
         using GameOrchestrator orchestrator = BuildOrchestrator(Browser(rooms: roomCount));
 
         var act = () => orchestrator.Draw(TimeSpan.Zero);
@@ -115,8 +109,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void RoomCodeEntryScene_DrawsWithoutThrowing()
-    {
+    public void RoomCodeEntryScene_DrawsWithoutThrowing() {
         using GameOrchestrator orchestrator = BuildOrchestrator(new RoomCodeEntryScene());
 
         var act = () => orchestrator.Draw(TimeSpan.Zero);
@@ -125,14 +118,12 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void TextInputDrawer_DrawsWithoutThrowing_ForPartiallyTypedAndFullCodes()
-    {
+    public void TextInputDrawer_DrawsWithoutThrowing_ForPartiallyTypedAndFullCodes() {
         var field = new TextInputModel(6, RoomCodeEntryMenu.AcceptCodeChar);
         field.Append('A');
         field.Append('B');
 
-        AssertDraws(() =>
-        {
+        AssertDraws(() => {
             TextInputDrawer.Draw(field, RoomCodeEntryDefs.CodeBox);
             field.Append('C');
             field.Append('D');
@@ -149,8 +140,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void RoomLobbyScene_DrawsWithoutThrowing_WhenNotInARoom()
-    {
+    public void RoomLobbyScene_DrawsWithoutThrowing_WhenNotInARoom() {
         // No room is joined, so the roster is empty and every mark is absent.
         using GameOrchestrator orchestrator = BuildOrchestrator(new RoomLobbyScene());
 
@@ -160,8 +150,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void RosterRows_DrawWithoutThrowing_ForEveryCombinationOfMarks()
-    {
+    public void RosterRows_DrawWithoutThrowing_ForEveryCombinationOfMarks() {
         IReadOnlyList<RosterRow> rows =
         [
             // the creator: self, ready, and every mark this build can show
@@ -183,8 +172,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void RosterRows_DrawWithoutThrowing_WhenTheRosterOverflows()
-    {
+    public void RosterRows_DrawWithoutThrowing_WhenTheRosterOverflows() {
         IReadOnlyList<RosterRow> rows =
             [.. Enumerable.Range(0, RoomLobbyDefs.VisibleRows + 4).Select(i =>
                 new RosterRow(RoomDisplay.PlayerName, IsSelf: i == 0, IsReady: i % 2 == 0, IsCreator: i == 0,
@@ -205,8 +193,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     /// <summary>Draws what a test hands it, so menus can be rendered outside their own scene.</summary>
-    private sealed class ProbeScene(Action draw) : IScene
-    {
+    private sealed class ProbeScene(Action draw) : IScene {
         public string? Name => "Probe";
 
         public string? SpritesPath => "Spritesheet_Custom";
@@ -221,8 +208,7 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture)
 
         public void Init(ISceneSetup setup) => setup.Resolution = (141, 141);
 
-        public void Update()
-        {
+        public void Update() {
         }
 
         public void Draw() => draw();

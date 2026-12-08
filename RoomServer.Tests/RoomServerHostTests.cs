@@ -13,15 +13,13 @@ namespace RoomServer.Tests;
 /// End-to-end checks for the room server: a real UDP socket, real LiteNetLib clients, and the
 /// directory protocol travelling over loopback.
 /// </summary>
-public sealed class RoomServerHostTests : IDisposable
-{
+public sealed class RoomServerHostTests : IDisposable {
     private const string Key = "room-server-tests";
     private const int TimeoutMs = 5000;
 
     private readonly List<IDisposable> _owned = [];
 
-    public void Dispose()
-    {
+    public void Dispose() {
         foreach (IDisposable owned in _owned) owned.Dispose();
     }
 
@@ -29,8 +27,7 @@ public sealed class RoomServerHostTests : IDisposable
     #region Helpers
     // --------------------------------------------------------------------------
 
-    private RoomServerHost StartServer(int roomCapacity = RoomServerOptions.DefaultRoomCapacity)
-    {
+    private RoomServerHost StartServer(int roomCapacity = RoomServerOptions.DefaultRoomCapacity) {
         RoomServerHost server = new(new RoomServerOptions(
             Port: 0, RoomCapacity: roomCapacity, ConnectionKey: Key));
         _owned.Add(server);
@@ -39,8 +36,7 @@ public sealed class RoomServerHostTests : IDisposable
         return server;
     }
 
-    private DirectoryClient NewClient()
-    {
+    private DirectoryClient NewClient() {
         DirectoryClient client = new(Key);
         _owned.Add(client);
         return client;
@@ -54,11 +50,9 @@ public sealed class RoomServerHostTests : IDisposable
 
     /// <summary>Pumps the server and every client until the condition holds or the timeout elapses.</summary>
     private static bool PumpUntil(
-        Func<bool> condition, RoomServerHost server, params DirectoryClient[] clients)
-    {
+        Func<bool> condition, RoomServerHost server, params DirectoryClient[] clients) {
         Stopwatch stopwatch = Stopwatch.StartNew();
-        while (!condition())
-        {
+        while (!condition()) {
             if (stopwatch.ElapsedMilliseconds >= TimeoutMs) return false;
 
             server.Poll();
@@ -70,8 +64,7 @@ public sealed class RoomServerHostTests : IDisposable
     }
 
     /// <summary>Connects a client and waits for the handshake to finish.</summary>
-    private static void Connect(RoomServerHost server, DirectoryClient client)
-    {
+    private static void Connect(RoomServerHost server, DirectoryClient client) {
         client.Connect(Loopback(server));
 
         PumpUntil(() => client.IsConnected, server, client)
@@ -79,15 +72,13 @@ public sealed class RoomServerHostTests : IDisposable
     }
 
     /// <summary>A minimal browser: a real LiteNetLib peer that speaks the directory protocol.</summary>
-    private sealed class DirectoryClient : IDisposable
-    {
+    private sealed class DirectoryClient : IDisposable {
         private readonly EventBasedNetListener _listener = new();
         private readonly NetManager _manager;
         private readonly NetDataWriter _writer = new();
         private readonly string _connectionKey;
 
-        internal DirectoryClient(string connectionKey)
-        {
+        internal DirectoryClient(string connectionKey) {
             _connectionKey = connectionKey;
             _manager = new NetManager(_listener) { AutoRecycle = true };
             _listener.NetworkReceiveEvent += (_, reader, _, _) => OnReceive(reader);
@@ -103,14 +94,12 @@ public sealed class RoomServerHostTests : IDisposable
 
         internal void Connect(IPEndPoint server) => _manager.Connect(server, _connectionKey);
 
-        internal void Register(RoomAdvertisement room)
-        {
+        internal void Register(RoomAdvertisement room) {
             DirectoryProtocol.WriteRegister(_writer, room);
             _manager.FirstPeer!.Send(_writer, 0, DeliveryMethod.ReliableOrdered);
         }
 
-        internal void ListRooms()
-        {
+        internal void ListRooms() {
             DirectoryProtocol.WriteListRooms(_writer);
             _manager.FirstPeer!.Send(_writer, 0, DeliveryMethod.ReliableOrdered);
         }
@@ -119,20 +108,17 @@ public sealed class RoomServerHostTests : IDisposable
 
         public void Dispose() => _manager.Stop();
 
-        private void OnReceive(NetDataReader reader)
-        {
+        private void OnReceive(NetDataReader reader) {
             if (!DirectoryProtocol.TryPeekType(reader, out byte type)) return;
 
             if (type == DirectoryProtocol.RoomListType
-                && DirectoryProtocol.TryReadRoomList(reader, out IReadOnlyList<RoomAdvertisement> rooms))
-            {
+                && DirectoryProtocol.TryReadRoomList(reader, out IReadOnlyList<RoomAdvertisement> rooms)) {
                 RoomLists.Add(rooms);
                 return;
             }
 
             if (type == DirectoryProtocol.RegisterRejectedType
-                && DirectoryProtocol.TryReadRegisterRejected(reader))
-            {
+                && DirectoryProtocol.TryReadRegisterRejected(reader)) {
                 RegisterRejections++;
             }
         }
@@ -145,16 +131,14 @@ public sealed class RoomServerHostTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Start_BindsTheRequestedPort()
-    {
+    public void Start_BindsTheRequestedPort() {
         RoomServerHost server = StartServer();
 
         server.Port.Should().BeGreaterThan(0);
     }
 
     [Fact]
-    public void Start_ReportsFailure_WhenThePortIsAlreadyTaken()
-    {
+    public void Start_ReportsFailure_WhenThePortIsAlreadyTaken() {
         RoomServerHost first = StartServer();
 
         using RoomServerHost second = new(new RoomServerOptions(ConnectionKey: Key));
@@ -169,8 +153,7 @@ public sealed class RoomServerHostTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void ListRooms_ReturnsAnEmptyList_WhenNothingIsPublished()
-    {
+    public void ListRooms_ReturnsAnEmptyList_WhenNothingIsPublished() {
         RoomServerHost server = StartServer();
         DirectoryClient browser = NewClient();
         Connect(server, browser);
@@ -184,8 +167,7 @@ public sealed class RoomServerHostTests : IDisposable
     }
 
     [Fact]
-    public void Register_PublishesTheRoom_SoAnotherPeerCanFindIt()
-    {
+    public void Register_PublishesTheRoom_SoAnotherPeerCanFindIt() {
         RoomServerHost server = StartServer();
         DirectoryClient publisher = NewClient();
         DirectoryClient browser = NewClient();
@@ -205,8 +187,7 @@ public sealed class RoomServerHostTests : IDisposable
     }
 
     [Fact]
-    public void Register_ListsSeveralRooms()
-    {
+    public void Register_ListsSeveralRooms() {
         RoomServerHost server = StartServer();
         DirectoryClient first = NewClient();
         DirectoryClient second = NewClient();
@@ -230,8 +211,7 @@ public sealed class RoomServerHostTests : IDisposable
     }
 
     [Fact]
-    public void Register_CanBeRefreshed_ToKeepARoomListed()
-    {
+    public void Register_CanBeRefreshed_ToKeepARoomListed() {
         RoomServerHost server = StartServer();
         DirectoryClient publisher = NewClient();
         Connect(server, publisher);
@@ -248,8 +228,7 @@ public sealed class RoomServerHostTests : IDisposable
     }
 
     [Fact]
-    public void Register_IsRejected_WhenTheDirectoryIsFull()
-    {
+    public void Register_IsRejected_WhenTheDirectoryIsFull() {
         RoomServerHost server = StartServer(roomCapacity: 1);
         DirectoryClient publisher = NewClient();
         DirectoryClient latecomer = NewClient();
@@ -268,8 +247,7 @@ public sealed class RoomServerHostTests : IDisposable
     }
 
     [Fact]
-    public void Disconnecting_WithdrawsTheRoom_TheHostPublished()
-    {
+    public void Disconnecting_WithdrawsTheRoom_TheHostPublished() {
         RoomServerHost server = StartServer();
         DirectoryClient publisher = NewClient();
         DirectoryClient browser = NewClient();

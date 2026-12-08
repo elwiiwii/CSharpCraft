@@ -8,12 +8,10 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace CSharpCraft.Pcraft;
 
-public class PcraftCompetitive : SpeedrunBase
-{
+public class PcraftCompetitive : SpeedrunBase {
     public override string SceneName => "comp_pcraft";
 
-    public override void Init(Pico8Functions pico8)
-    {
+    public override void Init(Pico8Functions pico8) {
         worldSeed = RoomHandler._curMatch.GameReports[^1].WorldSeed;
         rngSeed = RoomHandler._curMatch.GameReports[^1].RngSeed;
         base.Init(pico8);
@@ -22,14 +20,10 @@ public class PcraftCompetitive : SpeedrunBase
         p8.Music(1);
     }
 
-    protected override void CreateMap()
-    {
-        if (levelUnder)
-        {
+    protected override void CreateMap() {
+        if (levelUnder) {
             level = CreateMapStep(levelsx, levelsy, 3, 8, 1, 9, 10, worldSeed + RoomHandler._curMatch.GameReports[^1].CaveIndex);
-        }
-        else
-        {
+        } else {
             level = CreateMapStep(levelsx, levelsy, 0, 1, 2, 3, 4, worldSeed + RoomHandler._curMatch.GameReports[^1].SurfaceIndex);
         }
 
@@ -38,25 +32,21 @@ public class PcraftCompetitive : SpeedrunBase
 
         List<(int x, int y)> spawnableTiles = [];
 
-        for (int i = -4; i <= 4; i++)
-        {
+        for (int i = -4; i <= 4; i++) {
             if (i == 0) { continue; }
-            for (int j = -4; j <= 4; j++)
-            {
+            for (int j = -4; j <= 4; j++) {
                 if (j == 0) { continue; }
                 int depx = levelsx / 2 + i;
                 int depy = levelsy / 2 + j;
                 F32 c = level[depx][depy];
 
-                if (c == 1 || c == 2)
-                {
+                if (c == 1 || c == 2) {
                     spawnableTiles.Add((depx, depy));
                 }
             }
         }
 
-        if (spawnableTiles.Count > 0)
-        {
+        if (spawnableTiles.Count > 0) {
             int indx = F32.FloorToInt(p8.Rnd(spawnableTiles.Count, pSpawnRng));
             (int x, int y) tile = spawnableTiles[indx];
 
@@ -64,10 +54,8 @@ public class PcraftCompetitive : SpeedrunBase
             ply = F32.FromInt(tile.y * 16 + 8);
         }
 
-        for (int i = 0; i < levelsx; i++)
-        {
-            for (int j = 0; j < levelsy; j++)
-            {
+        for (int i = 0; i < levelsx; i++) {
+            for (int j = 0; j < levelsy; j++) {
                 p8.Mset(i + levelx, j + levely, level[i][j].Double);
             }
         }
@@ -75,10 +63,8 @@ public class PcraftCompetitive : SpeedrunBase
         holex = levelsx / 2 + levelx;
         holey = levelsy / 2 + levely;
 
-        for (int i = -1; i <= 1; i++)
-        {
-            for (int j = -1; j <= 1; j++)
-            {
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
                 p8.Mset(holex + i, holey + j, levelUnder ? 1 : 3);
             }
         }
@@ -92,26 +78,20 @@ public class PcraftCompetitive : SpeedrunBase
         cmy = ply;
     }
 
-    public override void Update()
-    {
-        if (time < 10)
-        {
+    public override void Update() {
+        if (time < 10) {
             time += F32.FromDouble(1.0 / 30.0);
             return;
         }
 
-        if (runtimer == 1)
-        {
+        if (runtimer == 1) {
             frameTimer += F32.FromRaw(1);
         }
         timer = $"{F32.FloorToInt(frameTimer / F32.FromRaw(1800))}:{$"{100.001 + (frameTimer % F32.FromRaw(1800) / F32.FromRaw(30)).Double}".Substring(1, 5)}";
 
-        if (curMenu is not null)
-        {
-            if (curMenu.Spr is not null)
-            {
-                if (p8.Btnp(4) && !lb4)
-                {
+        if (curMenu is not null) {
+            if (curMenu.Spr is not null) {
+                if (p8.Btnp(4) && !lb4) {
                     ResetLevel();
                     curMenu = null;
                     p8.Music(1);
@@ -120,92 +100,63 @@ public class PcraftCompetitive : SpeedrunBase
                 return;
             }
 
-            if (curMenu == menuInvent)
-            {
+            if (curMenu == menuInvent) {
                 menuTime[0]++;
-            }
-            else if (curMenu.Type == workbench)
-            {
+            } else if (curMenu.Type == workbench) {
                 menuTime[1]++;
-            }
-            else if (curMenu.Type == stonebench)
-            {
+            } else if (curMenu.Type == stonebench) {
                 menuTime[2]++;
-            }
-            else if (curMenu.Type == furnace)
-            {
+            } else if (curMenu.Type == furnace) {
                 menuTime[3]++;
-            }
-            else if (curMenu.Type == anvil)
-            {
+            } else if (curMenu.Type == anvil) {
                 menuTime[4]++;
-            }
-            else if (curMenu.Type == chem)
-            {
+            } else if (curMenu.Type == chem) {
                 menuTime[5]++;
-            }
-            else if (curMenu.Type == factory)
-            {
+            } else if (curMenu.Type == factory) {
                 menuTime[6]++;
-            }
-            else if (curMenu.Type == chest)
-            {
+            } else if (curMenu.Type == chest) {
                 menuTime[7]++;
             }
 
             Entity intMenu = curMenu;
             Entity othMenu = menuInvent;
-            if (curMenu.Type == chest)
-            {
+            if (curMenu.Type == chest) {
                 if (p8.Btnp(0)) { toogleMenu -= 1; p8.Sfx(18, 3); }
                 if (p8.Btnp(1)) { toogleMenu += 1; p8.Sfx(18, 3); }
                 toogleMenu = (toogleMenu % 2 + 2) % 2;
-                if (toogleMenu == 1)
-                {
+                if (toogleMenu == 1) {
                     intMenu = menuInvent;
                     othMenu = curMenu;
                 }
             }
 
-            if (intMenu.List.Count > 0)
-            {
+            if (intMenu.List.Count > 0) {
                 if (p8.Btnp(2)) { intMenu.Sel -= 1; p8.Sfx(18, 3); }
                 if (p8.Btnp(3)) { intMenu.Sel += 1; p8.Sfx(18, 3); }
 
                 intMenu.Sel = Loop(intMenu.Sel, intMenu.List);
 
-                if (p8.Btnp(5) && !lb5)
-                {
-                    if (curMenu.Type == chest)
-                    {
+                if (p8.Btnp(5) && !lb5) {
+                    if (curMenu.Type == chest) {
                         p8.Sfx(16, 3);
                         Entity el = intMenu.List[intMenu.Sel];
                         p8.Del(intMenu.List, el);
                         AddItemInList(othMenu.List, el, othMenu.Sel);
                         if (intMenu.List.Count > 0 && intMenu.Sel > intMenu.List.Count - 1) { intMenu.Sel -= 1; }
-                        if (intMenu == menuInvent && curItem == el)
-                        {
+                        if (intMenu == menuInvent && curItem == el) {
                             curItem = null;
                         }
-                    }
-                    else if (curMenu.Type.BeCraft)
-                    {
-                        if (curMenu.Sel >= 0 && curMenu.Sel < intMenu.List.Count)
-                        {
+                    } else if (curMenu.Type.BeCraft) {
+                        if (curMenu.Sel >= 0 && curMenu.Sel < intMenu.List.Count) {
                             Entity rec = curMenu.List[curMenu.Sel];
-                            if (CanCraft(rec))
-                            {
+                            if (CanCraft(rec)) {
                                 Craft(rec);
                                 p8.Sfx(16, 3);
-                            }
-                            else
-                            {
+                            } else {
                                 p8.Sfx(17, 3);
                             }
                         }
-                    }
-                    else
-                    {
+                    } else {
                         curItem = curMenu.List[curMenu.Sel];
                         p8.Del(curMenu.List, curItem);
                         AddItemInList(curMenu.List, curItem, 0);
@@ -218,8 +169,7 @@ public class PcraftCompetitive : SpeedrunBase
                 }
             }
 
-            if (p8.Btnp(4) && !lb4)
-            {
+            if (p8.Btnp(4) && !lb4) {
                 curMenu = null;
                 p8.Sfx(17, 3);
                 exitMenu = true;
@@ -229,28 +179,21 @@ public class PcraftCompetitive : SpeedrunBase
             return;
         }
 
-        if (time >= 10 && time < 11)
-        {
+        if (time >= 10 && time < 11) {
             runtimer = 1;
         }
-        
-        if (switchLevel)
-        {
+
+        if (switchLevel) {
             if (zReset == 0) { ladderResets[0]++; } else { ladderResets[1]++; }
-            if (currentLevel == cave)
-            {
-                if (zReset == 1)
-                {
+            if (currentLevel == cave) {
+                if (zReset == 1) {
                     zSpawnRng = stdZombieSpawns ? new Random(rngSeed - 1) : null;
                     zMoveRng = stdZombieSpawns ? new Random(rngSeed - 10) : null;
                     zReset = 2;
                 }
                 SetLevel(island);
-            }
-            else
-            {
-                if (zReset == 1 || zReset == 2)
-                {
+            } else {
+                if (zReset == 1 || zReset == 2) {
                     zSpawnRng = stdZombieSpawns ? new Random(rngSeed - 2) : null;
                     zMoveRng = stdZombieSpawns ? new Random(rngSeed - 20) : null;
                     zReset = 3;
@@ -265,8 +208,7 @@ public class PcraftCompetitive : SpeedrunBase
             p8.Music(currentLevel == cave ? 2 : 1);
         }
 
-        if (curItem is not null)
-        {
+        if (curItem is not null) {
             if (HowMany(invent, curItem) <= 0) { curItem = null; }
         }
 
@@ -276,12 +218,9 @@ public class PcraftCompetitive : SpeedrunBase
         if (playHit != lastGround && playHit == grwater) { p8.Sfx(11, 3); }
         lastGround = playHit;
         int s = playHit == grwater || pstam <= 0 ? 1 : 2;
-        if (playHit == grhole)
-        {
+        if (playHit == grhole) {
             switchLevel = switchLevel || canSwitchLevel;
-        }
-        else
-        {
+        } else {
             canSwitchLevel = true;
         }
 
@@ -298,13 +237,10 @@ public class PcraftCompetitive : SpeedrunBase
         dx *= dl;
         dy *= dl;
 
-        if (F32.Abs(dx) > 0 || F32.Abs(dy) > 0)
-        {
+        if (F32.Abs(dx) > 0 || F32.Abs(dy) > 0) {
             lrot = GetRot(dx, dy);
             panim += F32.FromDouble(1.0 / 33.0);
-        }
-        else
-        {
+        } else {
             panim = F32.Zero;
         }
 
@@ -332,16 +268,14 @@ public class PcraftCompetitive : SpeedrunBase
         llife += F32.Max(F32.Neg1, F32.Min(F32.One, plife - llife));
         lstam += F32.Max(F32.Neg1, F32.Min(F32.One, pstam - lstam));
 
-        if (p8.Btn(5) && !block5 && canAct)
-        {
+        if (p8.Btn(5) && !block5 && canAct) {
             F32 bx = p8.Cos(prot);
             F32 by = p8.Sin(prot);
             F32 hitx = plx + bx * 8;
             F32 hity = ply + by * 8;
             Ground hit = GetGr(hitx, hity);
 
-            if (!lb5 && curItem is not null && curItem.Type.Drop && (hit == grsand || hit == grgrass))
-            {
+            if (!lb5 && curItem is not null && curItem.Type.Drop && (hit == grsand || hit == grgrass)) {
                 placeAction = true;
                 if (curItem.List is null) { curItem.List = []; }
                 curItem.HasCol = true;
@@ -354,8 +288,7 @@ public class PcraftCompetitive : SpeedrunBase
                 RemInList(invent, curItem);
                 canAct = false;
             }
-            if (banim == 0 && pstam > 0 && canAct)
-            {
+            if (banim == 0 && pstam > 0 && canAct) {
                 banim = F32.FromInt(8);
                 stamCost = 20;
                 UpHit(hitx, hity, hit);
@@ -364,50 +297,31 @@ public class PcraftCompetitive : SpeedrunBase
         }
         exitMenu = false;
 
-        if (banim > 0)
-        {
+        if (banim > 0) {
             banim -= 1;
         }
 
-        if (pstam < 100)
-        {
+        if (pstam < 100) {
             pstam = F32.Min(F32.FromInt(100), pstam + 1);
         }
-        if (pstam >= 100 && runtimer == 1)
-        {
-            if (curItem is not null)
-            {
-                if (curItem.Power is null)
-                {
+        if (pstam >= 100 && runtimer == 1) {
+            if (curItem is not null) {
+                if (curItem.Power is null) {
                     barFull[0]++;
-                }
-                else if (curItem.Power is not null && curItem.Power == 1)
-                {
+                } else if (curItem.Power is not null && curItem.Power == 1) {
                     barFull[1]++;
-                }
-                else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == haxe)
-                {
+                } else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == haxe) {
                     barFull[2]++;
-                }
-                else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == pick)
-                {
+                } else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == pick) {
                     barFull[3]++;
-                }
-                else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == sword)
-                {
+                } else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == sword) {
                     barFull[4]++;
-                }
-                else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == shovel)
-                {
+                } else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == shovel) {
                     barFull[5]++;
-                }
-                else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == scythe)
-                {
+                } else if (curItem.Power is not null && curItem.Power > 1 && curItem.Type == scythe) {
                     barFull[6]++;
                 }
-            }
-            else
-            {
+            } else {
                 barFull[0]++;
             }
         }
@@ -415,12 +329,10 @@ public class PcraftCompetitive : SpeedrunBase
         int m = 16;
         F32 msp = F32.FromInt(4);
 
-        if (F32.Abs(cmx - plx) > m)
-        {
+        if (F32.Abs(cmx - plx) > m) {
             coffx += dx * F32.FromDouble(0.4);
         }
-        if (F32.Abs(cmy - ply) > m)
-        {
+        if (F32.Abs(cmy - ply) > m) {
             coffy += dy * F32.FromDouble(0.4);
         }
 
@@ -442,23 +354,20 @@ public class PcraftCompetitive : SpeedrunBase
         cly = F32.Max(cmy - m, cly);
         cly = F32.Min(cmy + m, cly);
 
-        if (p8.Btnp(4) && !lb4)
-        {
+        if (p8.Btnp(4) && !lb4) {
             curMenu = menuInvent;
             p8.Sfx(13, 3);
         }
 
         lb4 = p8.Btn(4);
         lb5 = p8.Btn(5);
-        if (!p8.Btn(5))
-        {
+        if (!p8.Btn(5)) {
             block5 = false;
         }
 
         time += F32.FromDouble(1.0 / 30.0);
 
-        if (plife <= 0)
-        {
+        if (plife <= 0) {
             p8.Reload();
             p8.Memcpy(0x1000, 0x2000, 0x1000);
             deathMenu = Cmenu(inventary, null, 128, "you died!", timer);
@@ -468,10 +377,8 @@ public class PcraftCompetitive : SpeedrunBase
         }
     }
 
-    public override void Draw()
-    {
-        if (curMenu is not null && curMenu.Spr is not null)
-        {
+    public override void Draw() {
+        if (curMenu is not null && curMenu.Spr is not null) {
             p8.Camera();
             p8.Palt(0, false);
             p8.Rectfill(0, 0, 128, 46, 12);
@@ -500,56 +407,43 @@ public class PcraftCompetitive : SpeedrunBase
 
         Printb(timer, 124 - timer.Length * 4, curMenu is not null ? 41 : 118, 7);
 
-        if (curItem is not null)
-        {
+        if (curItem is not null) {
             int ix = 35;
             int iy = 3;
             ItemName(ix + 1, iy + 3, curItem, 7);
-            if (curItem.Count is not null)
-            {
+            if (curItem.Count is not null) {
                 string c = $"{curItem.Count}";
                 p8.Print(c, ix + 88 - 16, iy + 3, 7);
             }
         }
 
-        if (time < 10)
-        {
+        if (time < 10) {
             Color c = Color.FromNonPremultiplied(0, 0, 0, Math.Max(0, 255 - F32.FloorToInt(time * 35)));
             p8.Rectfill(0, 0, 128, 128, c);
             Shared.PrintcBig(p8, $"{10 - F32.FloorToInt(time)}", 64, 58, Color.White);
         }
 
-        if (curMenu is null)
-        {
+        if (curMenu is null) {
             return;
         }
         p8.Camera();
-        if (curMenu.Type == chest)
-        {
-            if (toogleMenu == 0)
-            {
+        if (curMenu.Type == chest) {
+            if (toogleMenu == 0) {
                 List(menuInvent, 87, 24, 84, 96, 10);
                 List(curMenu, 4, 24, 84, 96, 10);
-            }
-            else
-            {
+            } else {
                 List(curMenu, -44, 24, 84, 96, 10);
                 List(menuInvent, 39, 24, 84, 96, 10);
             }
-        }
-        else if (curMenu.Type.BeCraft == true)
-        {
-            if (curMenu.Sel >= 0 && curMenu.Sel < curMenu.List.Count)
-            {
+        } else if (curMenu.Type.BeCraft == true) {
+            if (curMenu.Sel >= 0 && curMenu.Sel < curMenu.List.Count) {
                 Entity curgoal = curMenu.List[curMenu.Sel];
                 Panel("have", 71, 50, 52, 30);
                 p8.Print($"{HowMany(invent, curgoal)}", 91, 65, 7);
                 RequireList(curgoal, 4, 79, 104, 50);
             }
             List(curMenu, 4, 16, 68, 64, 6);
-        }
-        else
-        {
+        } else {
             List(curMenu, 4, 24, 84, 96, 10);
         }
     }

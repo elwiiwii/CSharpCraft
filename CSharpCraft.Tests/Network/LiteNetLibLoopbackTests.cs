@@ -12,8 +12,7 @@ namespace CSharpCraft.Tests.Network;
 /// disconnect on this platform, before the room layer is built on top of it.
 /// Pure networking — no FNA graphics or audio required.
 /// </summary>
-public sealed class LiteNetLibLoopbackTests
-{
+public sealed class LiteNetLibLoopbackTests {
     private const string AppKey = "CSharpCraftTest";
     private const int MaxMessageLength = 256;
     private const int PumpTimeoutMs = 5000;
@@ -24,8 +23,7 @@ public sealed class LiteNetLibLoopbackTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Connect_EstablishesPeerOnBothSides_OverLocalhost()
-    {
+    public void Connect_EstablishesPeerOnBothSides_OverLocalhost() {
         using TestPeer host = new();
         using TestPeer client = new();
 
@@ -42,8 +40,7 @@ public sealed class LiteNetLibLoopbackTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Send_DeliversMessage_FromHostToClient()
-    {
+    public void Send_DeliversMessage_FromHostToClient() {
         using TestPeer host = new();
         using TestPeer client = new();
         Connect(host, client);
@@ -57,8 +54,7 @@ public sealed class LiteNetLibLoopbackTests
     }
 
     [Fact]
-    public void Send_DeliversMessage_FromClientToHost()
-    {
+    public void Send_DeliversMessage_FromClientToHost() {
         using TestPeer host = new();
         using TestPeer client = new();
         Connect(host, client);
@@ -78,8 +74,7 @@ public sealed class LiteNetLibLoopbackTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Disconnect_NotifiesHost_WhenClientLeaves()
-    {
+    public void Disconnect_NotifiesHost_WhenClientLeaves() {
         using TestPeer host = new();
         using TestPeer client = new();
         Connect(host, client);
@@ -99,8 +94,7 @@ public sealed class LiteNetLibLoopbackTests
     #region Test harness
     // --------------------------------------------------------------------------
 
-    private static void Connect(TestPeer host, TestPeer client)
-    {
+    private static void Connect(TestPeer host, TestPeer client) {
         host.Start().Should().BeTrue("the host socket should bind to an ephemeral local port");
         client.Start();
         client.ConnectTo(host.LocalPort);
@@ -113,11 +107,9 @@ public sealed class LiteNetLibLoopbackTests
     /// Pumps every peer until <paramref name="condition"/> holds or the timeout elapses.
     /// </summary>
     /// <returns><c>true</c> when the condition was met before the timeout.</returns>
-    private static bool PumpUntil(Func<bool> condition, params TestPeer[] peers)
-    {
+    private static bool PumpUntil(Func<bool> condition, params TestPeer[] peers) {
         Stopwatch stopwatch = Stopwatch.StartNew();
-        while (!condition())
-        {
+        while (!condition()) {
             if (stopwatch.ElapsedMilliseconds >= PumpTimeoutMs) return false;
 
             foreach (TestPeer peer in peers) peer.Poll();
@@ -131,17 +123,14 @@ public sealed class LiteNetLibLoopbackTests
     /// Minimal LiteNetLib wrapper that binds an ephemeral UDP port on localhost and records
     /// connection, message and disconnect events so tests can pump and assert on them.
     /// </summary>
-    private sealed class TestPeer : IDisposable
-    {
+    private sealed class TestPeer : IDisposable {
         private readonly EventBasedNetListener _listener = new();
 
-        internal TestPeer()
-        {
+        internal TestPeer() {
             Manager = new NetManager(_listener) { DisconnectTimeout = 1000 };
 
             _listener.ConnectionRequestEvent += request => request.AcceptIfKey(AppKey);
-            _listener.PeerDisconnectedEvent += (_, info) =>
-            {
+            _listener.PeerDisconnectedEvent += (_, info) => {
                 DisconnectCount++;
                 LastDisconnectReason = info.Reason;
             };
@@ -161,8 +150,7 @@ public sealed class LiteNetLibLoopbackTests
 
         internal void ConnectTo(int port) => Manager.Connect("127.0.0.1", port, AppKey);
 
-        internal void SendToPeer(string message)
-        {
+        internal void SendToPeer(string message) {
             NetDataWriter writer = new();
             writer.Put(message);
             Manager.FirstPeer!.Send(writer, 0, DeliveryMethod.ReliableOrdered);

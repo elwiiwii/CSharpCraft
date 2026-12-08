@@ -1,7 +1,6 @@
 namespace CSharpCraft.MenuShared;
 
-internal readonly record struct MenuSprite(int Sx, int Sy, int Sw, int Sh)
-{
+internal readonly record struct MenuSprite(int Sx, int Sy, int Sw, int Sh) {
     internal bool FlipX { get; init; }
     internal bool FlipY { get; init; }
     internal int Width => Sw;

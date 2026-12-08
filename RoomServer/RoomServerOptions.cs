@@ -8,8 +8,7 @@ public sealed record RoomServerOptions(
     int PunchCapacity = RoomServerOptions.DefaultPunchCapacity,
     TimeSpan? RoomTimeToLive = null,
     TimeSpan? PunchTimeToLive = null,
-    string ConnectionKey = RoomLink.ConnectionKey)
-{
+    string ConnectionKey = RoomLink.ConnectionKey) {
     public const int DefaultRoomCapacity = 64;
     public const int DefaultPunchCapacity = 2048;
     public static readonly TimeSpan DefaultRoomTimeToLive = RoomLink.RoomLease;

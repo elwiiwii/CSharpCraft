@@ -7,8 +7,7 @@ using CSharpCraft.Competitive;
 
 namespace CSharpCraft.Competitive;
 
-public class PrivateScene(IScene prevScene) : IScene
-{
+public class PrivateScene(IScene prevScene) : IScene {
     public string SceneName { get => "private"; }
     public double Fps { get => 60.0; }
     public (int w, int h) Resolution { get => (128, 128); }
@@ -29,18 +28,15 @@ public class PrivateScene(IScene prevScene) : IScene
     private MouseState prevState;
     private bool isInitializing;
 
-    public async void Init(Pico8Functions pico8)
-    {
+    public async void Init(Pico8Functions pico8) {
         if (isInitializing) return;
         isInitializing = true;
 
-        try
-        {
+        try {
             p8 = pico8;
 
             await AccountHandler.ConnectToServer();
-            if (!AccountHandler._isLoggedIn)
-            {
+            if (!AccountHandler._isLoggedIn) {
                 p8.ScheduleScene(() => new LoginScene(this));
                 return;
             }
@@ -60,20 +56,15 @@ public class PrivateScene(IScene prevScene) : IScene
             cursorY = prevState.Y - ((p8.Window.ClientBounds.Height - p8.Batch.GraphicsDevice.Viewport.Height) / 2.0f);
 
             isInitialized = true;
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error initializing CompetitiveScene: {ex.Message}");
             p8.ScheduleScene(() => new LoginScene(this));
-        }
-        finally
-        {
+        } finally {
             isInitializing = false;
         }
     }
 
-    public void Update()
-    {
+    public void Update() {
         if (!isInitialized || isInitializing) return;
 
         MouseState state = Mouse.GetState();
@@ -86,8 +77,7 @@ public class PrivateScene(IScene prevScene) : IScene
         prevState = state;
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         p8.Batch.GraphicsDevice.Clear(Color.Black);
 
         p8.Rectfill(0, 0, 127, 127, 17);
@@ -111,8 +101,7 @@ public class PrivateScene(IScene prevScene) : IScene
     public string MapData => @"";
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
 
     }
 

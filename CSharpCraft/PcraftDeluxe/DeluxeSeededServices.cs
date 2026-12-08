@@ -8,12 +8,10 @@ namespace CSharpCraft.PcraftDeluxe;
 /// with deterministic seeded level creation. Any future overrides added to
 /// <see cref="DeluxeServices"/> are automatically inherited here.
 /// </summary>
-internal sealed class DeluxeSeededServices : DeluxeServices
-{
+internal sealed class DeluxeSeededServices : DeluxeServices {
     private readonly long _seed;
 
-    internal DeluxeSeededServices(long seed)
-    {
+    internal DeluxeSeededServices(long seed) {
         _seed = seed;
     }
 

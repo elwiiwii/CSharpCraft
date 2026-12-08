@@ -4,8 +4,7 @@ using CSharpCraft.RoomScenes;
 
 namespace CSharpCraft.MainMenu;
 
-internal static class MainMenuDefs
-{
+internal static class MainMenuDefs {
     internal static readonly MenuButtonDef[] All =
     [
         // ranked

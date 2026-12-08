@@ -8,12 +8,10 @@ namespace CSharpCraft.Tests.Infrastructure;
 /// a player would see. It records what was asked of it, which is how "the host publishes its room"
 /// and "leaving withdraws it" are asserted without standing up a server.
 /// </summary>
-internal sealed class FakeRoomDirectory : IRoomDirectory
-{
+internal sealed class FakeRoomDirectory : IRoomDirectory {
     internal FakeRoomDirectory(
         RoomDirectoryStatus status = RoomDirectoryStatus.Connected,
-        IReadOnlyList<RoomAdvertisement>? listings = null)
-    {
+        IReadOnlyList<RoomAdvertisement>? listings = null) {
         Status = status;
         Listings = listings ?? [];
     }
@@ -40,14 +38,12 @@ internal sealed class FakeRoomDirectory : IRoomDirectory
 
     public void RequestListings() => ListRequestCount++;
 
-    public void Publish(RoomAdvertisement room)
-    {
+    public void Publish(RoomAdvertisement room) {
         Published = room;
         PublishCount++;
     }
 
-    public void Withdraw()
-    {
+    public void Withdraw() {
         Published = null;
         WithdrawCount++;
     }

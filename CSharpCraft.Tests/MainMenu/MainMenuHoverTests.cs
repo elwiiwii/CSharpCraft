@@ -5,8 +5,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.MainMenu;
 
-public sealed class MainMenuHoverTests
-{
+public sealed class MainMenuHoverTests {
     private const float Radius = 4f;
 
     // --------------------------------------------------------------------------
@@ -14,8 +13,7 @@ public sealed class MainMenuHoverTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetRectCorners_ReturnsFourCorners_InClockwiseOrder()
-    {
+    public void GetRectCorners_ReturnsFourCorners_InClockwiseOrder() {
         Vector2[] corners = MenuButtonGeometry.GetRectCorners(10, 20, 30, 40);
 
         corners.Should().HaveCount(4);
@@ -32,8 +30,7 @@ public sealed class MainMenuHoverTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetLabelBounds_ReturnsCorrectBounds_ForNonEmptyLabel()
-    {
+    public void GetLabelBounds_ReturnsCorrectBounds_ForNonEmptyLabel() {
         // P8SCII default: 4 px per character wide, 6 px tall
         var bounds = MenuButtonGeometry.GetLabelBounds("hello", 37, 30);
         bounds.Should().NotBeNull();
@@ -44,14 +41,12 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void GetLabelBounds_ReturnsNull_WhenLabelIsEmpty()
-    {
+    public void GetLabelBounds_ReturnsNull_WhenLabelIsEmpty() {
         MenuButtonGeometry.GetLabelBounds("", 0, 0).Should().BeNull();
     }
 
     [Fact]
-    public void GetLabelBounds_SizesAMultiLineLabel_FromItsWidestLine()
-    {
+    public void GetLabelBounds_SizesAMultiLineLabel_FromItsWidestLine() {
         // "join" / "hidden" / "room" — "hidden" is the widest line at 6 characters
         var bounds = MenuButtonGeometry.GetLabelBounds("join\nhidden\nroom", 10, 20, 7);
 
@@ -61,8 +56,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void GetLabelBounds_IgnoresLineSpacing_ForASingleLine()
-    {
+    public void GetLabelBounds_IgnoresLineSpacing_ForASingleLine() {
         var spaced = MenuButtonGeometry.GetLabelBounds("ranked", 37, 30, 7);
         var plain = MenuButtonGeometry.GetLabelBounds("ranked", 37, 30);
 
@@ -70,8 +64,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void GetLabelBounds_ReturnsNull_WhenEveryLineIsBlank()
-    {
+    public void GetLabelBounds_ReturnsNull_WhenEveryLineIsBlank() {
         MenuButtonGeometry.GetLabelBounds("\n", 0, 0, 7).Should().BeNull();
     }
 
@@ -82,8 +75,7 @@ public sealed class MainMenuHoverTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void ConvexHull_ReturnsFourCorners_ForSingleRectangle()
-    {
+    public void ConvexHull_ReturnsFourCorners_ForSingleRectangle() {
         Vector2[] corners = MenuButtonGeometry.GetRectCorners(0, 0, 10, 10);
 
         Vector2[] hull = MenuButtonGeometry.ConvexHull(corners);
@@ -93,8 +85,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void ConvexHull_ExcludesInteriorPoints()
-    {
+    public void ConvexHull_ExcludesInteriorPoints() {
         // A rectangle with extra point inside — hull should still have 4 corners
         Vector2[] points =
         [
@@ -108,8 +99,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void ConvexHull_CombinesSpriteAndLabelRectCorners()
-    {
+    public void ConvexHull_CombinesSpriteAndLabelRectCorners() {
         // Sprite: (39, 11, 19, 17), Label: (37, 30, 6*4=24, 6)
         Vector2[] spriteCorners = MenuButtonGeometry.GetRectCorners(39, 11, 19, 17);
         Vector2[] labelCorners = MenuButtonGeometry.GetRectCorners(37, 30, 24, 6);
@@ -133,8 +123,7 @@ public sealed class MainMenuHoverTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void IsPointInRoundedHull_ReturnsTrue_WhenPointInsideSprite()
-    {
+    public void IsPointInRoundedHull_ReturnsTrue_WhenPointInsideSprite() {
         // Sprite rect: (39, 11, 19, 17) — center is ~(48.5, 19.5)
         Vector2[] hull = MenuButtonGeometry.ConvexHull(
             MenuButtonGeometry.GetRectCorners(39, 11, 19, 17));
@@ -144,8 +133,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void IsPointInRoundedHull_ReturnsTrue_WhenPointInsideLabelArea()
-    {
+    public void IsPointInRoundedHull_ReturnsTrue_WhenPointInsideLabelArea() {
         // Label for "ranked": (37, 30, 24, 6) — center is ~(49, 33)
         Vector2[] spriteCorners = MenuButtonGeometry.GetRectCorners(39, 11, 19, 17);
         Vector2[] labelCorners = MenuButtonGeometry.GetRectCorners(37, 30, 24, 6);
@@ -156,8 +144,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void IsPointInRoundedHull_ReturnsTrue_WhenPointInRoundedCorner()
-    {
+    public void IsPointInRoundedHull_ReturnsTrue_WhenPointInRoundedCorner() {
         // A point just outside the sharp corner of the hull but within radius
         Vector2[] hull = MenuButtonGeometry.ConvexHull(
             MenuButtonGeometry.GetRectCorners(0, 0, 20, 20));
@@ -168,8 +155,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void IsPointInRoundedHull_ReturnsFalse_WhenPointFarOutside()
-    {
+    public void IsPointInRoundedHull_ReturnsFalse_WhenPointFarOutside() {
         Vector2[] hull = MenuButtonGeometry.ConvexHull(
             MenuButtonGeometry.GetRectCorners(39, 11, 19, 17));
 
@@ -178,8 +164,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void IsPointInRoundedHull_ReturnsFalse_WhenPointOutsideRadius()
-    {
+    public void IsPointInRoundedHull_ReturnsFalse_WhenPointOutsideRadius() {
         Vector2[] hull = MenuButtonGeometry.ConvexHull(
             MenuButtonGeometry.GetRectCorners(0, 0, 20, 20));
 
@@ -189,8 +174,7 @@ public sealed class MainMenuHoverTests
     }
 
     [Fact]
-    public void IsPointInRoundedHull_ReturnsTrue_WhenPointNearEdge()
-    {
+    public void IsPointInRoundedHull_ReturnsTrue_WhenPointNearEdge() {
         Vector2[] hull = MenuButtonGeometry.ConvexHull(
             MenuButtonGeometry.GetRectCorners(0, 0, 20, 20));
 

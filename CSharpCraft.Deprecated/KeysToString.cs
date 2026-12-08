@@ -2,8 +2,7 @@
 
 namespace CSharpCraft;
 
-public class KeysToString
-{
+public class KeysToString {
     public static readonly Dictionary<Keys, string> keysToString = new()
     {
         { Keys.None, "None" },

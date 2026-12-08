@@ -7,8 +7,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftFilter;
 
-public sealed class FilteredWorldSamplerTests
-{
+public sealed class FilteredWorldSamplerTests {
     // Convenience: a FilterSet with no filters.
     private static FilterSet Empty => new([]);
 
@@ -17,8 +16,7 @@ public sealed class FilteredWorldSamplerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sample_ThrowsArgumentNullException_WhenFilterSetIsNull()
-    {
+    public void Sample_ThrowsArgumentNullException_WhenFilterSetIsNull() {
         Func<SampleResult> act = () => FilteredWorldSampler.Sample(0L, radius: 2, filters: null!);
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("filters");
     }
@@ -33,8 +31,7 @@ public sealed class FilteredWorldSamplerTests
     [InlineData(1)]  // minimal
     [InlineData(4)]  // typical preview
     [InlineData(8)]  // larger window
-    public void Sample_TilesDimensions_AreTwiceRadiusPlusOne(int radius)
-    {
+    public void Sample_TilesDimensions_AreTwiceRadiusPlusOne(int radius) {
         SampleResult result = FilteredWorldSampler.Sample(1L, radius, Empty, forceCenterX: 32, forceCenterY: 32);
 
         int expected = (2 * radius) + 1;
@@ -43,8 +40,7 @@ public sealed class FilteredWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_CenterTile_EqualsForcedCoordinates_WhenForceCenterProvided()
-    {
+    public void Sample_CenterTile_EqualsForcedCoordinates_WhenForceCenterProvided() {
         SampleResult result = FilteredWorldSampler.Sample(0L, radius: 4, Empty,
             forceCenterX: 30, forceCenterY: 35);
 
@@ -53,8 +49,7 @@ public sealed class FilteredWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_RndWat_Is16x16()
-    {
+    public void Sample_RndWat_Is16x16() {
         SampleResult result = FilteredWorldSampler.Sample(1L, radius: 2, Empty,
             forceCenterX: 32, forceCenterY: 32);
 
@@ -63,8 +58,7 @@ public sealed class FilteredWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_RndWat_ValuesAreInRange()
-    {
+    public void Sample_RndWat_ValuesAreInRange() {
         SampleResult result = FilteredWorldSampler.Sample(7L, radius: 2, Empty,
             forceCenterX: 32, forceCenterY: 32);
 
@@ -83,8 +77,7 @@ public sealed class FilteredWorldSamplerTests
     [InlineData(1L)]
     [InlineData(42L)]
     [InlineData(99L)]
-    public void Sample_WithEmptyFilterSet_ProducesSameTilesAsPcraftWorldSampler(long seed)
-    {
+    public void Sample_WithEmptyFilterSet_ProducesSameTilesAsPcraftWorldSampler(long seed) {
         SampleResult filtered = FilteredWorldSampler.Sample(seed, radius: 4, Empty,
             forceCenterX: 32, forceCenterY: 32);
         SampleResult baseline = PcraftWorldSampler.Sample(seed, radius: 4,
@@ -97,8 +90,7 @@ public sealed class FilteredWorldSamplerTests
     [Theory]
     [InlineData(1L)]
     [InlineData(42L)]
-    public void Sample_WithEmptyFilterSet_ProducesSameRndWatAsPcraftWorldSampler(long seed)
-    {
+    public void Sample_WithEmptyFilterSet_ProducesSameRndWatAsPcraftWorldSampler(long seed) {
         SampleResult filtered = FilteredWorldSampler.Sample(seed, radius: 4, Empty,
             forceCenterX: 32, forceCenterY: 32);
         SampleResult baseline = PcraftWorldSampler.Sample(seed, radius: 4,
@@ -114,8 +106,7 @@ public sealed class FilteredWorldSamplerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sample_SatisfiesTileCountFilter_ForMinimumRockCount()
-    {
+    public void Sample_SatisfiesTileCountFilter_ForMinimumRockCount() {
         // Demand at least 30 Rock(3) tiles on the 64×64 grid.
         FilterSet filters = new([new TileCountFilter(TileId: 3, MinimumCount: 30)]);
 
@@ -128,8 +119,7 @@ public sealed class FilteredWorldSamplerTests
     }
 
     [Fact]
-    public void Sample_SatisfiesTileCountFilter_ForMinimumTreeCount()
-    {
+    public void Sample_SatisfiesTileCountFilter_ForMinimumTreeCount() {
         FilterSet filters = new([new TileCountFilter(TileId: 4, MinimumCount: 20)]);
 
         SampleResult result = FilteredWorldSampler.Sample(2L, radius: 32, filters,
@@ -147,8 +137,7 @@ public sealed class FilteredWorldSamplerTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sample_SpawnIsInsideAllowedZone_WhenSpawnConstraintFilterPresent()
-    {
+    public void Sample_SpawnIsInsideAllowedZone_WhenSpawnConstraintFilterPresent() {
         RectangleZone zone = new(16, 16, 32, 32);
         FilterSet filters = new([new SpawnConstraintFilter([zone])]);
 
@@ -168,8 +157,7 @@ public sealed class FilteredWorldSamplerTests
     [Theory]
     [InlineData(1L)]
     [InlineData(42L)]
-    public void Sample_IsDeterministic_ForSameSeedAndFilters(long seed)
-    {
+    public void Sample_IsDeterministic_ForSameSeedAndFilters(long seed) {
         FilterSet filters = new([new TileCountFilter(TileId: 3, MinimumCount: 10)]);
 
         SampleResult r1 = FilteredWorldSampler.Sample(seed, radius: 4, filters,
@@ -189,8 +177,7 @@ public sealed class FilteredWorldSamplerTests
     // Helpers
     // --------------------------------------------------------------------------
 
-    private static int CountTileId(int[,] tiles, int tileId)
-    {
+    private static int CountTileId(int[,] tiles, int tileId) {
         int count = 0;
         for (int i = 0; i < tiles.GetLength(0); i++)
             for (int j = 0; j < tiles.GetLength(1); j++)

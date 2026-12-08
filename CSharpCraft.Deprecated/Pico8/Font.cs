@@ -1,7 +1,6 @@
 ﻿namespace CSharpCraft.Pico8;
 
-public static class Font
-{
+public static class Font {
 
     private static readonly int[,] space = new int[,]
     {

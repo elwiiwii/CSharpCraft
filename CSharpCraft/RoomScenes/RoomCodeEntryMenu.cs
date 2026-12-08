@@ -7,8 +7,7 @@ using PSharp8.Input;
 
 namespace CSharpCraft.RoomScenes;
 
-internal sealed class RoomCodeEntryMenu
-{
+internal sealed class RoomCodeEntryMenu {
     private readonly MenuButtonGroup _buttons;
     private readonly TextInputModel _code = new(NetworkConfig.RoomCodeLength, AcceptCodeChar);
     private readonly Action<string> _onJoinRoom;
@@ -18,8 +17,7 @@ internal sealed class RoomCodeEntryMenu
     private Vector2 _cursor = new(-1f, -1f);
     private string? _message;
 
-    internal RoomCodeEntryMenu(Action<string> onJoinRoom, Action onBack)
-    {
+    internal RoomCodeEntryMenu(Action<string> onJoinRoom, Action onBack) {
         _onJoinRoom = onJoinRoom ?? throw new ArgumentNullException(nameof(onJoinRoom));
         _onBack = onBack ?? throw new ArgumentNullException(nameof(onBack));
 
@@ -29,22 +27,19 @@ internal sealed class RoomCodeEntryMenu
     internal void ShowMessage(string message)
         => _message = message ?? throw new ArgumentNullException(nameof(message));
 
-    internal static char? AcceptCodeChar(char typed)
-    {
+    internal static char? AcceptCodeChar(char typed) {
         char lower = char.ToLowerInvariant(typed);
 
         return RoomCodes.IsAllowedCharacter(lower) ? lower : null;
     }
 
-    internal void Update()
-    {
+    internal void Update() {
         ReadPointer();
         _buttons.Update(_cursor, Pico8.MouseState().LeftButton == InputState.Press);
         TypeKeys();
     }
 
-    internal void Draw()
-    {
+    internal void Draw() {
         Pico8.Cls(PicoColor._17DarkerBlue);
 
         MenuSprites.DrawTinted(RoomArrows.HeaderUp, RoomCodeEntryDefs.HeaderArrowX,
@@ -62,22 +57,18 @@ internal sealed class RoomCodeEntryMenu
     #region Input
     // --------------------------------------------------------------------------
 
-    private void ReadPointer()
-    {
+    private void ReadPointer() {
         PicoMouseState mouse = Pico8.MouseState();
         _cursor = new Vector2(mouse.ScenePosition.X, mouse.ScenePosition.Y);
     }
 
-    private void TypeKeys()
-    {
+    private void TypeKeys() {
         Keys[] pressed = Keyboard.GetState().GetPressedKeys();
 
-        foreach (Keys key in pressed)
-        {
+        foreach (Keys key in pressed) {
             if (Array.IndexOf(_previousKeys, key) >= 0) continue;
 
-            switch (key)
-            {
+            switch (key) {
                 case Keys.Escape:
                     _previousKeys = pressed;
                     Back();
@@ -103,10 +94,8 @@ internal sealed class RoomCodeEntryMenu
         _previousKeys = pressed;
     }
 
-    private void Join()
-    {
-        if (!_code.IsComplete)
-        {
+    private void Join() {
+        if (!_code.IsComplete) {
             ShowMessage("incomplete room code");
             return;
         }

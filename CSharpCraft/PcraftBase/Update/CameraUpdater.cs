@@ -2,10 +2,8 @@ using CSharpCraft.PcraftBase.Data;
 
 namespace CSharpCraft.PcraftBase.Update;
 
-internal static class CameraUpdater
-{
-    internal static void Update(PlayerEntity player, F32 dx, F32 dy)
-    {
+internal static class CameraUpdater {
+    internal static void Update(PlayerEntity player, F32 dx, F32 dy) {
         CameraState camera = player.Camera;
         F32 m = F32.FromInt(16);
         F32 msp = F32.FromInt(4);

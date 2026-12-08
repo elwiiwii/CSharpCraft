@@ -17,8 +17,7 @@ namespace CSharpCraft.Tests.Network;
 /// loopback sockets. The pieces are tested separately elsewhere; what only this can catch is the two
 /// halves disagreeing, which is exactly how the feature fails for a player.
 /// </remarks>
-public sealed class ListedRoomJoinTests : IDisposable
-{
+public sealed class ListedRoomJoinTests : IDisposable {
     /// <summary>
     /// Generous, because the join path is allowed to take up to its own timeout before it gives up.
     /// </summary>
@@ -26,8 +25,7 @@ public sealed class ListedRoomJoinTests : IDisposable
 
     private readonly List<IDisposable> _owned = [];
 
-    public void Dispose()
-    {
+    public void Dispose() {
         foreach (IDisposable owned in _owned) owned.Dispose();
     }
 
@@ -35,8 +33,7 @@ public sealed class ListedRoomJoinTests : IDisposable
     #region Helpers
     // --------------------------------------------------------------------------
 
-    private RoomServerHost StartServer()
-    {
+    private RoomServerHost StartServer() {
         RoomServerHost server = new(new RoomServerOptions(Port: 0));
         _owned.Add(server);
 
@@ -44,8 +41,7 @@ public sealed class ListedRoomJoinTests : IDisposable
         return server;
     }
 
-    private RoomNetworkManager NewGame(int directoryPort)
-    {
+    private RoomNetworkManager NewGame(int directoryPort) {
         RoomNetworkManager game = new(new RoomNetworkSettings(
             DirectoryHost: "127.0.0.1", DirectoryPort: directoryPort));
         _owned.Add(game);
@@ -54,11 +50,9 @@ public sealed class ListedRoomJoinTests : IDisposable
 
     /// <summary>Pumps the server and every game until the condition holds or the timeout elapses.</summary>
     private static bool PumpUntil(
-        Func<bool> condition, RoomServerHost server, params RoomNetworkManager[] games)
-    {
+        Func<bool> condition, RoomServerHost server, params RoomNetworkManager[] games) {
         Stopwatch stopwatch = Stopwatch.StartNew();
-        while (!condition())
-        {
+        while (!condition()) {
             if (stopwatch.ElapsedMilliseconds >= TimeoutMs) return false;
 
             server.Poll();
@@ -75,8 +69,7 @@ public sealed class ListedRoomJoinTests : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void APlayerCanJoinARoomFoundInTheDirectory()
-    {
+    public void APlayerCanJoinARoomFoundInTheDirectory() {
         RoomServerHost server = StartServer();
         RoomNetworkManager host = NewGame(server.Port);
         RoomNetworkManager player = NewGame(server.Port);
@@ -109,8 +102,7 @@ public sealed class ListedRoomJoinTests : IDisposable
     }
 
     [Fact]
-    public void APlayerCannotJoinARoomThatHasLeftTheDirectory()
-    {
+    public void APlayerCannotJoinARoomThatHasLeftTheDirectory() {
         RoomServerHost server = StartServer();
         RoomNetworkManager host = NewGame(server.Port);
         RoomNetworkManager player = NewGame(server.Port);

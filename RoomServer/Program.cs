@@ -1,15 +1,13 @@
 using RoomServer;
 
-if (!TryParse(args, out RoomServerOptions options))
-{
+if (!TryParse(args, out RoomServerOptions options)) {
     Console.Error.WriteLine("usage: RoomServer [--port N] [--rooms N] [--punch N]");
     return 2;
 }
 
 using var server = new RoomServerHost(options);
 
-if (!server.Start(options.Port))
-{
+if (!server.Start(options.Port)) {
     Console.Error.WriteLine($"could not bind udp port {options.Port}");
     return 1;
 }
@@ -21,14 +19,12 @@ Console.WriteLine("press ctrl+c to stop");
 
 using var stopping = new CancellationTokenSource();
 
-Console.CancelKeyPress += (_, eventArgs) =>
-{
+Console.CancelKeyPress += (_, eventArgs) => {
     eventArgs.Cancel = true;
     stopping.Cancel();
 };
 
-while (!stopping.IsCancellationRequested)
-{
+while (!stopping.IsCancellationRequested) {
     server.Poll();
     Thread.Sleep(5);
 }
@@ -36,17 +32,14 @@ while (!stopping.IsCancellationRequested)
 Console.WriteLine("stopped");
 return 0;
 
-static bool TryParse(string[] args, out RoomServerOptions options)
-{
+static bool TryParse(string[] args, out RoomServerOptions options) {
     options = new RoomServerOptions();
 
-    for (int i = 0; i < args.Length; i += 2)
-    {
+    for (int i = 0; i < args.Length; i += 2) {
         if (i + 1 >= args.Length) return false;
         if (!int.TryParse(args[i + 1], out int value) || value < 0) return false;
 
-        switch (args[i])
-        {
+        switch (args[i]) {
             case "--port":
                 options = options with { Port = value };
                 break;

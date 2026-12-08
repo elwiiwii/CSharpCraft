@@ -1,7 +1,6 @@
 ﻿namespace CSharpCraft.Pcraft;
 
-public class Ground
-{
+public class Ground {
     public int Gr { get; set; }
     public int Id { get; set; }
     public bool IsTree { get; set; }

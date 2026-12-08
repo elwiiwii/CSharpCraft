@@ -1,7 +1,6 @@
 namespace CSharpCraft.PcraftBase.Data;
 
-internal abstract class CharacterEntity(F32 x, F32 y, F32 vx = default, F32 vy = default) : Entity(x, y, vx, vy)
-{
+internal abstract class CharacterEntity(F32 x, F32 y, F32 vx = default, F32 vy = default) : Entity(x, y, vx, vy) {
     internal F32 Life { get; set; }
     internal F32 Prot { get; set; }
     internal F32 Lrot { get; set; }

@@ -2,8 +2,7 @@
 
 namespace CSharpCraft.Pcraft;
 
-public class Entity
-{
+public class Entity {
     public F32 Banim { get; set; }
     public int C { get; set; }
     public int? Count { get; set; }

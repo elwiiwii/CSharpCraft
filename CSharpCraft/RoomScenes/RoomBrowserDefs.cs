@@ -3,8 +3,7 @@ using PSharp8.Graphics;
 
 namespace CSharpCraft.RoomScenes;
 
-internal static class RoomBrowserDefs
-{
+internal static class RoomBrowserDefs {
     internal const string Title = "public rooms";
 
     // back icon and arrow

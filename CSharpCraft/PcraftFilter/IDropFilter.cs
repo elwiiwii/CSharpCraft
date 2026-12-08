@@ -6,8 +6,7 @@ namespace CSharpCraft.PcraftFilter;
 /// Future implementations can apply piecewise curves over <paramref name="harvestIndex"/>
 /// to bias drop rates or counts.
 /// </summary>
-internal interface IDropFilter
-{
+internal interface IDropFilter {
     /// <summary>
     /// Transforms a raw [0,1) roll before it is compared against <c>dropChance</c>.
     /// Identity: return <paramref name="rawRoll"/> unchanged.

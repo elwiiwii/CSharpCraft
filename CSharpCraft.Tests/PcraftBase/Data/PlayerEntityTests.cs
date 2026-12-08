@@ -4,23 +4,20 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Data;
 
-public sealed class PlayerEntityTests
-{
+public sealed class PlayerEntityTests {
     // --------------------------------------------------------------------------
     #region Constructor
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_SetsPosition()
-    {
+    public void Constructor_SetsPosition() {
         PlayerEntity sut = new(F32.FromInt(32), F32.FromInt(48));
         _ = sut.X.Should().Be(F32.FromInt(32));
         _ = sut.Y.Should().Be(F32.FromInt(48));
     }
 
     [Fact]
-    public void Constructor_DefaultsVelocityToZero()
-    {
+    public void Constructor_DefaultsVelocityToZero() {
         PlayerEntity sut = new(F32.Zero, F32.Zero);
         _ = sut.Vx.Should().Be(F32.Zero);
         _ = sut.Vy.Should().Be(F32.Zero);
@@ -32,8 +29,7 @@ public sealed class PlayerEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void IsCharacterEntity()
-    {
+    public void IsCharacterEntity() {
         _ = new PlayerEntity(F32.Zero, F32.Zero).Should().BeAssignableTo<CharacterEntity>();
     }
 
@@ -43,8 +39,7 @@ public sealed class PlayerEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void AiFields_DefaultToZero()
-    {
+    public void AiFields_DefaultToZero() {
         PlayerEntity sut = new(F32.Zero, F32.Zero);
         _ = sut.Life.Should().Be(F32.Zero);
         _ = sut.Prot.Should().Be(F32.Zero);

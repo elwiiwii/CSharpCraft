@@ -6,15 +6,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftSeeded;
 
-public sealed class SeededCaveTests
-{
+public sealed class SeededCaveTests {
     // --------------------------------------------------------------------------
     #region Determinism
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateCaveMap_IsDeterministic_GivenSameSeed()
-    {
+    public void CreateCaveMap_IsDeterministic_GivenSameSeed() {
         Level level1 = new(0, 0, SeededMapGenerator.CaveGridSx, SeededMapGenerator.CaveGridSy, LevelTheme.Cave);
         PlayerEntity player1 = new(F32.Zero, F32.Zero);
         SeededMapGenerator.CreateCaveMap(level1, player1, 42L);
@@ -36,8 +34,7 @@ public sealed class SeededCaveTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateCaveMap_DifferentSeed_ProducesDifferentLayout()
-    {
+    public void CreateCaveMap_DifferentSeed_ProducesDifferentLayout() {
         Level level1 = new(0, 0, SeededMapGenerator.CaveGridSx, SeededMapGenerator.CaveGridSy, LevelTheme.Cave);
         SeededMapGenerator.CreateCaveMap(level1, new PlayerEntity(F32.Zero, F32.Zero), 42L);
 
@@ -54,8 +51,7 @@ public sealed class SeededCaveTests
     }
 
     [Fact]
-    public void CreateCaveMap_IsIndependentFrom_IslandSeed()
-    {
+    public void CreateCaveMap_IsIndependentFrom_IslandSeed() {
         // Generating an island map with different seeds must not affect a subsequent
         // cave map generated with the same cave seed.
         long caveSeed = 42L;
@@ -79,8 +75,7 @@ public sealed class SeededCaveTests
     }
 
     [Fact]
-    public void CreateIslandMap_IsIndependentFrom_CaveSeed()
-    {
+    public void CreateIslandMap_IsIndependentFrom_CaveSeed() {
         // Generating cave maps with different seeds must not affect a subsequent
         // island map generated with the same island seed.
         long islandSeed = 42L;
@@ -110,8 +105,7 @@ public sealed class SeededCaveTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateCaveMap_ContainsOnlyCaveTileTypes()
-    {
+    public void CreateCaveMap_ContainsOnlyCaveTileTypes() {
         Level level = new(0, 0, SeededMapGenerator.CaveGridSx, SeededMapGenerator.CaveGridSy, LevelTheme.Cave);
         SeededMapGenerator.CreateCaveMap(level, new PlayerEntity(F32.Zero, F32.Zero), 42L);
 
@@ -138,8 +132,7 @@ public sealed class SeededCaveTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateCaveMap_LadderHole_IsAtGridCenter()
-    {
+    public void CreateCaveMap_LadderHole_IsAtGridCenter() {
         Level level = new(0, 0, SeededMapGenerator.CaveGridSx, SeededMapGenerator.CaveGridSy, LevelTheme.Cave);
         SeededMapGenerator.CreateCaveMap(level, new PlayerEntity(F32.Zero, F32.Zero), 42L);
 
@@ -151,8 +144,7 @@ public sealed class SeededCaveTests
     }
 
     [Fact]
-    public void CreateCaveMap_LadderSurround_IsSand()
-    {
+    public void CreateCaveMap_LadderSurround_IsSand() {
         Level level = new(0, 0, SeededMapGenerator.CaveGridSx, SeededMapGenerator.CaveGridSy, LevelTheme.Cave);
         SeededMapGenerator.CreateCaveMap(level, new PlayerEntity(F32.Zero, F32.Zero), 42L);
 

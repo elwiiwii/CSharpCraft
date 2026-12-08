@@ -15,24 +15,21 @@ namespace CSharpCraft.Tests.PcraftBase.Menu;
 // Pure tests — no graphics device needed
 // --------------------------------------------------------------------------
 
-public sealed class CraftingMenuPureTests
-{
+public sealed class CraftingMenuPureTests {
     private static readonly BenchItemDef _testBench = new("test bench", 89, 104);
     // --------------------------------------------------------------------------
     #region Constructor argument validation
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenBenchTypeIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenBenchTypeIsNull() {
         List<InventorySlot> playerInvent = [];
         Func<CraftingMenu> act = () => new CraftingMenu(benchType: null!, playerInvent);
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("benchType");
     }
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenPlayerInventIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenPlayerInventIsNull() {
         Func<CraftingMenu> act = () => new CraftingMenu(_testBench, playerInvent: null!);
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("playerInvent");
     }
@@ -43,15 +40,13 @@ public sealed class CraftingMenuPureTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_InitializesSelToZero()
-    {
+    public void Constructor_InitializesSelToZero() {
         CraftingMenu menu = new(_testBench, []);
         _ = menu.Sel.Should().Be(0);
     }
 
     [Fact]
-    public void Constructor_ExposesRecipesFromBench()
-    {
+    public void Constructor_ExposesRecipesFromBench() {
         BenchItemDef bench = new("test", 0, 0);
         List<Recipe> recipes =
         [
@@ -72,13 +67,11 @@ public sealed class CraftingMenuPureTests
 // --------------------------------------------------------------------------
 
 [Collection("Fna")]
-public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
-{
+public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable {
     private TempMusicDirectory? _musicDir;
     private string? _sfxDir;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _musicDir?.Dispose();
         if (_sfxDir is not null && Directory.Exists(_sfxDir))
             Directory.Delete(_sfxDir, recursive: true);
@@ -86,8 +79,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
 
     private static readonly BenchItemDef _testBench = new("test bench", 89, 104);
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -99,8 +91,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
         public IReadOnlyList<SfxPack> Sfx => [new SfxPack("test", "pcraft_og_")];
     }
 
-    private GameOrchestrator BuildOrchestrator(IInputManager? input = null)
-    {
+    private GameOrchestrator BuildOrchestrator(IInputManager? input = null) {
         _musicDir = FnaFixture.CreateTempMusicDirectory("s0.ogg");
         _sfxDir = FnaFixture.CreateTempSfxDirectory(
             "pcraft_og_16", "pcraft_og_17", "pcraft_og_18");
@@ -117,16 +108,13 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     /// <summary>A minimal recipe: 3x Wood → 1x Haxe.</summary>
-    private static Recipe MakeHaxeRecipe()
-    {
+    private static Recipe MakeHaxeRecipe() {
         return new(new StackableItem(PcraftData.Haxe, 1),
             [new StackableItem(PcraftData.Wood, 3)]);
     }
 
-    private static CraftingMenu MakeBenchMenu(List<InventorySlot> invent, List<Recipe>? recipes = null)
-    {
-        BenchItemDef bench = new("test", 0, 0)
-        {
+    private static CraftingMenu MakeBenchMenu(List<InventorySlot> invent, List<Recipe>? recipes = null) {
+        BenchItemDef bench = new("test", 0, 0) {
             Recipes = recipes ?? [MakeHaxeRecipe()]
         };
         return new CraftingMenu(bench, invent);
@@ -137,8 +125,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_IncreasesSel_WhenBtnp3Pressed()
-    {
+    public void Update_IncreasesSel_WhenBtnp3Pressed() {
         FakeInputManager fake = new();
         fake.PressOnce(3);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -153,8 +140,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DecreasesSel_WhenBtnp2Pressed()
-    {
+    public void Update_DecreasesSel_WhenBtnp2Pressed() {
         FakeInputManager fake = new();
         fake.PressOnce(2);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -175,8 +161,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_AddsResultItemToInventory_WhenBtnp5AndHasIngredients()
-    {
+    public void Update_AddsResultItemToInventory_WhenBtnp5AndHasIngredients() {
         FakeInputManager fake = new();
         fake.PressOnce(4);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -194,8 +179,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_RemovesIngredients_FromInventory_WhenBtnp5AndHasIngredients()
-    {
+    public void Update_RemovesIngredients_FromInventory_WhenBtnp5AndHasIngredients() {
         FakeInputManager fake = new();
         fake.PressOnce(4);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -212,8 +196,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotCraft_WhenPlayerMissingIngredient_AndBtnp5()
-    {
+    public void Update_DoesNotCraft_WhenPlayerMissingIngredient_AndBtnp5() {
         // Missing ingredient → CanCraft returns false → no Haxe added
         FakeInputManager fake = new();
         fake.PressOnce(4);
@@ -230,8 +213,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotCraft_WhenRecipeListIsEmpty_AndBtnp5()
-    {
+    public void Update_DoesNotCraft_WhenRecipeListIsEmpty_AndBtnp5() {
         FakeInputManager fake = new();
         fake.PressOnce(4);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -251,8 +233,7 @@ public sealed class CraftingMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SetsCurMenuToNull_WhenBtnp4Pressed()
-    {
+    public void Update_SetsCurMenuToNull_WhenBtnp4Pressed() {
         FakeInputManager fake = new();
         fake.PressOnce(5);
         using GameOrchestrator orch = BuildOrchestrator(fake);

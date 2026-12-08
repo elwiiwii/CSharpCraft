@@ -6,8 +6,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.Input;
 
-public sealed class PollingInputProviderTests
-{
+public sealed class PollingInputProviderTests {
     // --------------------------------------------------------------------------
     #region Helpers
     // --------------------------------------------------------------------------
@@ -16,8 +15,7 @@ public sealed class PollingInputProviderTests
         InputBindings? bindings = null,
         Func<KeyboardState>? getKeyboard = null,
         Func<GamePadState>? getGamePad = null,
-        Func<MouseState>? getMouse = null)
-    {
+        Func<MouseState>? getMouse = null) {
         return new(
                 bindings ?? InputBindings.Default,
                 getKeyboard ?? (() => default),
@@ -25,8 +23,7 @@ public sealed class PollingInputProviderTests
                 getMouse ?? (() => default));
     }
 
-    private static KeyboardState KeysDown(params Keys[] keys)
-    {
+    private static KeyboardState KeysDown(params Keys[] keys) {
         return new(keys);
     }
 
@@ -36,8 +33,7 @@ public sealed class PollingInputProviderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenBindingsIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenBindingsIsNull() {
         Func<PollingInputProvider> act = () => new PollingInputProvider(bindings: null!);
 
         _ = act.Should().Throw<ArgumentNullException>()
@@ -50,8 +46,7 @@ public sealed class PollingInputProviderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void SetBindings_ThrowsArgumentNullException_WhenBindingsIsNull()
-    {
+    public void SetBindings_ThrowsArgumentNullException_WhenBindingsIsNull() {
         PollingInputProvider sut = CreateSut();
 
         Action act = () => sut.SetBindings(null!);
@@ -66,8 +61,7 @@ public sealed class PollingInputProviderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetHeldButtons_ReturnsFalseForAll_WhenNoInputHeld()
-    {
+    public void GetHeldButtons_ReturnsFalseForAll_WhenNoInputHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => default);
 
         _ = sut.GetHeldButtons().Should().AllBeEquivalentTo(false);
@@ -79,16 +73,14 @@ public sealed class PollingInputProviderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForLeft_WhenLeftArrowHeld()
-    {
+    public void GetHeldButtons_ReturnsTrue_ForLeft_WhenLeftArrowHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.Left));
 
         _ = sut.GetHeldButtons()[(int)PicoButton.Left].Should().BeTrue();
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForLeft_WhenAlternateKeyHeld()
-    {
+    public void GetHeldButtons_ReturnsTrue_ForLeft_WhenAlternateKeyHeld() {
         // A is an alternate binding for Left in default bindings
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.A));
 
@@ -96,56 +88,49 @@ public sealed class PollingInputProviderTests
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForRight_WhenRightArrowHeld()
-    {
+    public void GetHeldButtons_ReturnsTrue_ForRight_WhenRightArrowHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.Right));
 
         _ = sut.GetHeldButtons()[(int)PicoButton.Right].Should().BeTrue();
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForUp_WhenUpArrowHeld()
-    {
+    public void GetHeldButtons_ReturnsTrue_ForUp_WhenUpArrowHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.Up));
 
         _ = sut.GetHeldButtons()[(int)PicoButton.Up].Should().BeTrue();
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForDown_WhenDownArrowHeld()
-    {
+    public void GetHeldButtons_ReturnsTrue_ForDown_WhenDownArrowHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.Down));
 
         _ = sut.GetHeldButtons()[(int)PicoButton.Down].Should().BeTrue();
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForPrimary_WhenZHeld()
-    {
+    public void GetHeldButtons_ReturnsTrue_ForPrimary_WhenZHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.Z));
 
         _ = sut.GetHeldButtons()[(int)PicoButton.Primary].Should().BeTrue();
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForSecondary_WhenXHeld()
-    {
+    public void GetHeldButtons_ReturnsTrue_ForSecondary_WhenXHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.X));
 
         _ = sut.GetHeldButtons()[(int)PicoButton.Secondary].Should().BeTrue();
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForPause_WhenEscapeHeld()
-    {
+    public void GetHeldButtons_ReturnsTrue_ForPause_WhenEscapeHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.Escape));
 
         _ = sut.GetHeldButtons()[(int)PicoButton.Pause].Should().BeTrue();
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsFalse_ForUnboundKey()
-    {
+    public void GetHeldButtons_ReturnsFalse_ForUnboundKey() {
         // OemTilde is not bound to any PicoButton in default bindings
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.OemTilde));
 
@@ -153,8 +138,7 @@ public sealed class PollingInputProviderTests
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsFalse_ForOtherButtons_WhenOnlyLeftHeld()
-    {
+    public void GetHeldButtons_ReturnsFalse_ForOtherButtons_WhenOnlyLeftHeld() {
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.Left));
         bool[] held = sut.GetHeldButtons();
 
@@ -168,14 +152,12 @@ public sealed class PollingInputProviderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetHeldButtons_RespectsUpdatedBindings()
-    {
+    public void GetHeldButtons_RespectsUpdatedBindings() {
         // Q is not in default bindings for Left
         PollingInputProvider sut = CreateSut(getKeyboard: () => KeysDown(Keys.Q));
         _ = sut.GetHeldButtons()[(int)PicoButton.Left].Should().BeFalse();
 
-        InputBindings newBindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>>
-        {
+        InputBindings newBindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>> {
             [PicoButton.Left] = [new KeyboardSource(Keys.Q)],
         });
         sut.SetBindings(newBindings);
@@ -189,10 +171,8 @@ public sealed class PollingInputProviderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetHeldButtons_ReturnsTrue_ForPrimary_WhenMouseLeftHeld()
-    {
-        InputBindings bindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>>
-        {
+    public void GetHeldButtons_ReturnsTrue_ForPrimary_WhenMouseLeftHeld() {
+        InputBindings bindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>> {
             [PicoButton.Primary] = [new MouseSource(MouseButton.Left)],
         });
         var mouseState = new MouseState(0, 0, 0,
@@ -208,10 +188,8 @@ public sealed class PollingInputProviderTests
     }
 
     [Fact]
-    public void GetHeldButtons_ReturnsFalse_ForPrimary_WhenMouseLeftNotHeld()
-    {
-        InputBindings bindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>>
-        {
+    public void GetHeldButtons_ReturnsFalse_ForPrimary_WhenMouseLeftNotHeld() {
+        InputBindings bindings = new(new Dictionary<PicoButton, IReadOnlyList<InputSource>> {
             [PicoButton.Primary] = [new MouseSource(MouseButton.Left)],
         });
 

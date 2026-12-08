@@ -15,15 +15,13 @@ namespace CSharpCraft.Tests.PcraftBase.Menu;
 // Pure tests — no graphics device needed
 // --------------------------------------------------------------------------
 
-public sealed class InventoryMenuPureTests
-{
+public sealed class InventoryMenuPureTests {
     // --------------------------------------------------------------------------
     #region Constructor argument validation
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenListIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenListIsNull() {
         Func<InventoryMenu> act = () => new InventoryMenu(list: null!);
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("list");
     }
@@ -34,16 +32,14 @@ public sealed class InventoryMenuPureTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_InitializesSelToZero()
-    {
+    public void Constructor_InitializesSelToZero() {
         List<InventorySlot> list = [new StackableItem(PcraftData.Wood, 1)];
         InventoryMenu menu = new(list);
         _ = menu.Sel.Should().Be(0);
     }
 
     [Fact]
-    public void Constructor_ExposesListReference()
-    {
+    public void Constructor_ExposesListReference() {
         List<InventorySlot> list = [new StackableItem(PcraftData.Wood, 1)];
         InventoryMenu menu = new(list);
         _ = menu.List.Should().BeSameAs(list);
@@ -58,20 +54,17 @@ public sealed class InventoryMenuPureTests
 // --------------------------------------------------------------------------
 
 [Collection("Fna")]
-public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
-{
+public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable {
     private TempMusicDirectory? _musicDir;
     private string? _sfxDir;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _musicDir?.Dispose();
         if (_sfxDir is not null && Directory.Exists(_sfxDir))
             Directory.Delete(_sfxDir, recursive: true);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -83,8 +76,7 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
         public IReadOnlyList<SfxPack> Sfx => [new SfxPack("test", "pcraft_og_")];
     }
 
-    private GameOrchestrator BuildOrchestrator(IInputManager? input = null)
-    {
+    private GameOrchestrator BuildOrchestrator(IInputManager? input = null) {
         _musicDir = FnaFixture.CreateTempMusicDirectory("s0.ogg");
         _sfxDir = FnaFixture.CreateTempSfxDirectory(
             "pcraft_og_16", "pcraft_og_17", "pcraft_og_18");
@@ -105,8 +97,7 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_IncreasesSel_WhenBtnp3Pressed()
-    {
+    public void Update_IncreasesSel_WhenBtnp3Pressed() {
         FakeInputManager fake = new();
         fake.PressOnce(3);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -121,15 +112,13 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DecreasesSel_WhenBtnp2Pressed()
-    {
+    public void Update_DecreasesSel_WhenBtnp2Pressed() {
         FakeInputManager fake = new();
         fake.PressOnce(2);
         using GameOrchestrator orch = BuildOrchestrator(fake);
         Pico8.Initialize(orch);
         List<InventorySlot> list = [new StackableItem(PcraftData.Wood, 1), new StackableItem(PcraftData.Stone, 1)];
-        InventoryMenu menu = new(list)
-        {
+        InventoryMenu menu = new(list) {
             Sel = 1
         };
         PlayerEntity player = new(F32.Zero, F32.Zero) { CurMenu = menu };
@@ -140,8 +129,7 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_WrapsSel_ToLast_WhenBtnp2AtFirstItem()
-    {
+    public void Update_WrapsSel_ToLast_WhenBtnp2AtFirstItem() {
         // Loop(-1, 2) = 1 — PICO-8 uses modular wrap, not clamp
         FakeInputManager fake = new();
         fake.PressOnce(2);
@@ -157,15 +145,13 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_WrapsSel_ToFirst_WhenBtnp3AtLastItem()
-    {
+    public void Update_WrapsSel_ToFirst_WhenBtnp3AtLastItem() {
         FakeInputManager fake = new();
         fake.PressOnce(3);
         using GameOrchestrator orch = BuildOrchestrator(fake);
         Pico8.Initialize(orch);
         List<InventorySlot> list = [new StackableItem(PcraftData.Wood, 1), new StackableItem(PcraftData.Stone, 1)];
-        InventoryMenu menu = new(list)
-        {
+        InventoryMenu menu = new(list) {
             Sel = 1 // at last (2 items, 0-based)
         };
         PlayerEntity player = new(F32.Zero, F32.Zero) { CurMenu = menu };
@@ -181,8 +167,7 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SetsCurMenuToNull_WhenBtnp4Pressed()
-    {
+    public void Update_SetsCurMenuToNull_WhenBtnp4Pressed() {
         FakeInputManager fake = new();
         fake.PressOnce(5);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -202,8 +187,7 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_SetsStateCurItemToSelectedItem_WhenBtnp5()
-    {
+    public void Update_SetsStateCurItemToSelectedItem_WhenBtnp5() {
         FakeInputManager fake = new();
         fake.PressOnce(4);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -219,8 +203,7 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_SetsCurMenuToNull_WhenBtnp5Equips()
-    {
+    public void Update_SetsCurMenuToNull_WhenBtnp5Equips() {
         FakeInputManager fake = new();
         fake.PressOnce(4);
         using GameOrchestrator orch = BuildOrchestrator(fake);
@@ -235,8 +218,7 @@ public sealed class InventoryMenuFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Update_DoesNotEquip_WhenListIsEmpty_AndBtnp5()
-    {
+    public void Update_DoesNotEquip_WhenListIsEmpty_AndBtnp5() {
         // No items → btn5 is a no-op; menu stays open
         FakeInputManager fake = new();
         fake.PressOnce(4);

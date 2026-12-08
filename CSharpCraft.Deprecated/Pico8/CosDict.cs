@@ -1,7 +1,6 @@
 ﻿namespace CSharpCraft.Pico8;
 
-public class CosDict
-{
+public class CosDict {
     public readonly Dictionary<double, double> LookupTable = new()
     {
 { 0, 6553.6 },

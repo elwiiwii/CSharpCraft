@@ -4,8 +4,7 @@ using PSharp8.Input;
 
 namespace CSharpCraft.Input;
 
-internal sealed class PollingInputProvider : IInputProvider
-{
+internal sealed class PollingInputProvider : IInputProvider {
     private InputBindings _bindings;
     private readonly Func<KeyboardState> _getKeyboard;
     private readonly Func<GamePadState> _getGamePad;
@@ -16,8 +15,7 @@ internal sealed class PollingInputProvider : IInputProvider
         : this(bindings,
                Keyboard.GetState,
                () => GamePad.GetState(PlayerIndex.One),
-               Mouse.GetState)
-    {
+               Mouse.GetState) {
     }
 
     /// <summary>Testable constructor — callers inject state-supplier delegates.</summary>
@@ -25,33 +23,27 @@ internal sealed class PollingInputProvider : IInputProvider
         InputBindings bindings,
         Func<KeyboardState> getKeyboard,
         Func<GamePadState> getGamePad,
-        Func<MouseState> getMouse)
-    {
+        Func<MouseState> getMouse) {
         _bindings = bindings ?? throw new ArgumentNullException(nameof(bindings));
         _getKeyboard = getKeyboard ?? throw new ArgumentNullException(nameof(getKeyboard));
         _getGamePad = getGamePad ?? throw new ArgumentNullException(nameof(getGamePad));
         _getMouse = getMouse ?? throw new ArgumentNullException(nameof(getMouse));
     }
 
-    public void SetBindings(InputBindings bindings)
-    {
+    public void SetBindings(InputBindings bindings) {
         _bindings = bindings ?? throw new ArgumentNullException(nameof(bindings));
     }
 
-    public bool[] GetHeldButtons()
-    {
+    public bool[] GetHeldButtons() {
         KeyboardState keyboard = _getKeyboard();
         GamePadState gamepad = _getGamePad();
         MouseState mouse = _getMouse();
 
         bool[] held = new bool[7];
-        foreach (PicoButton button in Enum.GetValues<PicoButton>())
-        {
+        foreach (PicoButton button in Enum.GetValues<PicoButton>()) {
             int i = (int)button;
-            foreach (InputSource source in _bindings[button])
-            {
-                if (IsSourceHeld(source, keyboard, gamepad, mouse))
-                {
+            foreach (InputSource source in _bindings[button]) {
+                if (IsSourceHeld(source, keyboard, gamepad, mouse)) {
                     held[i] = true;
                     break;
                 }
@@ -66,10 +58,8 @@ internal sealed class PollingInputProvider : IInputProvider
         InputSource source,
         KeyboardState keyboard,
         GamePadState gamepad,
-        MouseState mouse)
-    {
-        return source switch
-        {
+        MouseState mouse) {
+        return source switch {
             KeyboardSource ks => keyboard.IsKeyDown(ks.Key),
             GamePadSource gs => gamepad.IsButtonDown(gs.Button),
             MouseSource ms => IsMouseButtonDown(mouse, ms.Button),
@@ -77,10 +67,8 @@ internal sealed class PollingInputProvider : IInputProvider
         };
     }
 
-    private static bool IsMouseButtonDown(MouseState state, MouseButton button)
-    {
-        return button switch
-        {
+    private static bool IsMouseButtonDown(MouseState state, MouseButton button) {
+        return button switch {
             MouseButton.Left => state.LeftButton == ButtonState.Pressed,
             MouseButton.Right => state.RightButton == ButtonState.Pressed,
             MouseButton.Middle => state.MiddleButton == ButtonState.Pressed,

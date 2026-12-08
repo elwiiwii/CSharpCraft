@@ -6,15 +6,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.Input;
 
-public class InputEventTranslatorTests
-{
+public class InputEventTranslatorTests {
     // --------------------------------------------------------------------------
     #region Translate Keyboard
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void TranslateKeyboard_ReturnsNull_WhenKeycodeUnrecognised()
-    {
+    public void TranslateKeyboard_ReturnsNull_WhenKeycodeUnrecognised() {
         InputEvent? result = InputEventTranslator.TranslateKeyboard(0xDEADBEEFu, isDown: true, timestampNs: 0UL);
 
         _ = result.Should().BeNull();
@@ -92,8 +90,7 @@ public class InputEventTranslatorTests
     [InlineData(0x0000005cu, (int)Keys.OemPipe)]         // SDLK_BACKSLASH
     [InlineData(0x0000005du, (int)Keys.OemCloseBrackets)]// SDLK_RIGHTBRACKET
     [InlineData(0x00000060u, (int)Keys.OemTilde)]        // SDLK_GRAVE
-    public void TranslateKeyboard_ReturnsKeyboardSourceEvent_WhenKeycodeKnown(uint keycode, int expectedKeyInt)
-    {
+    public void TranslateKeyboard_ReturnsKeyboardSourceEvent_WhenKeycodeKnown(uint keycode, int expectedKeyInt) {
         InputEvent? result = InputEventTranslator.TranslateKeyboard(keycode, isDown: true, timestampNs: 0UL);
 
         _ = result.Should().NotBeNull();
@@ -101,8 +98,7 @@ public class InputEventTranslatorTests
     }
 
     [Fact]
-    public void TranslateKeyboard_PreservesIsDown_WhenTrue()
-    {
+    public void TranslateKeyboard_PreservesIsDown_WhenTrue() {
         InputEvent? result = InputEventTranslator.TranslateKeyboard(0x40000050u, isDown: true, timestampNs: 0UL);
 
         _ = result.Should().NotBeNull();
@@ -110,8 +106,7 @@ public class InputEventTranslatorTests
     }
 
     [Fact]
-    public void TranslateKeyboard_PreservesIsDown_WhenFalse()
-    {
+    public void TranslateKeyboard_PreservesIsDown_WhenFalse() {
         InputEvent? result = InputEventTranslator.TranslateKeyboard(0x40000050u, isDown: false, timestampNs: 0UL);
 
         _ = result.Should().NotBeNull();
@@ -119,8 +114,7 @@ public class InputEventTranslatorTests
     }
 
     [Fact]
-    public void TranslateKeyboard_PreservesTimestampNs()
-    {
+    public void TranslateKeyboard_PreservesTimestampNs() {
         InputEvent? result = InputEventTranslator.TranslateKeyboard(0x40000050u, isDown: true, timestampNs: 12345UL);
 
         _ = result.Should().NotBeNull();
@@ -135,8 +129,7 @@ public class InputEventTranslatorTests
     [Theory]
     [InlineData(0)]    // below valid SDL range (1-based, so 0 is unrecognised)
     [InlineData(99)]   // far above valid SDL range
-    public void TranslateMouse_ReturnsNull_WhenButtonUnrecognised(byte sdlButton)
-    {
+    public void TranslateMouse_ReturnsNull_WhenButtonUnrecognised(byte sdlButton) {
         InputEvent? result = InputEventTranslator.TranslateMouse(sdlButton, isDown: true, timestampNs: 0UL);
 
         _ = result.Should().BeNull();
@@ -148,8 +141,7 @@ public class InputEventTranslatorTests
     [InlineData(3, (int)MouseButton.Right)]     // SDL button 3 → Right
     [InlineData(4, (int)MouseButton.X1)]        // SDL button 4 → X1
     [InlineData(5, (int)MouseButton.X2)]        // SDL button 5 → X2
-    public void TranslateMouse_ReturnsMouseSourceEvent_ForEachSdlButton(byte sdlButton, int expectedButtonInt)
-    {
+    public void TranslateMouse_ReturnsMouseSourceEvent_ForEachSdlButton(byte sdlButton, int expectedButtonInt) {
         InputEvent? result = InputEventTranslator.TranslateMouse(sdlButton, isDown: true, timestampNs: 0UL);
 
         _ = result.Should().NotBeNull();
@@ -157,8 +149,7 @@ public class InputEventTranslatorTests
     }
 
     [Fact]
-    public void TranslateMouse_PreservesIsDown()
-    {
+    public void TranslateMouse_PreservesIsDown() {
         InputEvent? result = InputEventTranslator.TranslateMouse(sdlButton: 1, isDown: false, timestampNs: 0UL);
 
         _ = result.Should().NotBeNull();
@@ -166,8 +157,7 @@ public class InputEventTranslatorTests
     }
 
     [Fact]
-    public void TranslateMouse_PreservesTimestampNs()
-    {
+    public void TranslateMouse_PreservesTimestampNs() {
         InputEvent? result = InputEventTranslator.TranslateMouse(sdlButton: 1, isDown: true, timestampNs: 99999UL);
 
         _ = result.Should().NotBeNull();
@@ -180,8 +170,7 @@ public class InputEventTranslatorTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void TranslateGamepad_ReturnsNull_WhenButtonUnrecognised()
-    {
+    public void TranslateGamepad_ReturnsNull_WhenButtonUnrecognised() {
         InputEvent? result = InputEventTranslator.TranslateGamepad(sdlButton: 99, isDown: true, timestampNs: 0UL);
 
         _ = result.Should().BeNull();
@@ -203,8 +192,7 @@ public class InputEventTranslatorTests
     [InlineData(12, (int)Buttons.DPadDown)]       // SDL DPAD_DOWN  → DPadDown
     [InlineData(13, (int)Buttons.DPadLeft)]       // SDL DPAD_LEFT  → DPadLeft
     [InlineData(14, (int)Buttons.DPadRight)]      // SDL DPAD_RIGHT → DPadRight
-    public void TranslateGamepad_ReturnsGamePadSourceEvent_ForEachSdlButton(byte sdlButton, int expectedButtonInt)
-    {
+    public void TranslateGamepad_ReturnsGamePadSourceEvent_ForEachSdlButton(byte sdlButton, int expectedButtonInt) {
         InputEvent? result = InputEventTranslator.TranslateGamepad(sdlButton, isDown: true, timestampNs: 0UL);
 
         _ = result.Should().NotBeNull();
@@ -212,8 +200,7 @@ public class InputEventTranslatorTests
     }
 
     [Fact]
-    public void TranslateGamepad_PreservesIsDown()
-    {
+    public void TranslateGamepad_PreservesIsDown() {
         InputEvent? result = InputEventTranslator.TranslateGamepad(sdlButton: 0, isDown: false, timestampNs: 0UL);
 
         _ = result.Should().NotBeNull();
@@ -221,8 +208,7 @@ public class InputEventTranslatorTests
     }
 
     [Fact]
-    public void TranslateGamepad_PreservesTimestampNs()
-    {
+    public void TranslateGamepad_PreservesTimestampNs() {
         InputEvent? result = InputEventTranslator.TranslateGamepad(sdlButton: 0, isDown: true, timestampNs: 77777UL);
 
         _ = result.Should().NotBeNull();

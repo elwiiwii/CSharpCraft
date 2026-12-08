@@ -9,8 +9,7 @@ namespace CSharpCraft.Tests.MenuShared;
 /// The hover and activation rule shared by every sprite menu: the cursor hovers whichever control
 /// it is deepest inside, and a press activates that control.
 /// </summary>
-public sealed class MenuButtonGroupTests
-{
+public sealed class MenuButtonGroupTests {
     private const float Step = MenuPalette.HoverStep;
 
     /// <summary>A label-less 16x16 control, so its hit region is exactly its sprite.</summary>
@@ -26,8 +25,7 @@ public sealed class MenuButtonGroupTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenDefsIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenDefsIsNull() {
         var act = () => new MenuButtonGroup(null!);
 
         act.Should().Throw<ArgumentNullException>().WithParameterName("defs");
@@ -40,16 +38,14 @@ public sealed class MenuButtonGroupTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void HoveredIndex_StartsAtMinusOne_BeforeTheFirstUpdate()
-    {
+    public void HoveredIndex_StartsAtMinusOne_BeforeTheFirstUpdate() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
 
         sut.HoveredIndex.Should().Be(-1);
     }
 
     [Fact]
-    public void Update_HoversNothing_WhenTheCursorIsOverNoControl()
-    {
+    public void Update_HoversNothing_WhenTheCursorIsOverNoControl() {
         var sut = new MenuButtonGroup([Control(0, 0), Control(40, 0)]);
 
         sut.Update(new Vector2(20, 20), pressed: false);
@@ -58,8 +54,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_HoversTheControlUnderTheCursor()
-    {
+    public void Update_HoversTheControlUnderTheCursor() {
         var sut = new MenuButtonGroup([Control(0, 0), Control(40, 0)]);
 
         sut.Update(new Vector2(48, 8), pressed: false);
@@ -68,8 +63,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_HoversNothing_OnceTheCursorLeaves()
-    {
+    public void Update_HoversNothing_OnceTheCursorLeaves() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
         sut.Update(new Vector2(8, 8), pressed: false);
 
@@ -85,8 +79,7 @@ public sealed class MenuButtonGroupTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_PicksTheDeepestControl_WhenHitRegionsOverlap()
-    {
+    public void Update_PicksTheDeepestControl_WhenHitRegionsOverlap() {
         // Both cover (10,10); it is far inside the first and near the edge of the second.
         var sut = new MenuButtonGroup([Control(0, 0), Control(8, 8)]);
 
@@ -96,8 +89,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_PicksTheDeepestControl_NotTheFirstOneDefined()
-    {
+    public void Update_PicksTheDeepestControl_NotTheFirstOneDefined() {
         // Same two controls, opposite side of the overlap: now the second is the deeper one, so
         // resolution is by depth rather than by declaration order.
         var sut = new MenuButtonGroup([Control(0, 0), Control(8, 8)]);
@@ -114,8 +106,7 @@ public sealed class MenuButtonGroupTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_ReturnsNull_WhenTheCursorIsOverNothing()
-    {
+    public void Update_ReturnsNull_WhenTheCursorIsOverNothing() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
 
         MenuButtonDef? activated = sut.Update(new Vector2(100, 100), pressed: true);
@@ -124,8 +115,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_ReturnsNull_WhenNotPressed()
-    {
+    public void Update_ReturnsNull_WhenNotPressed() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
 
         MenuButtonDef? activated = sut.Update(new Vector2(8, 8), pressed: false);
@@ -134,8 +124,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_ReturnsAndRunsTheHoveredControl_WhenPressed()
-    {
+    public void Update_ReturnsAndRunsTheHoveredControl_WhenPressed() {
         var invoked = 0;
         var defs = new[] { Control(0, 0, () => invoked++), Control(40, 0) };
         var sut = new MenuButtonGroup(defs);
@@ -147,8 +136,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_RunsOnlyTheHoveredControlsAction()
-    {
+    public void Update_RunsOnlyTheHoveredControlsAction() {
         var first = 0;
         var second = 0;
         var sut = new MenuButtonGroup([Control(0, 0, () => first++), Control(40, 0, () => second++)]);
@@ -160,8 +148,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_ReturnsTheControl_EvenWhenItHasNoAction()
-    {
+    public void Update_ReturnsTheControl_EvenWhenItHasNoAction() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
 
         MenuButtonDef? activated = sut.Update(new Vector2(8, 8), pressed: true);
@@ -170,8 +157,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_RunsTheAction_OncePerPressNotPerFrame()
-    {
+    public void Update_RunsTheAction_OncePerPressNotPerFrame() {
         var invoked = 0;
         var sut = new MenuButtonGroup([Control(0, 0, () => invoked++)]);
 
@@ -189,8 +175,7 @@ public sealed class MenuButtonGroupTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_NeverHoversADisabledControl()
-    {
+    public void Update_NeverHoversADisabledControl() {
         var sut = new MenuButtonGroup([Control(0, 0, isEnabled: false)]);
 
         sut.Update(new Vector2(8, 8), pressed: false);
@@ -199,8 +184,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_NeverActivatesADisabledControl()
-    {
+    public void Update_NeverActivatesADisabledControl() {
         var invoked = 0;
         var sut = new MenuButtonGroup([Control(0, 0, () => invoked++, isEnabled: false)]);
 
@@ -211,8 +195,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_HoversTheEnabledControl_WhenADisabledOneOverlapsIt()
-    {
+    public void Update_HoversTheEnabledControl_WhenADisabledOneOverlapsIt() {
         var sut = new MenuButtonGroup([Control(0, 0, isEnabled: false), Control(0, 0)]);
 
         sut.Update(new Vector2(8, 8), pressed: false);
@@ -227,8 +210,7 @@ public sealed class MenuButtonGroupTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Update_RampsHoverTowardsOne_OverTwelveFrames()
-    {
+    public void Update_RampsHoverTowardsOne_OverTwelveFrames() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
 
         for (int i = 0; i < 12; i++)
@@ -238,8 +220,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_ClampsHoverAtOne()
-    {
+    public void Update_ClampsHoverAtOne() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
 
         for (int i = 0; i < 40; i++)
@@ -249,8 +230,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_UnRampsHover_WhenTheCursorLeaves()
-    {
+    public void Update_UnRampsHover_WhenTheCursorLeaves() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
         sut.Update(new Vector2(8, 8), pressed: false);
         float hovered = sut.Buttons[0].Hover;
@@ -261,8 +241,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_ClampsHoverAtZero()
-    {
+    public void Update_ClampsHoverAtZero() {
         var sut = new MenuButtonGroup([Control(0, 0)]);
 
         for (int i = 0; i < 40; i++)
@@ -272,8 +251,7 @@ public sealed class MenuButtonGroupTests
     }
 
     [Fact]
-    public void Update_LeavesADisabledControlsHoverAtZero()
-    {
+    public void Update_LeavesADisabledControlsHoverAtZero() {
         var sut = new MenuButtonGroup([Control(0, 0, isEnabled: false)]);
 
         for (int i = 0; i < 40; i++)

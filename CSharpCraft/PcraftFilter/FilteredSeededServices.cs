@@ -9,13 +9,11 @@ namespace CSharpCraft.PcraftFilter;
 /// generating the actual game level, so the map the player sees in a preview is
 /// always identical to the map they play on.
 /// </summary>
-internal sealed class FilteredSeededServices : SeededServices
-{
+internal sealed class FilteredSeededServices : SeededServices {
     private readonly FilterSet _filters;
 
     internal FilteredSeededServices(long seed, FilterSet filters)
-        : base(seed)
-    {
+        : base(seed) {
         _filters = filters ?? throw new ArgumentNullException(nameof(filters));
     }
 

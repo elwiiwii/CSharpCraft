@@ -18,16 +18,14 @@ namespace CSharpCraft.Tests.PcraftBase;
 // --------------------------------------------------------------------------
 
 [Collection("Fna")]
-public sealed class DeluxeSeededServicesTests(FnaFixture fixture)
-{
+public sealed class DeluxeSeededServicesTests(FnaFixture fixture) {
     private const long Seed = 99999L;
 
     // -----------------------------------------------------------------------
     #region Helpers
     // -----------------------------------------------------------------------
 
-    private GameOrchestrator BuildOrchestrator()
-    {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
             ".",
             ".",
@@ -38,8 +36,7 @@ public sealed class DeluxeSeededServicesTests(FnaFixture fixture)
             fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -58,15 +55,13 @@ public sealed class DeluxeSeededServicesTests(FnaFixture fixture)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void DeluxeSeededServices_IsSubclassOf_DeluxeServices()
-    {
+    public void DeluxeSeededServices_IsSubclassOf_DeluxeServices() {
         _ = typeof(DeluxeSeededServices).Should().BeDerivedFrom<DeluxeServices>(
             because: "DeluxeSeededServices must inherit Deluxe map-step generation");
     }
 
     [Fact]
-    public void DeluxeSeededServices_IsSubclassOf_SeededServices_Transitively()
-    {
+    public void DeluxeSeededServices_IsSubclassOf_SeededServices_Transitively() {
         // SeededServices → PcraftServices; but DeluxeSeededServices derives from
         // DeluxeServices → PcraftServices, so it is NOT a SeededServices subtype.
         // Verify the actual chain: DeluxeSeededServices → DeluxeServices → PcraftServices.
@@ -81,40 +76,33 @@ public sealed class DeluxeSeededServicesTests(FnaFixture fixture)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void ResetLevel_SpawnTile_MatchesSeededServices_ForSameSeed()
-    {
+    public void ResetLevel_SpawnTile_MatchesSeededServices_ForSameSeed() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
         // Capture spawn produced by plain SeededServices.
         int seededSpawnX, seededSpawnY;
         _ = new SeededServices(Seed);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
             seededSpawnX = F32.FloorToInt(player.X / F32.FromInt(16));
             seededSpawnY = F32.FloorToInt(player.Y / F32.FromInt(16));
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
 
         // Capture spawn produced by DeluxeSeededServices with the same seed.
         int deluxeSpawnX, deluxeSpawnY;
         _ = new DeluxeSeededServices(Seed);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
             deluxeSpawnX = F32.FloorToInt(player.X / F32.FromInt(16));
             deluxeSpawnY = F32.FloorToInt(player.Y / F32.FromInt(16));
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
 
@@ -131,38 +119,31 @@ public sealed class DeluxeSeededServicesTests(FnaFixture fixture)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void ResetLevel_SpawnTile_IsDeterministic_ForSameSeed()
-    {
+    public void ResetLevel_SpawnTile_IsDeterministic_ForSameSeed() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
         int spawnX1, spawnY1;
         _ = new DeluxeSeededServices(Seed);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
             spawnX1 = F32.FloorToInt(player.X / F32.FromInt(16));
             spawnY1 = F32.FloorToInt(player.Y / F32.FromInt(16));
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
 
         int spawnX2, spawnY2;
         _ = new DeluxeSeededServices(Seed);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
             spawnX2 = F32.FloorToInt(player.X / F32.FromInt(16));
             spawnY2 = F32.FloorToInt(player.Y / F32.FromInt(16));
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
 

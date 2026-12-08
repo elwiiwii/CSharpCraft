@@ -4,8 +4,7 @@ using PSharp8.Settings;
 
 namespace CSharpCraft.Settings;
 
-public class SettingsManager : IDisposable
-{
+public class SettingsManager : IDisposable {
     private readonly GameOrchestrator _orchestrator;
     private readonly GraphicsDeviceManager _gdm;
     private readonly HotReloadableSettings<GeneralSettings> _general;
@@ -13,8 +12,7 @@ public class SettingsManager : IDisposable
     public SettingsManager(
         string configDirectory,
         GameOrchestrator orchestrator,
-        GraphicsDeviceManager graphicsDeviceManager)
-    {
+        GraphicsDeviceManager graphicsDeviceManager) {
         ArgumentNullException.ThrowIfNull(configDirectory);
         ArgumentNullException.ThrowIfNull(orchestrator);
         ArgumentNullException.ThrowIfNull(graphicsDeviceManager);
@@ -35,8 +33,7 @@ public class SettingsManager : IDisposable
     /// Flush any pending hot-reload changes and apply them.
     /// Call once per game tick before input processing.
     /// </summary>
-    public void Update()
-    {
+    public void Update() {
         GeneralSettings previousGeneral = _general.Current;
         _general.FlushPending();
 
@@ -44,13 +41,11 @@ public class SettingsManager : IDisposable
             ApplyAll(_general.Current);
     }
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _general.Dispose();
     }
 
-    private void ApplyAll(GeneralSettings settings)
-    {
+    private void ApplyAll(GeneralSettings settings) {
         _orchestrator.ApplyInputSettings(settings.InputBindings, settings.BtnpConfig);
         _orchestrator.ApplyAudioSettings(settings.MusicVolume, settings.SfxVolume);
         ApplyWindowSettings(settings);
@@ -64,8 +59,7 @@ public class SettingsManager : IDisposable
     private static void ApplyRoomServerSettings(GeneralSettings settings)
         => RoomNetworkManager.Current.ApplyDirectory(settings.RoomServerHost, settings.RoomServerPort);
 
-    private void ApplyWindowSettings(GeneralSettings settings)
-    {
+    private void ApplyWindowSettings(GeneralSettings settings) {
         _gdm.PreferredBackBufferWidth = settings.WindowWidth;
         _gdm.PreferredBackBufferHeight = settings.WindowHeight;
         _gdm.IsFullScreen = settings.Fullscreen;

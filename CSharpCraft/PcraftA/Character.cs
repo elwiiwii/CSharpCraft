@@ -1,9 +1,9 @@
 using PSharp8.Graphics;
+using PSharp8.Input;
 
 namespace CSharpCraft.PcraftA;
 
-internal class Character(int x, int y, int health)
-{
+internal class Character(int x, int y, int health) {
     internal F32 X = F32.FromInt(x);
     internal F32 Y = F32.FromInt(y);
     internal F32 Vx = default;
@@ -18,8 +18,7 @@ internal class Character(int x, int y, int health)
     //internal F32 DeltaX 
     //internal F32 DeltaY 
 
-    internal void Draw()
-    {
+    internal void Draw() {
         CharacterPalette palette = GetPalette();
         F32 cosRot = Pico8.Cos(Rotation);
         F32 sinRot = Pico8.Sin(Rotation);
@@ -32,8 +31,7 @@ internal class Character(int x, int y, int health)
         F32 walkOffset = Pico8.Sin(WalkFrame * 2) * F32.FromDouble(1.5);
         Tile curGround = CurLevel.GetTile(X, Y);
 
-        if (curGround.Type == GrWater)
-        {
+        if (curGround.Type == GrWater) {
             y += 4;
             Pico8.Circ(x + (cosPerp * 3) + (cosRot * walkOffset),
                        y + (sinPerp * 3) + (sinRot * walkOffset),
@@ -42,16 +40,14 @@ internal class Character(int x, int y, int health)
                        y - (sinPerp * 3) - (sinRot * walkOffset),
                        F32.FromInt(3), PicoColor._06LightGrey);
 
-            F32 anc = 3 + (CurLevel.Time * 3 % F32.One * 3);
+            F32 rippleFrame = 3 + (CurLevel.Time * 3 % F32.One * 3);
             Pico8.Circ(x + (cosPerp * 3) + (cosRot * walkOffset),
                        y + (sinPerp * 3) + (sinRot * walkOffset),
-                       anc, PicoColor._06LightGrey);
+                       rippleFrame, PicoColor._06LightGrey);
             Pico8.Circ(x - (cosPerp * 3) - (cosRot * walkOffset),
                        y - (sinPerp * 3) - (sinRot * walkOffset),
-                       anc, PicoColor._06LightGrey);
-        }
-        else
-        {
+                       rippleFrame, PicoColor._06LightGrey);
+        } else {
             Pico8.Circfill(x + (cosPerp * 2) - (cosRot * walkOffset),
                            y + 3 + (sinPerp * 2) - (sinRot * walkOffset),
                            F32.FromInt(3), palette.Leg);
@@ -62,9 +58,8 @@ internal class Character(int x, int y, int health)
 
         const int handSpr = 75;
         Pico8.Pal([palette.Arm, palette.Hand, palette.Outline]);
-        
-        if (curGround.Type != GrWater)
-        {
+
+        if (curGround.Type != GrWater) {
             Pico8.Circfill(x + (cosPerp * 3) + (cosRot * walkOffset),
                            y + (sinPerp * 3) + (sinRot * walkOffset),
                            F32.FromInt(3), palette.Shoulder);
@@ -90,12 +85,10 @@ internal class Character(int x, int y, int health)
         (int rHandFlipX, int rHandFlipY) = Mirror(rHandRot);
 
         int curItemSpr = handSpr;
-        if (CurItem is not null)
-        {
+        if (CurItem is not null) {
             Pico8.Pal();
             curItemSpr = CurItem.Type.Spr;
-            if (CurItem is ToolItem curTool)
-            {
+            if (CurItem is ToolItem curTool) {
                 int power = curTool.Power - 1;
                 if (power >= 0 && power < PcraftData.PwrPal.Length)
                     Pico8.Pal(PcraftData.PwrPal[power]);
@@ -115,15 +108,12 @@ internal class Character(int x, int y, int health)
         Pico8.Circfill(x - cosRot, y - sinRot - 3, F32.FromInt(3), palette.Hair);
     }
 
-    internal virtual CharacterPalette GetPalette()
-    {
+    internal virtual CharacterPalette GetPalette() {
         return new(0, 0, 0, 0, 0, 0, 0, 0);
     }
 
-    internal static (int flipX, int flipY) Mirror(F32 rot)
-    {
-        return rot.Double switch
-        {
+    internal static (int flipX, int flipY) Mirror(F32 rot) {
+        return rot.Double switch {
             < 0.125 => (0, 1),
             < 0.325 => (0, 0),
             < 0.625 => (1, 0),
@@ -141,8 +131,7 @@ internal class CharacterPalette(
     PicoColor hair,
     PicoColor arm,
     PicoColor hand,
-    PicoColor outline)
-{
+    PicoColor outline) {
     internal PicoColor Leg = leg;
     internal PicoColor Body = body;
     internal PicoColor Shoulder = shoulder;
@@ -153,21 +142,68 @@ internal class CharacterPalette(
     internal PicoColor Outline = outline;
 }
 
-internal sealed class Player(int x, int y, int health = 100, int stamina = 100) : Character(x, y, health)
-{
+internal class Player(int x, int y, int health = 100, int stamina = 100) : Character(x, y, health) {
     internal F32 LastX = F32.FromInt(x);
     internal F32 LastY = F32.FromInt(y);
     internal F32 LerpHealth = F32.FromInt(health);
     internal F32 Stamina = F32.FromInt(stamina);
     internal F32 LerpStam = F32.FromInt(stamina);
-    internal bool CanAct = false;
     internal GroundType LastGround = default;
     internal List<InventorySlot> Inventory = [];
     internal IMenu? CurMenu = null;
     internal bool IsSwitchingLevel = false;
 
-    internal override CharacterPalette GetPalette()
-    {
+    internal virtual void Update() {
+        //if player.try_handle_menu() { return; }
+
+        //try_apply_level_change();
+        //try_schedule_level_change();
+        //clean_up_held_item();
+        //update_ground();
+
+        //player.handle_movement();
+
+        //calculate_movement();
+        //update_entities();
+        //update_enemies();
+        //apply_movement();
+
+        //player.handle_action();
+
+        //try_apply_death();
+        //apply_stamina();
+        //advance_time();
+    }
+
+    internal virtual void HandleMovement() {
+        if (Pico8.Btn(PicoButton.Left)) { MoveLeft(); }
+        if (Pico8.Btn(PicoButton.Right)) { MoveRight(); }
+        if (Pico8.Btn(PicoButton.Up)) { MoveUp(); }
+        if (Pico8.Btn(PicoButton.Down)) { MoveDown(); }
+    }
+
+    internal virtual void HandleAction() {
+        bool canAct = true;
+        if (Pico8.Btnp(PicoButton.Primary, repeat: false)) {
+            canAct = false; // source of 1f & plunch
+            if (InStationRange()) // uses previous position
+            {
+                if (CurItem == PickupTool) { PickUpStation(); } else { OpenStationMenu(); }
+            } else if (CurItem.IsStation()) {
+                TryPlaceStation();
+            } else {
+                canAct = true;
+            }
+        }
+        if (canAct && Pico8.Btn(PicoButton.Primary)) {
+            if (InCombatRange()) { HandleCombat(); } else if (InWallRange()) { HandleDamage(); } else { TryAction(); }
+        }
+        if (Pico8.Btnp(PicoButton.Secondary, repeat: false)) {
+            OpenInventory();
+        }
+    }
+
+    internal override CharacterPalette GetPalette() {
         return new(
             leg: PicoColor._01DarkBlue,
             body: PicoColor._02DarkPurple,
@@ -181,15 +217,17 @@ internal sealed class Player(int x, int y, int health = 100, int stamina = 100) 
     }
 }
 
-internal sealed class Zombie(int x, int y, int health = 10) : Character(x, y, health)
-{
+internal class Zombie(int x, int y, int health = 10) : Character(x, y, health) {
     internal F32 OffsetX = default;
     internal F32 OffsetY = default;
     internal MovePattern MovePattern = default;
     internal F32 MoveTimer = default;
 
-    internal override CharacterPalette GetPalette()
-    {
+    internal virtual void Update() {
+
+    }
+
+    internal override CharacterPalette GetPalette() {
         return new(
             leg: PicoColor._01DarkBlue,
             body: PicoColor._08Red,
@@ -203,8 +241,7 @@ internal sealed class Zombie(int x, int y, int health = 10) : Character(x, y, he
     }
 }
 
-internal enum MovePattern
-{
+internal enum MovePattern {
     Wait = 0,
     Walk = 1,
     Chase = 2,

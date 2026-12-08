@@ -6,8 +6,7 @@ using FixMath;
 
 namespace CSharpCraft.Competitive;
 
-public class PickBanSceneOld() : IScene, IDisposable
-{
+public class PickBanSceneOld() : IScene, IDisposable {
     private float animationTimer;
     private int gameCount;
     private int turn;
@@ -33,8 +32,7 @@ public class PickBanSceneOld() : IScene, IDisposable
     public (int w, int h) Resolution { get => (128, 128); }
     private Pico8Functions p8;
 
-    public void Init(Pico8Functions pico8)
-    {
+    public void Init(Pico8Functions pico8) {
         p8 = pico8;
 
         animationTimer = 0;
@@ -70,15 +68,13 @@ public class PickBanSceneOld() : IScene, IDisposable
         gameSeeds.Add(new SeedType { Name = "SeedType0", Description = "game 5", Status = "PLAYED", Xpos = 103, Ypos = 103, });
     }
 
-    public async void Update()
-    {
+    public async void Update() {
         seedTypes[selectedType].Selected = false;
         if (p8.Btnp(0)) { selectedType -= 1; }
         if (p8.Btnp(1)) { selectedType += 1; }
         if (p8.Btnp(2) && selectedType > 4) { selectedType -= 4; }
         if (p8.Btnp(3) && selectedType < 5) { selectedType += 4; }
-        if (selectedType < 1) { selectedType = 1; }
-        else if (selectedType > 7) { selectedType = 7; }
+        if (selectedType < 1) { selectedType = 1; } else if (selectedType > 7) { selectedType = 7; }
         seedTypes[selectedType].Selected = true;
 
         SeedType turnType = turns[turn];
@@ -86,63 +82,46 @@ public class PickBanSceneOld() : IScene, IDisposable
         SeedType gameType = gameSeeds[gameCount - 1];
 
         int unbannedCount = 0;
-        foreach (SeedType seedType in seedTypes)
-        {
+        foreach (SeedType seedType in seedTypes) {
             if (seedType.Status == "UNBANNED") { unbannedCount++; }
         }
-        if (unbannedCount == 0)
-        {
-            foreach (SeedType seedType in seedTypes)
-            {
-                if (seedType.Name != "SeedType0")
-                {
+        if (unbannedCount == 0) {
+            foreach (SeedType seedType in seedTypes) {
+                if (seedType.Name != "SeedType0") {
                     seedType.Status = "UNBANNED";
                 }
             }
         }
 
-        if (gameCount > 1)
-        {
+        if (gameCount > 1) {
             seedTypes[5].Unavailable = false;
             seedTypes[6].Unavailable = false;
             seedTypes[7].Unavailable = false;
-            if (p8.Btnp(5) && !selectedSeedType.Unavailable)
-            {
-                if (selectedSeedType.Status == "UNBANNED")
-                {
+            if (p8.Btnp(5) && !selectedSeedType.Unavailable) {
+                if (selectedSeedType.Status == "UNBANNED") {
                     gameType.Name = $"SeedType{selectedType}";
                     selectedSeedType.Status = gameType.Status;
-                    if (gameCount < 5)
-                    {
+                    if (gameCount < 5) {
                         gameCount++; //testing
                     }
-                }
-                else if (selectedSeedType.Status == "BANNED")
-                {
+                } else if (selectedSeedType.Status == "BANNED") {
                     selectedSeedType.Status = "UNBANNED";
                 }
             }
-        }
-        else if (gameCount == 1)
-        {
-            if (turn == 3)
-            {
+        } else if (gameCount == 1) {
+            if (turn == 3) {
                 seedTypes[5].Unavailable = true;
                 seedTypes[6].Unavailable = true;
                 seedTypes[7].Unavailable = true;
-                if (p8.Btnp(5) && !selectedSeedType.Unavailable && selectedSeedType.Status == "UNBANNED")
-                {
+                if (p8.Btnp(5) && !selectedSeedType.Unavailable && selectedSeedType.Status == "UNBANNED") {
                     turnType.Name = $"SeedType{selectedType}";
                     selectedSeedType.Status = turnType.Status;
                     gameType.Name = $"SeedType{selectedType}";
                     selectedSeedType.Status = gameType.Status;
                     gameCount++; //testing
                 }
-            }
-            else
-            {
-                if (p8.Btnp(5) && selectedSeedType.Status == "UNBANNED")
-                {
+            } else {
+                if (p8.Btnp(5) && selectedSeedType.Status == "UNBANNED") {
                     turnType.Name = $"SeedType{selectedType}";
                     seedTypes[selectedType].Status = turnType.Status;
                     turn++;
@@ -153,8 +132,7 @@ public class PickBanSceneOld() : IScene, IDisposable
         animationTimer += 0.025f;
     }
 
-    private void DrawSeedType(SeedType seedType, bool animated)
-    {
+    private void DrawSeedType(SeedType seedType, bool animated) {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
         Vector2 quarterSize = new(p8.Cell.Width / 4f, p8.Cell.Height / 4f);
 
@@ -162,86 +140,67 @@ public class PickBanSceneOld() : IScene, IDisposable
         bool animationCheck = animated && seedType.Status == "UNBANNED" && !seedType.Unavailable;
 
         p8.Batch.Draw(p8.TextureDictionary[animationCheck ? seedType.Name + Math.Floor(animationTimer % 4) : seedType.Name], new Vector2((seedType.Xpos + 2) * p8.Cell.Width, (seedType.Ypos + 2) * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, quarterSize, SpriteEffects.None, 0);
-        
-        if (seedType.Status == "BANNED")
-        {
+
+        if (seedType.Status == "BANNED") {
             color = 1;
             p8.Batch.Draw(p8.TextureDictionary["SeedSelector"], new Vector2(seedType.Xpos * p8.Cell.Width, seedType.Ypos * p8.Cell.Height), null, seedType.Selected ? p8.Colors[14] : p8.Colors[color], 0, Vector2.Zero, size, SpriteEffects.None, 0);
             p8.Batch.Draw(p8.TextureDictionary["SeedCross"], new Vector2((seedType.Xpos + 2) * p8.Cell.Width, (seedType.Ypos + 2) * p8.Cell.Height), null, seedType.Selected ? p8.Colors[14] : p8.Colors[1], 0, Vector2.Zero, size, SpriteEffects.None, 0);
-        }
-        else
-        {
+        } else {
             p8.Batch.Draw(p8.TextureDictionary["SeedSelector"], new Vector2(seedType.Xpos * p8.Cell.Width, seedType.Ypos * p8.Cell.Height), null, seedType.Selected ? p8.Colors[14] : p8.Colors[color], 0, Vector2.Zero, size, SpriteEffects.None, 0);
         }
-        if (seedType.Status == "PLAYED" || seedType.Unavailable)
-        {
+        if (seedType.Status == "PLAYED" || seedType.Unavailable) {
             color = 1;
             p8.Batch.Draw(p8.TextureDictionary["SeedSelector"], new Vector2(seedType.Xpos * p8.Cell.Width, seedType.Ypos * p8.Cell.Height), null, seedType.Selected ? p8.Colors[14] : p8.Colors[color], 0, Vector2.Zero, size, SpriteEffects.None, 0);
             p8.Batch.Draw(p8.TextureDictionary["SeedGreyOut"], new Vector2(seedType.Xpos * p8.Cell.Width, seedType.Ypos * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
         }
     }
 
-    private void DrawInitialSeedSelection(SeedType seedType, int order)
-    {
+    private void DrawInitialSeedSelection(SeedType seedType, int order) {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
         Vector2 quarterSize = new(p8.Cell.Width / 4f, p8.Cell.Height / 4f);
 
         p8.Batch.Draw(p8.TextureDictionary[seedType.Name], new Vector2((seedType.Xpos + 2) * p8.Cell.Width, (seedType.Ypos + 2) * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, quarterSize, SpriteEffects.None, 0);
 
         int color = 2;
-        if (order > turn)
-        {
+        if (order > turn) {
             color = 2;
-        }
-        else if (order < turn)
-        {
+        } else if (order < turn) {
             color = 1;
-        }
-        else
-        {
+        } else {
             color = 14;
         }
 
         p8.Batch.Draw(p8.TextureDictionary["SeedSelectorArrow"], new Vector2((seedType.Xpos - 9) * p8.Cell.Width, seedType.Ypos * p8.Cell.Height), null, p8.Colors[color], 0, Vector2.Zero, size, SpriteEffects.None, 0);
     }
 
-    private void DrawSeedSelection(SeedType seedType, int order)
-    {
+    private void DrawSeedSelection(SeedType seedType, int order) {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
         Vector2 quarterSize = new(p8.Cell.Width / 4f, p8.Cell.Height / 4f);
 
         p8.Batch.Draw(p8.TextureDictionary[seedType.Name], new Vector2((seedType.Xpos + 2) * p8.Cell.Width, (seedType.Ypos + 2) * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, quarterSize, SpriteEffects.None, 0);
 
         int color = 2;
-        if (order > gameCount)
-        {
+        if (order > gameCount) {
             color = 2;
-        }
-        else if (order < gameCount)
-        {
+        } else if (order < gameCount) {
             color = 1;
             Printc("lost", seedType.Xpos + 12, seedType.Ypos - 6, 6);
-        }
-        else
-        {
+        } else {
             color = 14;
         }
 
         p8.Batch.Draw(p8.TextureDictionary["SeedSelector"], new Vector2(seedType.Xpos * p8.Cell.Width, seedType.Ypos * p8.Cell.Height), null, p8.Colors[color], 0, Vector2.Zero, size, SpriteEffects.None, 0);
     }
 
-    private void Printc(string t, int x, int y, int c)
-    {
+    private void Printc(string t, int x, int y, int c) {
         p8.Print(t, x - t.Length * 2, y, c);
     }
 
-    private void PrintR(string t, int x, int y, int c)
-    {
+    private void PrintR(string t, int x, int y, int c) {
         p8.Print(t, x + 2 - t.Length * 4, y, c);
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         p8.Cls();
 
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
@@ -278,16 +237,13 @@ public class PickBanSceneOld() : IScene, IDisposable
         DrawSeedType(seedTypes[6], false);
         DrawSeedType(seedTypes[7], false);
 
-        if (gameCount > 1)
-        {
+        if (gameCount > 1) {
             DrawSeedSelection(gameSeeds[0], 1);
             DrawSeedSelection(gameSeeds[1], 2);
             DrawSeedSelection(gameSeeds[2], 3);
             DrawSeedSelection(gameSeeds[3], 4);
             DrawSeedSelection(gameSeeds[4], 5);
-        }
-        else if (gameCount == 1)
-        {
+        } else if (gameCount == 1) {
             p8.Print("ban", 4, 97, 6);
             p8.Print("1", 19, 97, 6);
             p8.Print("ban", 38, 97, 6);
@@ -309,8 +265,7 @@ public class PickBanSceneOld() : IScene, IDisposable
     public string MapData => @"";
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
 
     }
 

@@ -2,8 +2,7 @@ using RoomNet;
 
 namespace CSharpCraft.Network;
 
-internal enum RoomDirectoryStatus
-{
+internal enum RoomDirectoryStatus {
     /// <summary>No usable server address, so there is nothing to list and nowhere to publish.</summary>
     NotConfigured,
     Idle,
@@ -21,8 +20,7 @@ internal enum RoomDirectoryStatus
 /// <see cref="Listings"/> whenever the result is needed. This is an interface so scenes can be
 /// driven by a fake instead of a real socket.
 /// </remarks>
-internal interface IRoomDirectory
-{
+internal interface IRoomDirectory {
     RoomDirectoryStatus Status { get; }
 
     /// <summary>

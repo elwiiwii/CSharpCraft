@@ -7,11 +7,9 @@ using PSharp8.Input;
 
 namespace CSharpCraft;
 
-internal class FnaGame : Game
-{
+internal class FnaGame : Game {
     [STAThread]
-    private static void Main(string[] args)
-    {
+    private static void Main(string[] args) {
         Environment.SetEnvironmentVariable("FNA_PLATFORM_BACKEND", "SDL3");
         Environment.SetEnvironmentVariable("FNA_NO_OPENGL_INTERCEPTION", "1");
         ArgumentNullException.ThrowIfNull(args);
@@ -29,8 +27,7 @@ internal class FnaGame : Game
     private SettingsManager? _settingsManager;
     private PollingInputProvider? _inputProvider;
 
-    private FnaGame()
-    {
+    private FnaGame() {
         _graphics = new GraphicsDeviceManager(this);
 
         // Allow the user to resize the window
@@ -46,8 +43,7 @@ internal class FnaGame : Game
         IsMouseVisible = true;
     }
 
-    protected override void Initialize()
-    {
+    protected override void Initialize() {
         base.Initialize();
 
         _inputProvider = new PollingInputProvider(InputBindings.Default);
@@ -75,8 +71,7 @@ internal class FnaGame : Game
         _settingsManager = new SettingsManager(configDir, _orchestrator, _graphics);
     }
 
-    protected override void Update(GameTime gameTime)
-    {
+    protected override void Update(GameTime gameTime) {
         // base.Update() must be called first so FNA processes platform events,
         // making Keyboard/GamePad/Mouse.GetState() reflect the current frame.
         base.Update(gameTime);
@@ -88,14 +83,12 @@ internal class FnaGame : Game
         RoomNetworkManager.Current.PollEvents();
     }
 
-    protected override void Draw(GameTime gameTime)
-    {
+    protected override void Draw(GameTime gameTime) {
         _orchestrator!.Draw(gameTime.ElapsedGameTime);
         base.Draw(gameTime);
     }
 
-    protected override void UnloadContent()
-    {
+    protected override void UnloadContent() {
         _settingsManager?.Dispose();
         _orchestrator?.Dispose();
 
@@ -107,14 +100,12 @@ internal class FnaGame : Game
     //    base.OnExiting(sender, args);
     //}
 
-    private void Window_ClientSizeChanged(object? sender, EventArgs args)
-    {
+    private void Window_ClientSizeChanged(object? sender, EventArgs args) {
         int newW = Window.ClientBounds.Width;
         int newH = Window.ClientBounds.Height;
         if (newW > 0 && newH > 0 &&
             (_graphics.PreferredBackBufferWidth != newW ||
-             _graphics.PreferredBackBufferHeight != newH))
-        {
+             _graphics.PreferredBackBufferHeight != newH)) {
             _graphics.PreferredBackBufferWidth = newW;
             _graphics.PreferredBackBufferHeight = newH;
             _graphics.ApplyChanges();

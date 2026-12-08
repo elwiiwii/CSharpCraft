@@ -5,8 +5,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Data;
 
-public sealed class DroppedItemEntityTests
-{
+public sealed class DroppedItemEntityTests {
     private static readonly ItemDef Wood = new("wood", 103);
 
     // --------------------------------------------------------------------------
@@ -14,29 +13,25 @@ public sealed class DroppedItemEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_SetsType()
-    {
+    public void Constructor_SetsType() {
         _ = new DroppedItemEntity(Wood, F32.Zero, F32.Zero, F32.FromInt(120)).Type.Should().BeSameAs(Wood);
     }
 
     [Fact]
-    public void Constructor_SetsPosition()
-    {
+    public void Constructor_SetsPosition() {
         DroppedItemEntity sut = new(Wood, F32.FromInt(10), F32.FromInt(20), F32.FromInt(120));
         _ = sut.X.Should().Be(F32.FromInt(10));
         _ = sut.Y.Should().Be(F32.FromInt(20));
     }
 
     [Fact]
-    public void Constructor_SetsTimer()
-    {
+    public void Constructor_SetsTimer() {
         DroppedItemEntity sut = new(Wood, F32.Zero, F32.Zero, timer: F32.FromInt(115));
         _ = sut.Timer.Should().Be(F32.FromInt(115));
     }
 
     [Fact]
-    public void Constructor_SetsVelocity_WhenProvided()
-    {
+    public void Constructor_SetsVelocity_WhenProvided() {
         DroppedItemEntity sut = new(Wood, F32.FromInt(10), F32.FromInt(20), F32.FromInt(120),
             vx: F32.FromInt(3), vy: F32.FromInt(-1));
         _ = sut.Vx.Should().Be(F32.FromInt(3));
@@ -44,8 +39,7 @@ public sealed class DroppedItemEntityTests
     }
 
     [Fact]
-    public void Constructor_DefaultsVelocityToZero()
-    {
+    public void Constructor_DefaultsVelocityToZero() {
         DroppedItemEntity sut = new(Wood, F32.Zero, F32.Zero, F32.FromInt(120));
         _ = sut.Vx.Should().Be(F32.Zero);
         _ = sut.Vy.Should().Be(F32.Zero);
@@ -57,8 +51,7 @@ public sealed class DroppedItemEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void HasCol_PropertyDoesNotExist()
-    {
+    public void HasCol_PropertyDoesNotExist() {
         PropertyInfo? prop = typeof(DroppedItemEntity).GetProperty(
             "HasCol",
             System.Reflection.BindingFlags.Instance |
@@ -68,8 +61,7 @@ public sealed class DroppedItemEntityTests
     }
 
     [Fact]
-    public void GiveItem_PropertyDoesNotExist()
-    {
+    public void GiveItem_PropertyDoesNotExist() {
         PropertyInfo? prop = typeof(DroppedItemEntity).GetProperty(
             "GiveItem",
             System.Reflection.BindingFlags.Instance |

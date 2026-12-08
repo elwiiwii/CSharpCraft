@@ -5,8 +5,7 @@ namespace CSharpCraft.PcraftSeeded.Noise;
 /// inner three-quarters of the grid. The search is completely independent of
 /// terrain noise — each candidate is derived solely from (masterSeed, k).
 /// </summary>
-internal static class SpawnFinder
-{
+internal static class SpawnFinder {
     private const int MaxCandidates = 500;
 
     /// <summary>
@@ -17,8 +16,7 @@ internal static class SpawnFinder
         long masterSeed,
         MapClassifier classifier,
         int gridSx,
-        int gridSy)
-    {
+        int gridSy) {
         if (classifier is null)
             throw new ArgumentNullException(nameof(classifier));
 
@@ -32,8 +30,7 @@ internal static class SpawnFinder
 
         const int spawnSalt = 0x5350_4157;
 
-        for (int k = 0; k < MaxCandidates; k++)
-        {
+        for (int k = 0; k < MaxCandidates; k++) {
             Random rng = new(SeedMixer.Combine(masterSeed, k, spawnSalt));
             int x = minX + rng.Next(rangeX);
             int y = minY + rng.Next(rangeY);

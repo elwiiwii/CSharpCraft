@@ -25,27 +25,25 @@ using FixPointCS;
 using System;
 using System.Runtime.CompilerServices;
 
-namespace FixMath
-{
+namespace FixMath {
     /// <summary>
     /// Signed 32.32 fixed point value struct.
     /// </summary>
     [Serializable]
-    public struct F64 : IComparable<F64>, IEquatable<F64>, IComparable
-    {
+    public struct F64 : IComparable<F64>, IEquatable<F64>, IComparable {
         // Constants
-        public static F64 Neg1      { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Neg1); } }
-        public static F64 Zero      { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Zero); } }
-        public static F64 Half      { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Half); } }
-        public static F64 One       { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.One); } }
-        public static F64 Two       { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Two); } }
-        public static F64 Pi        { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Pi); } }
-        public static F64 Pi2       { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Pi2); } }
-        public static F64 PiHalf    { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.PiHalf); } }
-        public static F64 E         { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.E); } }
+        public static F64 Neg1 { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Neg1); } }
+        public static F64 Zero { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Zero); } }
+        public static F64 Half { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Half); } }
+        public static F64 One { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.One); } }
+        public static F64 Two { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Two); } }
+        public static F64 Pi { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Pi); } }
+        public static F64 Pi2 { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.Pi2); } }
+        public static F64 PiHalf { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.PiHalf); } }
+        public static F64 E { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.E); } }
 
-        public static F64 MinValue  { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.MinValue); } }
-        public static F64 MaxValue  { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.MaxValue); } }
+        public static F64 MinValue { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.MinValue); } }
+        public static F64 MaxValue { [MethodImpl(FixedUtil.AggressiveInlining)] get { return FromRaw(Fixed64.MaxValue); } }
 
         // Raw fixed point value
         public long Raw;
@@ -197,44 +195,37 @@ namespace FixMath
         public static F64 Clamp(F64 a, F64 min, F64 max) { return FromRaw(Fixed64.Clamp(a.Raw, min.Raw, max.Raw)); }
         public static F64 Clamp01(F64 a) { return FromRaw(Fixed64.Clamp(a.Raw, Fixed64.Zero, Fixed64.One)); }
 
-        public static F64 Lerp(F64 a, F64 b, F64 t)
-        {
+        public static F64 Lerp(F64 a, F64 b, F64 t) {
             long tb = t.Raw;
             long ta = Fixed64.One - tb;
             return FromRaw(Fixed64.Mul(a.Raw, ta) + Fixed64.Mul(b.Raw, tb));
         }
 
-        public bool Equals(F64 other)
-        {
+        public bool Equals(F64 other) {
             return (Raw == other.Raw);
         }
 
-        public override bool Equals(object obj)
-        {
+        public override bool Equals(object obj) {
             if (!(obj is F64))
                 return false;
             return ((F64)obj).Raw == Raw;
         }
 
-        public int CompareTo(F64 other)
-        {
+        public int CompareTo(F64 other) {
             if (Raw < other.Raw) return -1;
             if (Raw > other.Raw) return +1;
             return 0;
         }
 
-        public override string ToString()
-        {
+        public override string ToString() {
             return Fixed64.ToString(Raw);
         }
 
-        public override int GetHashCode()
-        {
+        public override int GetHashCode() {
             return Raw.GetHashCode();
         }
 
-        int IComparable.CompareTo(object obj)
-        {
+        int IComparable.CompareTo(object obj) {
             if (obj is F64 other)
                 return CompareTo(other);
             else if (obj is null)

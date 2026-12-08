@@ -16,8 +16,7 @@ namespace CSharpCraft.Tests.PcraftPreview;
 // Tests that verify level.Map writes are in [Collection("Fna")].
 // --------------------------------------------------------------------------
 
-public sealed class SeededMapGeneratorTests
-{
+public sealed class SeededMapGeneratorTests {
     private const long Seed = 12345L;
     private const int GridSx = 64;
     private const int GridSy = 64;
@@ -27,8 +26,7 @@ public sealed class SeededMapGeneratorTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void InitRndWat_ReturnsJaggedArray16x16()
-    {
+    public void InitRndWat_ReturnsJaggedArray16x16() {
         F32[][] rnd = SeededMapGenerator.InitRndWat(Seed);
 
         _ = rnd.Should().HaveCount(16, "outer dimension must be 16");
@@ -37,8 +35,7 @@ public sealed class SeededMapGeneratorTests
     }
 
     [Fact]
-    public void InitRndWat_MatchesSampleResultRndWat_ForEachCell()
-    {
+    public void InitRndWat_MatchesSampleResultRndWat_ForEachCell() {
         // SampleResult.RndWat[i,j] and InitRndWat(seed)[i][j] use the same hash formula.
         SampleResult sampleResult = PcraftWorldSampler.Sample(Seed, radius: 4);
         F32[][] rnd = SeededMapGenerator.InitRndWat(Seed);
@@ -51,8 +48,7 @@ public sealed class SeededMapGeneratorTests
     }
 
     [Fact]
-    public void InitRndWat_ProducesDifferentResults_ForDifferentSeeds()
-    {
+    public void InitRndWat_ProducesDifferentResults_ForDifferentSeeds() {
         F32[][] rnd1 = SeededMapGenerator.InitRndWat(Seed);
         F32[][] rnd2 = SeededMapGenerator.InitRndWat(Seed + 1);
 
@@ -65,8 +61,7 @@ public sealed class SeededMapGeneratorTests
     }
 
     [Fact]
-    public void InitRndWat_ProducesIdenticalResults_ForSameSeed()
-    {
+    public void InitRndWat_ProducesIdenticalResults_ForSameSeed() {
         F32[][] rnd1 = SeededMapGenerator.InitRndWat(Seed);
         F32[][] rnd2 = SeededMapGenerator.InitRndWat(Seed);
 
@@ -77,8 +72,7 @@ public sealed class SeededMapGeneratorTests
     }
 
     [Fact]
-    public void InitRndWat_AllValuesInRange_ZeroToOneHundred()
-    {
+    public void InitRndWat_AllValuesInRange_ZeroToOneHundred() {
         F32[][] rnd = SeededMapGenerator.InitRndWat(Seed);
 
         for (int i = 0; i < 16; i++)
@@ -94,8 +88,7 @@ public sealed class SeededMapGeneratorTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FindSpawn_MatchesPcraftWorldSampler_SpawnTile_ForSameSeed()
-    {
+    public void FindSpawn_MatchesPcraftWorldSampler_SpawnTile_ForSameSeed() {
         // SeededMapGenerator uses the same SeededNoiseGrid + SpawnFinder internally.
         // Building both sides manually confirms the algorithm produces the same spawn.
         SeededNoiseGrid cur = new(Seed, GridSx, GridSy, GridSx, 0.9, 0.2, 0);
@@ -120,8 +113,7 @@ public sealed class SeededMapGeneratorTests
     [InlineData(1L)]      // small seed
     [InlineData(99999L)]  // larger seed
     [InlineData(-42L)]    // negative seed
-    public void FindSpawn_IsValid_OrNullConsistentWithSampler_AcrossSeeds(long seed)
-    {
+    public void FindSpawn_IsValid_OrNullConsistentWithSampler_AcrossSeeds(long seed) {
         SeededNoiseGrid cur = new(seed, GridSx, GridSy, GridSx, 0.9, 0.2, 0);
         SeededNoiseGrid cur2 = new(seed, GridSx, GridSy, 8, 0.9, 0.4, 1);
         SeededNoiseGrid cur3 = new(seed, GridSx, GridSy, 8, 0.9, 0.3, 2);
@@ -132,13 +124,10 @@ public sealed class SeededMapGeneratorTests
 
         SampleResult sample = PcraftWorldSampler.Sample(seed, radius: 4);
 
-        if (spawn is null)
-        {
+        if (spawn is null) {
             _ = sample.SpawnTileX.Should().Be(-1, "null spawn must match sampler returning -1");
             _ = sample.SpawnTileY.Should().Be(-1);
-        }
-        else
-        {
+        } else {
             _ = spawn.Value.tileX.Should().Be(sample.SpawnTileX);
             _ = spawn.Value.tileY.Should().Be(sample.SpawnTileY);
         }
@@ -153,14 +142,12 @@ public sealed class SeededMapGeneratorTests
 // --------------------------------------------------------------------------
 
 [Collection("Fna")]
-public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
-{
+public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture) {
     private const long Seed = 12345L;
     private const int GridSx = 64;
     private const int GridSy = 64;
 
-    private GameOrchestrator BuildOrchestrator()
-    {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
                 ".",
                 ".",
@@ -171,8 +158,7 @@ public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
                 fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -185,8 +171,7 @@ public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
     }
 
     // Minimal player+level configured for island (levelX=0, levelY=0, sx=64, sy=64).
-    private static (Level level, PlayerEntity player) MakePlayerAndLevel()
-    {
+    private static (Level level, PlayerEntity player) MakePlayerAndLevel() {
         PlayerEntity player = new(F32.Zero, F32.Zero);
         Level level = new(0, 0, GridSx, GridSy, LevelTheme.Surface);
         return (level, player);
@@ -197,8 +182,7 @@ public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateMap_WritesTilesMatchingMapClassifier_ForFullGrid()
-    {
+    public void CreateMap_WritesTilesMatchingMapClassifier_ForFullGrid() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
@@ -216,10 +200,8 @@ public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
         // The 3×3 centre area is overwritten with the hole structure — skip those tiles.
         int holeX = GridSx / 2;
         int holeY = GridSy / 2;
-        for (int i = 0; i < GridSx; i++)
-        {
-            for (int j = 0; j < GridSy; j++)
-            {
+        for (int i = 0; i < GridSx; i++) {
+            for (int j = 0; j < GridSy; j++) {
                 bool isHoleArea = Math.Abs(i - holeX) <= 1 && Math.Abs(j - holeY) <= 1;
                 if (isHoleArea) continue;
 
@@ -232,8 +214,7 @@ public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMap_SetsPlayerSpawn_ToValidSpawnTile()
-    {
+    public void CreateMap_SetsPlayerSpawn_ToValidSpawnTile() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
@@ -249,8 +230,7 @@ public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMap_PlayerSpawn_MatchesPcraftWorldSampler_SpawnTile()
-    {
+    public void CreateMap_PlayerSpawn_MatchesPcraftWorldSampler_SpawnTile() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
@@ -269,8 +249,7 @@ public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMap_SetsCamera_ToMatchPlayerSpawn()
-    {
+    public void CreateMap_SetsCamera_ToMatchPlayerSpawn() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
@@ -284,8 +263,7 @@ public sealed class SeededMapGeneratorFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateMap_IsIdempotent_ForSameSeed()
-    {
+    public void CreateMap_IsIdempotent_ForSameSeed() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 

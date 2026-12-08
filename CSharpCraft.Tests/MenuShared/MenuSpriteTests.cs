@@ -8,15 +8,13 @@ namespace CSharpCraft.Tests.MenuShared;
 /// A source rectangle on a scene's spritesheet. The flip flags exist so one rect in the sheet can
 /// cover mirrored variants, which the custom-room screens rely on for its single arrow sprite.
 /// </summary>
-public sealed class MenuSpriteTests
-{
+public sealed class MenuSpriteTests {
     // --------------------------------------------------------------------------
     #region Constructor
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_StoresTheSourceRect_AndStartsUnflipped()
-    {
+    public void Constructor_StoresTheSourceRect_AndStartsUnflipped() {
         var sut = new MenuSprite(55, 46, 3, 5);
 
         sut.Sx.Should().Be(55);
@@ -34,24 +32,21 @@ public sealed class MenuSpriteTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FlippedX_TogglesTheHorizontalFlip()
-    {
+    public void FlippedX_TogglesTheHorizontalFlip() {
         var sut = new MenuSprite(55, 46, 3, 5);
 
         sut.FlippedX().FlipX.Should().BeTrue();
     }
 
     [Fact]
-    public void FlippedX_Twice_RestoresTheOriginalSprite()
-    {
+    public void FlippedX_Twice_RestoresTheOriginalSprite() {
         var sut = new MenuSprite(55, 46, 3, 5);
 
         sut.FlippedX().FlippedX().Should().Be(sut);
     }
 
     [Fact]
-    public void FlippedY_TogglesTheVerticalFlip_LeavingTheHorizontalAlone()
-    {
+    public void FlippedY_TogglesTheVerticalFlip_LeavingTheHorizontalAlone() {
         var sut = new MenuSprite(55, 46, 3, 5);
 
         MenuSprite flipped = sut.FlippedY();
@@ -64,8 +59,7 @@ public sealed class MenuSpriteTests
     [InlineData(true, false)]  // horizontal only
     [InlineData(false, true)]  // vertical only
     [InlineData(true, true)]   // both - the diagonal mirror
-    public void FlippedXAndY_CombineIndependently(bool flipX, bool flipY)
-    {
+    public void FlippedXAndY_CombineIndependently(bool flipX, bool flipY) {
         var sut = new MenuSprite(0, 0, 3, 5);
 
         MenuSprite flipped = sut;

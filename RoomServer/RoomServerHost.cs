@@ -5,8 +5,7 @@ using RoomNet;
 
 namespace RoomServer;
 
-public sealed class RoomServerHost : INatPunchListener, IDisposable
-{
+public sealed class RoomServerHost : INatPunchListener, IDisposable {
     private static readonly TimeSpan SweepInterval = TimeSpan.FromSeconds(5);
     private readonly RoomServerOptions _options;
     private readonly EventBasedNetListener _listener = new();
@@ -18,8 +17,7 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
     private bool _running;
     private DateTimeOffset _lastSweep;
 
-    public RoomServerHost(RoomServerOptions? options = null)
-    {
+    public RoomServerHost(RoomServerOptions? options = null) {
         _options = options ?? new RoomServerOptions();
         _registry = new RoomRegistry(_options.RoomCapacity, _options.RoomTtl);
         _punch = new PunchCoordinator(_options.PunchCapacity, _options.PunchTtl);
@@ -34,8 +32,7 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
     public RoomRegistry Registry => _registry;
     public PunchCoordinator Punch => _punch;
 
-    public bool Start(int port)
-    {
+    public bool Start(int port) {
         if (!_manager.Start(port)) return false;
 
         _manager.NatPunchModule.Init(this);
@@ -44,8 +41,7 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
         return true;
     }
 
-    public void Poll()
-    {
+    public void Poll() {
         if (!_running) return;
 
         _manager.PollEvents();
@@ -59,8 +55,7 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
         _punch.Prune(now);
     }
 
-    public void Dispose()
-    {
+    public void Dispose() {
         if (_running) _manager.Stop();
 
         _running = false;
@@ -70,13 +65,11 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
     #region Directory
     // --------------------------------------------------------------------------
 
-    private void OnConnectionRequest(ConnectionRequest request)
-    {
+    private void OnConnectionRequest(ConnectionRequest request) {
         request.AcceptIfKey(_options.ConnectionKey);
     }
 
-    private void OnPeerDisconnected(NetPeer peer, DisconnectInfo info)
-    {
+    private void OnPeerDisconnected(NetPeer peer, DisconnectInfo info) {
         if (!_tokensByPeer.Remove(peer, out string? token)) return;
 
         // The connection is the room's lease, so losing it withdraws the listing immediately
@@ -84,17 +77,14 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
         _registry.TryUnregister(token);
     }
 
-    private void OnNetworkReceive(NetPeer peer, NetDataReader reader, byte channel, DeliveryMethod method)
-    {
+    private void OnNetworkReceive(NetPeer peer, NetDataReader reader, byte channel, DeliveryMethod method) {
         // Dispatch on the peeked type: the TryRead* helpers consume bytes before they can tell a
         // message is not theirs, so trying them in turn would corrupt the stream.
         if (!DirectoryProtocol.TryPeekType(reader, out byte type)) return;
 
         if (type == DirectoryProtocol.RegisterType
-            && DirectoryProtocol.TryReadRegister(reader, out RoomAdvertisement room))
-        {
-            if (_registry.TryRegister(room, DateTimeOffset.UtcNow))
-            {
+            && DirectoryProtocol.TryReadRegister(reader, out RoomAdvertisement room)) {
+            if (_registry.TryRegister(room, DateTimeOffset.UtcNow)) {
                 _tokensByPeer[peer] = room.Token;
                 return;
             }
@@ -105,8 +95,7 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
             return;
         }
 
-        if (type == DirectoryProtocol.ListRoomsType && DirectoryProtocol.TryReadListRooms(reader))
-        {
+        if (type == DirectoryProtocol.ListRoomsType && DirectoryProtocol.TryReadListRooms(reader)) {
             DirectoryProtocol.WriteRoomList(_writer, _registry.List(DateTimeOffset.UtcNow));
             peer.Send(_writer, 0, DeliveryMethod.ReliableOrdered);
         }
@@ -118,8 +107,7 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
     #region NAT punch
     // --------------------------------------------------------------------------
 
-    public void OnNatIntroductionRequest(IPEndPoint localEndPoint, IPEndPoint remoteEndPoint, string token)
-    {
+    public void OnNatIntroductionRequest(IPEndPoint localEndPoint, IPEndPoint remoteEndPoint, string token) {
         PunchPlan plan = _punch.Plan(token, localEndPoint, remoteEndPoint, DateTimeOffset.UtcNow);
 
         if (!plan.ShouldIntroduce) return;
@@ -128,8 +116,7 @@ public sealed class RoomServerHost : INatPunchListener, IDisposable
             plan.HostInternal!, plan.HostExternal!, localEndPoint, remoteEndPoint, token);
     }
 
-    public void OnNatIntroductionSuccess(IPEndPoint targetEndPoint, NatAddressType type, string token)
-    {
+    public void OnNatIntroductionSuccess(IPEndPoint targetEndPoint, NatAddressType type, string token) {
     }
 
     // --------------------------------------------------------------------------

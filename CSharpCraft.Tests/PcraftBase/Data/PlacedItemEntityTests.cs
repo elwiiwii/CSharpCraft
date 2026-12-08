@@ -5,8 +5,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Data;
 
-public sealed class PlacedItemEntityTests
-{
+public sealed class PlacedItemEntityTests {
     private static readonly PlaceableItemDef Workbench =
         new BenchItemDef("workbench", 89, 104, [1, 4, 9]);
 
@@ -15,23 +14,20 @@ public sealed class PlacedItemEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_SetsType()
-    {
+    public void Constructor_SetsType() {
         PlacedItemEntity sut = new(Workbench, F32.Zero, F32.Zero);
         _ = sut.Type.Should().BeSameAs(Workbench);
     }
 
     [Fact]
-    public void Constructor_SetsPosition()
-    {
+    public void Constructor_SetsPosition() {
         PlacedItemEntity sut = new(Workbench, F32.FromInt(10), F32.FromInt(20));
         _ = sut.X.Should().Be(F32.FromInt(10));
         _ = sut.Y.Should().Be(F32.FromInt(20));
     }
 
     [Fact]
-    public void Constructor_DefaultsVelocityToZero()
-    {
+    public void Constructor_DefaultsVelocityToZero() {
         PlacedItemEntity sut = new(Workbench, F32.Zero, F32.Zero);
         _ = sut.Vx.Should().Be(F32.Zero);
         _ = sut.Vy.Should().Be(F32.Zero);
@@ -43,8 +39,7 @@ public sealed class PlacedItemEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Timer_PropertyDoesNotExist()
-    {
+    public void Timer_PropertyDoesNotExist() {
         PropertyInfo? prop = typeof(PlacedItemEntity).GetProperty(
             "Timer",
             System.Reflection.BindingFlags.Instance |
@@ -54,8 +49,7 @@ public sealed class PlacedItemEntityTests
     }
 
     [Fact]
-    public void Type_IsPlaceableItemDef()
-    {
+    public void Type_IsPlaceableItemDef() {
         PlacedItemEntity sut = new(Workbench, F32.Zero, F32.Zero);
         _ = (sut.Type is not null).Should().BeTrue();
     }

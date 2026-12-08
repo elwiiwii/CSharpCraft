@@ -7,8 +7,7 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace CSharpCraft.OptionsMenu;
 
-public class ControllerOptions(int startIndex = -1) : IScene, IDisposable
-{
+public class ControllerOptions(int startIndex = -1) : IScene, IDisposable {
 
     public string SceneName { get => "options"; }
     public double Fps { get => 60.0; }
@@ -21,8 +20,7 @@ public class ControllerOptions(int startIndex = -1) : IScene, IDisposable
     private bool waitingForInput;
     private bool lockout;
 
-    public void Init(Pico8Functions pico8)
-    {
+    public void Init(Pico8Functions pico8) {
         p8 = pico8;
 
         menuSelected = (0, startIndex);
@@ -32,10 +30,8 @@ public class ControllerOptions(int startIndex = -1) : IScene, IDisposable
         lockout = true;
     }
 
-    public void Update()
-    {
-        if (menuSelected.ver == -1)
-        {
+    public void Update() {
+        if (menuSelected.ver == -1) {
             if (p8.Btnp(0)) { p8.ScheduleScene(() => new KeyboardOptions()); return; }
             if (p8.Btnp(2)) { p8.ScheduleScene(() => new ControlsOptions()); return; }
             if (p8.Btnp(3)) { menuSelected.ver += 1; }
@@ -44,35 +40,28 @@ public class ControllerOptions(int startIndex = -1) : IScene, IDisposable
 
         if (p8.Btnp(5)) { waitingForInput = true; }
 
-        if (waitingForInput)
-        {
+        if (waitingForInput) {
             GamePadState state = GamePad.GetState(PlayerIndex.One);
             List<Buttons> buttons = new();
 
-            foreach (Buttons button in ButtonsToString.buttonsToString.Keys)
-            {
-                if (state.IsButtonDown(button))
-                {
+            foreach (Buttons button in ButtonsToString.buttonsToString.Keys) {
+                if (state.IsButtonDown(button)) {
                     buttons.Add(button);
                 }
             }
-            
+
             if (buttons.Count == 0) { lockout = false; }
 
-            if (!lockout && buttons.Count == 1)
-            {
+            if (!lockout && buttons.Count == 1) {
                 PropertyInfo[] properties = typeof(OptionsFile).GetProperties();
                 PropertyInfo currentProperty = properties[7 + menuSelected.ver];
                 PropertyInfo? propertyName = typeof(OptionsFile).GetProperty(currentProperty.Name);
                 Binding binding = (Binding)propertyName.GetValue(p8.OptionsFile);
-                if (menuSelected.hor == 0 && propertyName is not null)
-                {
+                if (menuSelected.hor == 0 && propertyName is not null) {
                     Binding newBinding = new Binding(ButtonsToString.buttonsToString[buttons[0]], binding.Bind2);
                     propertyName.SetValue(p8.OptionsFile, newBinding);
                     OptionsFile.JsonWrite(p8.OptionsFile);
-                }
-                else if (propertyName is not null)
-                {
+                } else if (propertyName is not null) {
                     Binding newBinding = new Binding(binding.Bind1, ButtonsToString.buttonsToString[buttons[0]]);
                     propertyName.SetValue(p8.OptionsFile, newBinding);
                     OptionsFile.JsonWrite(p8.OptionsFile);
@@ -89,32 +78,25 @@ public class ControllerOptions(int startIndex = -1) : IScene, IDisposable
         if (p8.Btnp(3)) { menuSelected.ver += 1; }
 
         menuSelected.hor = GeneralFunctions.Loop(menuSelected.hor, menuW);
-        menuSelected.ver = menuSelected.ver > - 1 ? GeneralFunctions.Loop(menuSelected.ver, menuH) : - 1;
+        menuSelected.ver = menuSelected.ver > -1 ? GeneralFunctions.Loop(menuSelected.ver, menuH) : -1;
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         p8.Cls();
 
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
 
         p8.Batch.Draw(p8.TextureDictionary["OptionsBackground4"], new Vector2(0, 0), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
 
-        if (waitingForInput)
-        {
+        if (waitingForInput) {
             p8.Batch.Draw(p8.TextureDictionary["WaitingForInput"], new Vector2(20 * p8.Cell.Width, 51 * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
-        }
-        else
-        {
+        } else {
             p8.Batch.Draw(p8.TextureDictionary["KeybindsMenu"], new Vector2(8 * p8.Cell.Width, 46 * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
 
-            if (menuSelected.ver >= 0)
-            {
+            if (menuSelected.ver >= 0) {
                 Vector2 position5 = new((46 + 36 * menuSelected.hor) * p8.Cell.Width, (menuSelected.ver * 6 + 55) * p8.Cell.Height);
                 p8.Batch.Draw(p8.TextureDictionary["Arrow"], position5, null, p8.Colors[6], 0, Vector2.Zero, size, SpriteEffects.FlipHorizontally, 0);
-            }
-            else if (menuSelected.ver == -1)
-            {
+            } else if (menuSelected.ver == -1) {
                 p8.Rectfill(71, 32, 113, 38, 13);
             }
 
@@ -128,10 +110,8 @@ public class ControllerOptions(int startIndex = -1) : IScene, IDisposable
 
             PropertyInfo[] properties = typeof(OptionsFile).GetProperties();
             int j = 0;
-            foreach (PropertyInfo property in properties)
-            {
-                if (property.Name.StartsWith("Con_"))
-                {
+            foreach (PropertyInfo property in properties) {
+                if (property.Name.StartsWith("Con_")) {
                     p8.Print(property.Name.Substring(4).ToLower(), 8, 55 + j, 7);
                     Binding val = (Binding)property.GetValue(p8.OptionsFile);
                     p8.Print(ButtonNames.buttonNames[val.Bind1], 51, 55 + j, 6);
@@ -148,8 +128,7 @@ public class ControllerOptions(int startIndex = -1) : IScene, IDisposable
     public string MapData => @"";
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
 
     }
 

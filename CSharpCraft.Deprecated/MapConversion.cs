@@ -3,39 +3,33 @@ using CSharpCraft.Pico8;
 
 namespace CSharpCraft;
 
-public class MapConversion : IScene, IDisposable
-{
+public class MapConversion : IScene, IDisposable {
     public string SceneName { get => "map conversion"; }
     public double Fps { get => 60.0; }
     public (int w, int h) Resolution { get => (128, 128); }
     private Pico8Functions? p8;
 
-    public void Init(Pico8Functions pico8)
-    {
+    public void Init(Pico8Functions pico8) {
         p8 = pico8;
         int[] mapInt = Pico8Utils.DataToArray(Pico8Utils.MapFlip(MapData), 2);
         string s = "";
-        for (int i = 0; i < mapInt.Length; i++)
-        {
+        for (int i = 0; i < mapInt.Length; i++) {
             char c1 = (char)(mapInt[i] / 91 + 35);
             char c2 = (char)(mapInt[i] % 91 + 35);
             s = s + $"{c1}{c2}";
-            if (i % MapDimensions.x == MapDimensions.x - 1)
-            {
+            if (i % MapDimensions.x == MapDimensions.x - 1) {
                 s = s + "\n";
             }
         }
         Console.WriteLine(s);
     }
 
-    public void Update()
-    {
+    public void Update() {
 
     }
 
-    public void Draw()
-    {
-        
+    public void Draw() {
+
     }
     public string SpriteImage => "";
     public string SpriteData => @"";
@@ -109,8 +103,7 @@ d11111d111d11d1111dd11d111dddddddddd4d44dddd1d111111d11d111111111111111111111d11
 ".Replace("\n", "").Replace("\r", "");
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
 
     }
 

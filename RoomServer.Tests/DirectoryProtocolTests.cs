@@ -9,8 +9,7 @@ namespace RoomServer.Tests;
 /// Wire format for the room directory. Like the game's room protocol: a type byte then a payload,
 /// and every reader is defensive because the bytes come off the network.
 /// </summary>
-public sealed class DirectoryProtocolTests
-{
+public sealed class DirectoryProtocolTests {
     private static RoomAdvertisement Room(
         string token = "abc123",
         string name = "custom room",
@@ -19,8 +18,7 @@ public sealed class DirectoryProtocolTests
         bool requiresCode = true)
         => new(token, name, players, maxPlayers, requiresCode);
 
-    private static NetDataReader ReadBack(NetDataWriter writer)
-    {
+    private static NetDataReader ReadBack(NetDataWriter writer) {
         var reader = new NetDataReader();
         reader.SetSource(writer.Data, 0, writer.Length);
         return reader;
@@ -31,8 +29,7 @@ public sealed class DirectoryProtocolTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Register_RoundTripsEveryField()
-    {
+    public void Register_RoundTripsEveryField() {
         var writer = new NetDataWriter();
         RoomAdvertisement room = Room();
 
@@ -49,8 +46,7 @@ public sealed class DirectoryProtocolTests
     [InlineData("abc123", "custom room", 1, 0)] // a room that can hold nobody
     [InlineData("abc123", "custom room", 9, 8)] // more players than capacity
     public void WriteRegister_ThrowsArgumentException_ForUnsendableRoom(
-        string token, string name, int players, int maxPlayers)
-    {
+        string token, string name, int players, int maxPlayers) {
         var writer = new NetDataWriter();
 
         var act = () => DirectoryProtocol.WriteRegister(writer, Room(token, name, players, maxPlayers));
@@ -59,8 +55,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void WriteRegister_ThrowsArgumentException_ForOverlongToken()
-    {
+    public void WriteRegister_ThrowsArgumentException_ForOverlongToken() {
         var writer = new NetDataWriter();
         string token = new('a', DirectoryProtocol.MaxTokenLength + 1);
 
@@ -70,8 +65,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void WriteRegister_ThrowsArgumentException_ForOverlongName()
-    {
+    public void WriteRegister_ThrowsArgumentException_ForOverlongName() {
         var writer = new NetDataWriter();
         string name = new('a', DirectoryProtocol.MaxNameLength + 1);
 
@@ -81,8 +75,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void TryReadRegister_ReturnsFalse_WhenMessageTypeIsNotRegister()
-    {
+    public void TryReadRegister_ReturnsFalse_WhenMessageTypeIsNotRegister() {
         var writer = new NetDataWriter();
         DirectoryProtocol.WriteListRooms(writer);
 
@@ -90,8 +83,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void TryReadRegister_ReturnsFalse_WhenPayloadIsTruncated()
-    {
+    public void TryReadRegister_ReturnsFalse_WhenPayloadIsTruncated() {
         var writer = new NetDataWriter();
         writer.Put(DirectoryProtocol.RegisterType);
         writer.Put("abc123"); // token only
@@ -100,8 +92,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void TryReadRegister_ReturnsFalse_WhenSenderClaimsMorePlayersThanCapacity()
-    {
+    public void TryReadRegister_ReturnsFalse_WhenSenderClaimsMorePlayersThanCapacity() {
         // Hand-built, because the writer refuses to produce this - a hostile peer might not.
         var writer = new NetDataWriter();
         writer.Put(DirectoryProtocol.RegisterType);
@@ -121,8 +112,7 @@ public sealed class DirectoryProtocolTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void ListRooms_RoundTrips()
-    {
+    public void ListRooms_RoundTrips() {
         var writer = new NetDataWriter();
 
         DirectoryProtocol.WriteListRooms(writer);
@@ -131,8 +121,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void TryReadListRooms_ReturnsFalse_WhenMessageTypeIsNotAListRequest()
-    {
+    public void TryReadListRooms_ReturnsFalse_WhenMessageTypeIsNotAListRequest() {
         var writer = new NetDataWriter();
         DirectoryProtocol.WriteRegister(writer, Room());
 
@@ -146,8 +135,7 @@ public sealed class DirectoryProtocolTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void RoomList_RoundTripsEmptyList()
-    {
+    public void RoomList_RoundTripsEmptyList() {
         var writer = new NetDataWriter();
 
         DirectoryProtocol.WriteRoomList(writer, []);
@@ -157,8 +145,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void RoomList_RoundTripsEveryRoomInOrder()
-    {
+    public void RoomList_RoundTripsEveryRoomInOrder() {
         var writer = new NetDataWriter();
         RoomAdvertisement[] rooms =
         [
@@ -173,8 +160,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void WriteRoomList_ThrowsArgumentException_ForMoreRoomsThanAListHolds()
-    {
+    public void WriteRoomList_ThrowsArgumentException_ForMoreRoomsThanAListHolds() {
         var writer = new NetDataWriter();
         RoomAdvertisement[] tooMany = [.. Enumerable.Range(0, DirectoryProtocol.MaxRoomsPerList + 1)
             .Select(i => Room(token: $"room{i:0000}"))];
@@ -185,8 +171,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void TryReadRoomList_ReturnsFalse_WhenTheCountExceedsWhatAListHolds()
-    {
+    public void TryReadRoomList_ReturnsFalse_WhenTheCountExceedsWhatAListHolds() {
         var writer = new NetDataWriter();
         writer.Put(DirectoryProtocol.RoomListType);
         writer.Put((byte)200); // claims a full list, supplies none
@@ -196,8 +181,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void TryReadRoomList_ReturnsFalse_WhenTruncatedMidEntry()
-    {
+    public void TryReadRoomList_ReturnsFalse_WhenTruncatedMidEntry() {
         var writer = new NetDataWriter();
         writer.Put(DirectoryProtocol.RoomListType);
         writer.Put((byte)2);
@@ -213,8 +197,7 @@ public sealed class DirectoryProtocolTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void TryPeekType_ReturnsType_WithoutConsumingTheMessage()
-    {
+    public void TryPeekType_ReturnsType_WithoutConsumingTheMessage() {
         var writer = new NetDataWriter();
         DirectoryProtocol.WriteRegister(writer, Room());
         NetDataReader reader = ReadBack(writer);
@@ -227,8 +210,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void TryPeekType_ReturnsFalse_WhenMessageIsEmpty()
-    {
+    public void TryPeekType_ReturnsFalse_WhenMessageIsEmpty() {
         var writer = new NetDataWriter();
 
         DirectoryProtocol.TryPeekType(ReadBack(writer), out byte type).Should().BeFalse();
@@ -236,8 +218,7 @@ public sealed class DirectoryProtocolTests
     }
 
     [Fact]
-    public void TryPeekType_ReturnsFalse_WhenTypeIsUnknown()
-    {
+    public void TryPeekType_ReturnsFalse_WhenTypeIsUnknown() {
         var writer = new NetDataWriter();
         writer.Put((byte)99); // a message type from a future version
 

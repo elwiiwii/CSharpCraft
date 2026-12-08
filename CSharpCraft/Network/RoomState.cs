@@ -1,15 +1,13 @@
 namespace CSharpCraft.Network;
 
-internal sealed class RoomState
-{
+internal sealed class RoomState {
     private readonly List<PlayerSlot> _slots = [];
 
     internal IReadOnlyList<PlayerSlot> Slots => _slots;
 
     internal int PlayerCount => _slots.Count;
 
-    internal int AddPlayer()
-    {
+    internal int AddPlayer() {
         int number = 1;
         while (Contains(number)) number++;
 
@@ -21,8 +19,7 @@ internal sealed class RoomState
         return number;
     }
 
-    internal bool RemovePlayer(int number)
-    {
+    internal bool RemovePlayer(int number) {
         int index = _slots.FindIndex(s => s.Number == number);
         if (index < 0) return false;
 
@@ -30,8 +27,7 @@ internal sealed class RoomState
         return true;
     }
 
-    internal bool SetReady(int number, bool ready)
-    {
+    internal bool SetReady(int number, bool ready) {
         int index = _slots.FindIndex(s => s.Number == number);
         if (index < 0) return false;
 
@@ -41,8 +37,7 @@ internal sealed class RoomState
 
     internal bool Contains(int number) => _slots.Exists(s => s.Number == number);
 
-    internal void ApplySnapshot(IReadOnlyList<PlayerSlot> slots)
-    {
+    internal void ApplySnapshot(IReadOnlyList<PlayerSlot> slots) {
         ArgumentNullException.ThrowIfNull(slots);
 
         _slots.Clear();

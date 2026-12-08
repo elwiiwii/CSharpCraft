@@ -6,15 +6,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.Settings;
 
-public sealed class SettingsManagerTests
-{
+public sealed class SettingsManagerTests {
     // --------------------------------------------------------------------------
     #region Constructor argument validation
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenConfigDirectoryIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenConfigDirectoryIsNull() {
         Func<SettingsManager> act = () => new SettingsManager(
             configDirectory: null!,
             orchestrator: null!,
@@ -23,8 +21,7 @@ public sealed class SettingsManagerTests
     }
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenOrchestratorIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenOrchestratorIsNull() {
         Func<SettingsManager> act = () => new SettingsManager(
             configDirectory: ".",
             orchestrator: null!,
@@ -38,21 +35,18 @@ public sealed class SettingsManagerTests
 }
 
 [Collection("Fna")]
-public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
-{
+public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable {
     private readonly string _tempDir =
         Path.Combine(Path.GetTempPath(), $"CSharpCraft.Tests_{Guid.NewGuid():N}");
     private GameOrchestrator? _lastOrchestrator;
 
-    public void Dispose()
-    {
+    public void Dispose() {
         _lastOrchestrator?.Dispose();
         if (Directory.Exists(_tempDir))
             Directory.Delete(_tempDir, recursive: true);
     }
 
-    private SettingsManager CreateSut(string? configDir = null)
-    {
+    private SettingsManager CreateSut(string? configDir = null) {
         _lastOrchestrator?.Dispose();
         _lastOrchestrator = new GameOrchestrator(
             ".", ".", ".", new EmptyScene(),
@@ -64,10 +58,8 @@ public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenGraphicsDeviceManagerIsNull()
-    {
-        Action act = () =>
-        {
+    public void Constructor_ThrowsArgumentNullException_WhenGraphicsDeviceManagerIsNull() {
+        Action act = () => {
             using GameOrchestrator orch = new(
                 ".", ".", ".", new EmptyScene(),
                 fixture.GraphicsDevice, fixture.GraphicsDeviceManager, fixture.Window);
@@ -77,8 +69,7 @@ public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Constructor_CreatesGeneralJson_WhenFileDoesNotExist()
-    {
+    public void Constructor_CreatesGeneralJson_WhenFileDoesNotExist() {
         using SettingsManager sut = CreateSut();
 
         _ = File.Exists(Path.Combine(_tempDir, "general.json")).Should().BeTrue();
@@ -89,8 +80,7 @@ public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GeneralSettings_ReturnsDefaults_WhenCreatedFromEmptyDirectory()
-    {
+    public void GeneralSettings_ReturnsDefaults_WhenCreatedFromEmptyDirectory() {
         using SettingsManager sut = CreateSut();
 
         _ = sut.GeneralSettings.MusicVolume.Should().Be(100);
@@ -101,8 +91,7 @@ public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Constructor_LoadsExistingGeneralJson_AndExposesSettings()
-    {
+    public void Constructor_LoadsExistingGeneralJson_AndExposesSettings() {
         _ = Directory.CreateDirectory(_tempDir);
         File.WriteAllText(
             Path.Combine(_tempDir, "general.json"),
@@ -122,8 +111,7 @@ public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_AppliesWindowWidth_ToGraphicsDeviceManager()
-    {
+    public void Constructor_AppliesWindowWidth_ToGraphicsDeviceManager() {
         _ = Directory.CreateDirectory(_tempDir);
         File.WriteAllText(
             Path.Combine(_tempDir, "general.json"),
@@ -135,8 +123,7 @@ public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
     }
 
     [Fact]
-    public void Constructor_AppliesWindowHeight_ToGraphicsDeviceManager()
-    {
+    public void Constructor_AppliesWindowHeight_ToGraphicsDeviceManager() {
         _ = Directory.CreateDirectory(_tempDir);
         File.WriteAllText(
             Path.Combine(_tempDir, "general.json"),
@@ -153,8 +140,7 @@ public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public async Task Update_AppliesNewWindowWidth_AfterFileChange()
-    {
+    public async Task Update_AppliesNewWindowWidth_AfterFileChange() {
         using SettingsManager sut = CreateSut();
 
         File.WriteAllText(
@@ -173,8 +159,7 @@ public sealed class SettingsManagerFnaTests(FnaFixture fixture) : IDisposable
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Dispose_DoesNotThrow()
-    {
+    public void Dispose_DoesNotThrow() {
         SettingsManager sut = CreateSut();
         Action act = () => sut.Dispose();
         _ = act.Should().NotThrow();

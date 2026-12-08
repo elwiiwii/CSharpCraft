@@ -2,8 +2,7 @@ using CSharpCraft.PcraftBase.Data;
 
 namespace CSharpCraft.PcraftBase;
 
-internal class PcraftData
-{
+internal class PcraftData {
     private static PcraftData _current = new();
     internal static void SetData(PcraftData d) => _current = d ?? throw new ArgumentNullException(nameof(d));
 
@@ -92,10 +91,8 @@ internal class PcraftData
 
     internal static Tile TileFor(TileId id) => _current.OnTileFor(id);
 
-    protected virtual Tile OnTileFor(TileId id)
-    {
-        return id switch
-        {
+    protected virtual Tile OnTileFor(TileId id) {
+        return id switch {
             TileId.Water => new Tile(TileWater),
             TileId.Sand => new Tile(TileSand),
             TileId.Grass => new Tile(TileGrass),
@@ -113,8 +110,7 @@ internal class PcraftData
 
     internal static int TileIdFor(TileType type) => _current.OnTileIdFor(type);
 
-    protected virtual int OnTileIdFor(TileType type)
-    {
+    protected virtual int OnTileIdFor(TileType type) {
         if (type == TileWater) return (int)TileId.Water;
         if (type == TileSand) return (int)TileId.Sand;
         if (type == TileGrass) return (int)TileId.Grass;
@@ -162,8 +158,7 @@ internal class PcraftData
     #region Static Constructor
     // ------------------------------------------------------------------
 
-    static PcraftData()
-    {
+    static PcraftData() {
         // Sub-phase A: create bench ItemDef objects (no Recipes yet)
         Workbench = new BenchItemDef("workbench", 89, 104, [1, 4, 9]);
         Stonebench = new BenchItemDef("stonebench", 89, 104, [1, 6, 13]);
@@ -208,10 +203,8 @@ internal class PcraftData
             anvilRecipes, anvilRecipes, anvilRecipes
         ];
 
-        for (int j = 0; j < pows.Length; j++)
-        {
-            for (int i = 0; i < toolTypes.Length; i++)
-            {
+        for (int j = 0; j < pows.Length; j++) {
+            for (int i = 0; i < toolTypes.Length; i++) {
                 List<StackableItem> req = [new(materials[j], quant[i] * mult[j])];
                 crafterTable[j].Add(new Recipe(new ToolItem(toolTypes[i], pows[j]), req));
             }
@@ -235,8 +228,7 @@ internal class PcraftData
         Chem.Recipes = chemRecipes;
     }
 
-    private static Recipe MakeRecipe(ItemDef type, int? count, (ItemDef def, int qty)[] reqPairs)
-    {
+    private static Recipe MakeRecipe(ItemDef type, int? count, (ItemDef def, int qty)[] reqPairs) {
         List<StackableItem> req = new(reqPairs.Length);
         foreach ((ItemDef def, int qty) in reqPairs)
             req.Add(new StackableItem(def, qty));

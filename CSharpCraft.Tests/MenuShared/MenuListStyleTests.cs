@@ -11,8 +11,7 @@ namespace CSharpCraft.Tests.MenuShared;
 /// rather than by row, which is what keeps a list that holds fewer rows than it shows - including an
 /// empty one - looking like a list instead of blank screen.
 /// </summary>
-public sealed class MenuListStyleTests
-{
+public sealed class MenuListStyleTests {
     private static readonly MenuListRowStyle First =
         new(PicoColor._01DarkBlue, PicoColor._06LightGrey, PicoColor._13Lavender);
 
@@ -34,8 +33,7 @@ public sealed class MenuListStyleTests
     [InlineData(0)]
     [InlineData(2)]
     [InlineData(4)]
-    public void Band_UsesTheFirstBand_ForEvenRows(int index)
-    {
+    public void Band_UsesTheFirstBand_ForEvenRows(int index) {
         Style().Band(index).Should().Be(First);
     }
 
@@ -43,14 +41,12 @@ public sealed class MenuListStyleTests
     [InlineData(1)]
     [InlineData(3)]
     [InlineData(5)]
-    public void Band_UsesTheSecondBand_ForOddRows(int index)
-    {
+    public void Band_UsesTheSecondBand_ForOddRows(int index) {
         Style().Band(index).Should().Be(Second);
     }
 
     [Fact]
-    public void Band_AlternatesAcrossEverySlotOfAnEmptyList()
-    {
+    public void Band_AlternatesAcrossEverySlotOfAnEmptyList() {
         // An 8-slot list with no rows still paints 8 bands, alternating between the two styles.
         MenuListStyle style = Style();
 
@@ -61,8 +57,7 @@ public sealed class MenuListStyleTests
     }
 
     [Fact]
-    public void Band_KeepsAlternating_ForRowsBelowTheVisibleArea()
-    {
+    public void Band_KeepsAlternating_ForRowsBelowTheVisibleArea() {
         MenuListStyle style = Style();
 
         style.Band(8).Should().Be(First);
@@ -76,20 +71,17 @@ public sealed class MenuListStyleTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void TextColor_IsTheIdleColour_WhenTheRowIsNotHovered()
-    {
+    public void TextColor_IsTheIdleColour_WhenTheRowIsNotHovered() {
         First.TextColor(0f).Should().Be(MenuPalette.FromIndex((int)First.Text));
     }
 
     [Fact]
-    public void TextColor_IsTheHoverColour_WhenTheRowIsFullyHovered()
-    {
+    public void TextColor_IsTheHoverColour_WhenTheRowIsFullyHovered() {
         First.TextColor(1f).Should().Be(MenuPalette.FromIndex((int)First.HoverText));
     }
 
     [Fact]
-    public void TextColor_BlendsBetweenTheTwo_WhileHovering()
-    {
+    public void TextColor_BlendsBetweenTheTwo_WhileHovering() {
         Color half = First.TextColor(0.5f);
 
         half.Should().NotBe(MenuPalette.FromIndex((int)First.Text));

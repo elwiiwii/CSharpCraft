@@ -2,10 +2,8 @@ using Microsoft.Xna.Framework.Input;
 
 namespace CSharpCraft.MenuShared;
 
-internal static class KeyboardChars
-{
-    internal static char? CharFor(Keys key)
-    {
+internal static class KeyboardChars {
+    internal static char? CharFor(Keys key) {
         int value = (int)key;
 
         if (value is >= (int)Keys.A and <= (int)Keys.Z)

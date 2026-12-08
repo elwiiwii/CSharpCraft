@@ -5,15 +5,13 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Physics;
 
-public sealed class CollisionSystemTests
-{
+public sealed class CollisionSystemTests {
     // --------------------------------------------------------------------------
     #region EntColFree
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void EntColFree_ReturnsTrue_WhenChebyshevDistanceIsGreaterThan8()
-    {
+    public void EntColFree_ReturnsTrue_WhenChebyshevDistanceIsGreaterThan8() {
         // entity at (0,0), check point at (9,0) → max(9,0)=9 > 8 → free
         PlayerEntity e = new(F32.Zero, F32.Zero);
 
@@ -23,8 +21,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void EntColFree_ReturnsFalse_WhenChebyshevDistanceIsExactly8()
-    {
+    public void EntColFree_ReturnsFalse_WhenChebyshevDistanceIsExactly8() {
         // entity at (0,0), check point at (8,3) → max(8,3)=8 — NOT >8 → not free
         PlayerEntity e = new(F32.Zero, F32.Zero);
 
@@ -34,8 +31,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void EntColFree_ReturnsFalse_WhenEntitiesCoincide()
-    {
+    public void EntColFree_ReturnsFalse_WhenEntitiesCoincide() {
         // same position → max=0 ≤ 8
         PlayerEntity e = new(F32.FromInt(5), F32.FromInt(5));
 
@@ -45,8 +41,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void EntColFree_UsesChebyshevDistance_NotEuclidean()
-    {
+    public void EntColFree_UsesChebyshevDistance_NotEuclidean() {
         // entity at (0,0), point at (7,7) → Euclidean≈9.9 (>8) but Chebyshev=7 (≤8) → not free
         PlayerEntity e = new(F32.Zero, F32.Zero);
 
@@ -56,8 +51,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void EntColFree_UsesAbsoluteValue_ForNegativeXOffset()
-    {
+    public void EntColFree_UsesAbsoluteValue_ForNegativeXOffset() {
         // entity at (10,10), check at (1,10) → max(9,0)=9 > 8 → free
         PlayerEntity e = new(F32.FromInt(10), F32.FromInt(10));
 
@@ -67,8 +61,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void EntColFree_ReturnsFalse_WhenInsideBox_LessThan8OnBothAxes()
-    {
+    public void EntColFree_ReturnsFalse_WhenInsideBox_LessThan8OnBothAxes() {
         // entity at (0,0), check at (5,6) → max(5,6)=6 ≤ 8
         PlayerEntity e = new(F32.Zero, F32.Zero);
 
@@ -83,8 +76,7 @@ public sealed class CollisionSystemTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void ReflectCol_ReturnsUnchanged_WhenCurrentPositionIsBlocked()
-    {
+    public void ReflectCol_ReturnsUnchanged_WhenCurrentPositionIsBlocked() {
         // ccur=false → reflection logic skipped entirely, velocity returned as-is
         F32 dx = F32.FromInt(2), dy = F32.FromInt(3);
 
@@ -99,8 +91,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void ReflectCol_ReturnsUnchanged_WhenAllPositionsAreFree()
-    {
+    public void ReflectCol_ReturnsUnchanged_WhenAllPositionsAreFree() {
         // ccur=true, ctotal=true → move is unobstructed, nothing to reflect
         F32 dx = F32.FromInt(2), dy = F32.FromInt(3);
 
@@ -115,8 +106,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void ReflectCol_FlipsDy_WhenHorizontalMoveIsFreeButTotalIsBlocked()
-    {
+    public void ReflectCol_FlipsDy_WhenHorizontalMoveIsFreeButTotalIsBlocked() {
         // x=0, y=0, dx=2, dy=3 → newx=2, newy=3
         // ccur(0,0)=true, chor(2,0)=true, cver(0,3)=false, ctotal(2,3)=false
         // → chor is true → dy = -dy*dp
@@ -135,8 +125,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void ReflectCol_FlipsDx_WhenVerticalMoveIsFreeButTotalIsBlocked()
-    {
+    public void ReflectCol_FlipsDx_WhenVerticalMoveIsFreeButTotalIsBlocked() {
         // x=0, y=0, dx=2, dy=3 → newx=2, newy=3
         // ccur(0,0)=true, chor(2,0)=false, cver(0,3)=true, ctotal(2,3)=false
         // → chor is false, cver is true → dx = -dx*dp
@@ -155,8 +144,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void ReflectCol_FlipsBoth_WhenNeitherAxisMoveIsFree()
-    {
+    public void ReflectCol_FlipsBoth_WhenNeitherAxisMoveIsFree() {
         // x=0, y=0, dx=2, dy=3 → newx=2, newy=3
         // ccur(0,0)=true, chor(2,0)=false, cver(0,3)=false
         // → neither free → dx=-dx*dp, dy=-dy*dp
@@ -174,8 +162,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void ReflectCol_ScalesFlippedComponent_ByDp()
-    {
+    public void ReflectCol_ScalesFlippedComponent_ByDp() {
         // same horizontal-free scenario but dp=0.5: flipped dy = -dy*0.5
         // dx=2(unchanged), dy=4 → flipped rdy = -4*0.5 = -2
         F32 x = F32.Zero, y = F32.Zero;
@@ -194,8 +181,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void ReflectCol_ZerosDampedVelocity_WhenDpIsZero()
-    {
+    public void ReflectCol_ZerosDampedVelocity_WhenDpIsZero() {
         // dp=0 — Lua equivalent: sticking into a wall kills velocity (isfree collision)
         // horizontal free, total blocked → dy = -dy*0 = 0
         F32 x = F32.Zero, y = F32.Zero;
@@ -218,8 +204,7 @@ public sealed class CollisionSystemTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void IsIn_ReturnsTrue_WhenEntityIsAtCenter()
-    {
+    public void IsIn_ReturnsTrue_WhenEntityIsAtCenter() {
         // clx=64, cly=64, size=100 → box (−36..164) × (−36..164); entity at (64,64) → strictly inside
         PlayerEntity e = new(F32.FromInt(64), F32.FromInt(64));
 
@@ -229,8 +214,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void IsIn_ReturnsFalse_WhenEntityIsToTheRight()
-    {
+    public void IsIn_ReturnsFalse_WhenEntityIsToTheRight() {
         // entity.x = clx+size → NOT strictly less than clx+size
         PlayerEntity e = new(F32.FromInt(164), F32.FromInt(64));
 
@@ -240,8 +224,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void IsIn_ReturnsFalse_WhenEntityIsBelow()
-    {
+    public void IsIn_ReturnsFalse_WhenEntityIsBelow() {
         // entity.y = clx+size → NOT strictly less than cly+size
         PlayerEntity e = new(F32.FromInt(64), F32.FromInt(164));
 
@@ -251,8 +234,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void IsIn_ReturnsFalse_WhenEntityIsToTheLeft()
-    {
+    public void IsIn_ReturnsFalse_WhenEntityIsToTheLeft() {
         // entity.x = clx-size → NOT strictly greater than clx-size
         PlayerEntity e = new(F32.FromInt(-36), F32.FromInt(64));
 
@@ -262,8 +244,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void IsIn_ReturnsFalse_WhenEntityIsAbove()
-    {
+    public void IsIn_ReturnsFalse_WhenEntityIsAbove() {
         // entity.y = cly-size → NOT strictly greater than cly-size
         PlayerEntity e = new(F32.FromInt(64), F32.FromInt(-36));
 
@@ -273,8 +254,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void IsIn_ReturnsTrue_WhenEntityIsJustInsideBoundary()
-    {
+    public void IsIn_ReturnsTrue_WhenEntityIsJustInsideBoundary() {
         // entity at clx+size-1, cly+size-1 → just inside the exclusive bounds
         PlayerEntity e = new(F32.FromInt(163), F32.FromInt(163));
 
@@ -284,8 +264,7 @@ public sealed class CollisionSystemTests
     }
 
     [Fact]
-    public void IsIn_ReturnsFalse_WhenEntityIsFarOutside()
-    {
+    public void IsIn_ReturnsFalse_WhenEntityIsFarOutside() {
         // entity far away from camera
         PlayerEntity e = new(F32.FromInt(500), F32.FromInt(500));
 

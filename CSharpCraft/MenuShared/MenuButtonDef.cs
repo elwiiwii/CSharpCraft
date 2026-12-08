@@ -11,8 +11,7 @@ internal record MenuButtonDef(
     int LabelY = 0,
     int LabelCol = 17,
     bool IsEnabled = true,
-    Action? Action = null)
-{
+    Action? Action = null) {
     internal IReadOnlyList<string> Lines { get; } =
         Label.Length == 0 ? [] : Label.Split('\n');
 
@@ -20,8 +19,7 @@ internal record MenuButtonDef(
         ComputeHull(Icon, DestX, DestY, Label, LabelX, LabelY);
 
     private static Vector2[] ComputeHull(MenuSpritePair icon, int destX, int destY,
-        string label, int labelX, int labelY)
-    {
+        string label, int labelX, int labelY) {
         Vector2[] spriteCorners = MenuButtonGeometry.GetRectCorners(destX, destY, icon.Width, icon.Height);
 
         var labelBounds = MenuButtonGeometry.GetLabelBounds(label, labelX, labelY, MenuPalette.LabelLineSpacing);

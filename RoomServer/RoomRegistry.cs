@@ -2,14 +2,12 @@ using RoomNet;
 
 namespace RoomServer;
 
-public sealed class RoomRegistry
-{
+public sealed class RoomRegistry {
     private readonly Dictionary<string, Entry> _rooms = new(StringComparer.Ordinal);
     private readonly int _capacity;
     private readonly TimeSpan _timeToLive;
 
-    public RoomRegistry(int capacity, TimeSpan timeToLive)
-    {
+    public RoomRegistry(int capacity, TimeSpan timeToLive) {
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(timeToLive, TimeSpan.Zero);
 
@@ -21,8 +19,7 @@ public sealed class RoomRegistry
     public int Capacity => _capacity;
     public TimeSpan TimeToLive => _timeToLive;
 
-    public bool TryRegister(RoomAdvertisement room, DateTimeOffset now)
-    {
+    public bool TryRegister(RoomAdvertisement room, DateTimeOffset now) {
         Prune(now);
 
         if (!DirectoryProtocol.IsSendable(room)) return false;
@@ -32,15 +29,13 @@ public sealed class RoomRegistry
         return true;
     }
 
-    public bool TryUnregister(string token)
-    {
+    public bool TryUnregister(string token) {
         ArgumentNullException.ThrowIfNull(token);
 
         return _rooms.Remove(token);
     }
 
-    public IReadOnlyList<RoomAdvertisement> List(DateTimeOffset now)
-    {
+    public IReadOnlyList<RoomAdvertisement> List(DateTimeOffset now) {
         Prune(now);
 
         return
@@ -52,12 +47,10 @@ public sealed class RoomRegistry
         ];
     }
 
-    public int Prune(DateTimeOffset now)
-    {
+    public int Prune(DateTimeOffset now) {
         List<string>? stale = null;
 
-        foreach ((string token, Entry entry) in _rooms)
-        {
+        foreach ((string token, Entry entry) in _rooms) {
             if (now - entry.LastSeen <= _timeToLive) continue;
 
             (stale ??= []).Add(token);

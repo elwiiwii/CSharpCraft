@@ -11,10 +11,8 @@ using Xunit;
 namespace CSharpCraft.Tests.PcraftBase.Map;
 
 [Collection("Fna")]
-public sealed class LevelManagerPureTests(FnaFixture fixture)
-{
-    private GameOrchestrator BuildOrchestrator()
-    {
+public sealed class LevelManagerPureTests(FnaFixture fixture) {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
                 ".",
                 ".",
@@ -25,8 +23,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
                 fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -43,12 +40,10 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void SetLevel_SetsPlayerPosition_FromLevelSpawn()
-    {
+    public void SetLevel_SetsPlayerPosition_FromLevelSpawn() {
         // setlevel sets player.X=l.stx, player.Y=l.sty
         PlayerEntity player = new(F32.Zero, F32.Zero);
-        Level level = new(0, 0, 8, 8, LevelTheme.Surface)
-        {
+        Level level = new(0, 0, 8, 8, LevelTheme.Surface) {
             Stx = F32.FromInt(72),
             Sty = F32.FromInt(88)
         };
@@ -65,8 +60,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void AddItem_AddsExactly_CountEntities_ToList()
-    {
+    public void AddItem_AddsExactly_CountEntities_ToList() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         List<Entity> entities = [];
@@ -77,8 +71,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void AddItem_SetsType_OnEachEntity()
-    {
+    public void AddItem_SetsType_OnEachEntity() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         List<Entity> entities = [];
@@ -89,8 +82,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void AddItem_CreatesDroppedItemEntities()
-    {
+    public void AddItem_CreatesDroppedItemEntities() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         List<Entity> entities = [];
@@ -101,8 +93,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void AddItem_SetsTimer_InExpectedRange_OnEachEntity()
-    {
+    public void AddItem_SetsTimer_InExpectedRange_OnEachEntity() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         // Lua: timer = 110 + rnd(20)  ->  [110, 130)
@@ -110,8 +101,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
 
         LevelManager.AddItem(PcraftData.Wood, 5, 5, F32.FromInt(32), F32.FromInt(32), entities);
 
-        _ = entities.Should().AllSatisfy(e =>
-        {
+        _ = entities.Should().AllSatisfy(e => {
             DroppedItemEntity dropped = (e as DroppedItemEntity)!;
             _ = dropped.Timer.Should().BeGreaterThanOrEqualTo(F32.FromInt(110));
             _ = dropped.Timer.Should().BeLessThan(F32.FromInt(130));
@@ -119,30 +109,26 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void AddItem_SpawnsWithinTileContainingHitPoint()
-    {
+    public void AddItem_SpawnsWithinTileContainingHitPoint() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         List<Entity> entities = [];
 
         LevelManager.AddItem(PcraftData.Wood, 20, 20, F32.FromInt(32), F32.FromInt(32), entities);
 
-        _ = entities.Should().AllSatisfy(e =>
-        {
+        _ = entities.Should().AllSatisfy(e => {
             _ = e.X.Should().BeGreaterThanOrEqualTo(F32.FromInt(33));
             _ = e.X.Should().BeLessThanOrEqualTo(F32.FromInt(47));
         });
     }
 
     [Fact]
-    public void AddItem_SpawnsCountInRange_GivenMinMaxBounds()
-    {
+    public void AddItem_SpawnsCountInRange_GivenMinMaxBounds() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
         // 50 individual calls — each list must contain between 2 and 4 entities
-        for (int i = 0; i < 50; i++)
-        {
+        for (int i = 0; i < 50; i++) {
             List<Entity> callEntities = [];
             LevelManager.AddItem(PcraftData.Wood, 2, 4, F32.FromInt(32), F32.FromInt(32), callEntities);
             _ = callEntities.Count.Should().BeGreaterThanOrEqualTo(2);
@@ -151,8 +137,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void AddItem_SpawnsExactCount_WhenMinEqualsMax()
-    {
+    public void AddItem_SpawnsExactCount_WhenMinEqualsMax() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         List<Entity> entities = [];
@@ -163,8 +148,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void AddItem_SpawnsNothing_WhenDropChanceIsZero()
-    {
+    public void AddItem_SpawnsNothing_WhenDropChanceIsZero() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         List<Entity> entities = [];
@@ -175,13 +159,11 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void AddItem_AlwaysSpawns_WhenDropChanceIsOne()
-    {
+    public void AddItem_AlwaysSpawns_WhenDropChanceIsOne() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
-        for (int i = 0; i < 10; i++)
-        {
+        for (int i = 0; i < 10; i++) {
             List<Entity> callEntities = [];
             LevelManager.AddItem(PcraftData.Wood, 2, 2, F32.FromInt(32), F32.FromInt(32), callEntities, dropChance: 1.0);
             _ = callEntities.Count.Should().Be(2);
@@ -189,8 +171,7 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void AddItem_SpawnsEntities_WhenPlayerFacingProvided()
-    {
+    public void AddItem_SpawnsEntities_WhenPlayerFacingProvided() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         List<Entity> entities = [];
@@ -205,10 +186,8 @@ public sealed class LevelManagerPureTests(FnaFixture fixture)
 }
 
 [Collection("Fna")]
-public sealed class LevelManagerFnaTests(FnaFixture fixture)
-{
-    private GameOrchestrator BuildOrchestrator()
-    {
+public sealed class LevelManagerFnaTests(FnaFixture fixture) {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
                 ".",
                 ".",
@@ -219,8 +198,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
                 fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -237,8 +215,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FillEne_PopulatesEnemies_WithZombies_OnSuitableTiles()
-    {
+    public void FillEne_PopulatesEnemies_WithZombies_OnSuitableTiles() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -259,8 +236,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void CreateLevel_ReturnsLevel_WithCorrectDimensions()
-    {
+    public void CreateLevel_ReturnsLevel_WithCorrectDimensions() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -275,8 +251,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void CreateLevel_SetsSpawnPositionOnLevel()
-    {
+    public void CreateLevel_SetsSpawnPositionOnLevel() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -293,8 +268,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void ResetLevel_SetsPlayerStats_ToInitialValues()
-    {
+    public void ResetLevel_SetsPlayerStats_ToInitialValues() {
         PcraftServices.SetServices(new PcraftServices());
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -311,13 +285,11 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void ResetLevel_ResetsMovementStats()
-    {
+    public void ResetLevel_ResetsMovementStats() {
         PcraftServices.SetServices(new PcraftServices());
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
-        PlayerEntity player = new(F32.Zero, F32.Zero)
-        {
+        PlayerEntity player = new(F32.Zero, F32.Zero) {
             Prot = F32.FromFloat(0.5f),
             Lrot = F32.FromFloat(0.5f),
             Panim = F32.FromInt(3),
@@ -339,8 +311,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void ResetLevel_InventoryContainsWorkbench_AsFirstItem()
-    {
+    public void ResetLevel_InventoryContainsWorkbench_AsFirstItem() {
         PcraftServices.SetServices(new PcraftServices());
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -356,8 +327,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void ResetLevel_InventoryContainsPickupTool_AsSecondItem()
-    {
+    public void ResetLevel_InventoryContainsPickupTool_AsSecondItem() {
         PcraftServices.SetServices(new PcraftServices());
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -373,8 +343,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void ResetLevel_CreatesCaveLevel()
-    {
+    public void ResetLevel_CreatesCaveLevel() {
         PcraftServices.SetServices(new PcraftServices());
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -391,8 +360,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void ResetLevel_CreatesIslandLevel()
-    {
+    public void ResetLevel_CreatesIslandLevel() {
         PcraftServices.SetServices(new PcraftServices());
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -409,8 +377,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void ResetLevel_InitialisesRndWat_WithNonZeroValues()
-    {
+    public void ResetLevel_InitialisesRndWat_WithNonZeroValues() {
         PcraftServices.SetServices(new PcraftServices());
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
@@ -436,8 +403,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void UpGround_ConvertsFarmTile_ToSandId_WhenTimeExceedsStoredValue()
-    {
+    public void UpGround_ConvertsFarmTile_ToSandId_WhenTimeExceedsStoredValue() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);
@@ -457,8 +423,7 @@ public sealed class LevelManagerFnaTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void UpGround_DoesNotConvertFarmTile_WhenTimeHasNotExpired()
-    {
+    public void UpGround_DoesNotConvertFarmTile_WhenTimeHasNotExpired() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
         PlayerEntity player = new(F32.Zero, F32.Zero);

@@ -4,18 +4,15 @@ using CSharpCraft.PcraftSeeded.Noise;
 
 namespace CSharpCraft.PcraftSeeded;
 
-internal static class SeededMapGenerator
-{
+internal static class SeededMapGenerator {
     internal const int IslandGridSx = 64;
     internal const int IslandGridSy = 64;
     internal const int CaveGridSx = 32;
     internal const int CaveGridSy = 32;
 
-    internal static F32[][] InitRndWat(long seed)
-    {
+    internal static F32[][] InitRndWat(long seed) {
         F32[][] result = new F32[16][];
-        for (int i = 0; i < 16; i++)
-        {
+        for (int i = 0; i < 16; i++) {
             result[i] = new F32[16];
             for (int j = 0; j < 16; j++)
                 result[i][j] = F32.FromDouble(
@@ -30,8 +27,7 @@ internal static class SeededMapGenerator
     /// matching the <c>noise(sx, sy, startscale, scalemod, featstep)</c> calls in pcraft.p8.
     /// </summary>
     internal static (SeededNoiseGrid cur, SeededNoiseGrid cur2, SeededNoiseGrid cur3, SeededNoiseGrid cur4)
-        CreateIslandNoiseGrids(long seed)
-    {
+        CreateIslandNoiseGrids(long seed) {
         return (
             new SeededNoiseGrid(seed, IslandGridSx, IslandGridSy, IslandGridSx, 0.9, 0.2, 0),
             new SeededNoiseGrid(seed, IslandGridSx, IslandGridSy, 8, 0.9, 0.4, 1),
@@ -45,8 +41,7 @@ internal static class SeededMapGenerator
     /// matching the <c>noise(sx, sy, startscale, scalemod, featstep)</c> calls in pcraft.p8.
     /// </summary>
     internal static (SeededNoiseGrid cur, SeededNoiseGrid cur2, SeededNoiseGrid cur3, SeededNoiseGrid cur4)
-        CreateCaveNoiseGrids(long seed)
-    {
+        CreateCaveNoiseGrids(long seed) {
         return (
             new SeededNoiseGrid(seed, CaveGridSx, CaveGridSy, CaveGridSx, 0.9, 0.2, 0),
             new SeededNoiseGrid(seed, CaveGridSx, CaveGridSy, 8, 0.9, 0.4, 1),
@@ -55,8 +50,7 @@ internal static class SeededMapGenerator
         );
     }
 
-    internal static (int holeX, int holeY) CreateMap(Level level, PlayerEntity player, long seed)
-    {
+    internal static (int holeX, int holeY) CreateMap(Level level, PlayerEntity player, long seed) {
         var (cur, cur2, cur3, cur4) = CreateIslandNoiseGrids(seed);
         MapClassifier classifier = new(cur, cur2, cur3, cur4, IslandGridSx, IslandGridSy, 0, 1, 2, 3, 4, generateHole: true);
 
@@ -69,8 +63,7 @@ internal static class SeededMapGenerator
     /// Rock (wall), Iron, Sand (floor), Gold, Gem. The ladder hole is placed at the
     /// grid centre; the player is positioned there (caves are always entered via ladder).
     /// </summary>
-    internal static (int holeX, int holeY) CreateCaveMap(Level level, PlayerEntity player, long seed)
-    {
+    internal static (int holeX, int holeY) CreateCaveMap(Level level, PlayerEntity player, long seed) {
         var (cur, cur2, cur3, cur4) = CreateCaveNoiseGrids(seed);
         MapClassifier classifier = new(cur, cur2, cur3, cur4,
             CaveGridSx, CaveGridSy,
@@ -91,8 +84,7 @@ internal static class SeededMapGenerator
         PlayerEntity player,
         MapClassifier classifier,
         (int tileX, int tileY)? spawn,
-        TileId ladderSurround = TileId.Rock)
-    {
+        TileId ladderSurround = TileId.Rock) {
         int levelX = level.X;
         int levelY = level.Y;
         int levelSx = level.Sx;

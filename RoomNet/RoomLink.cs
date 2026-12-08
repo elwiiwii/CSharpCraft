@@ -9,8 +9,7 @@ namespace RoomNet;
 /// heartbeats cannot drift apart. A heartbeat slower than its lease unlists a room that is still
 /// being hosted, and the failure is invisible from both ends.
 /// </remarks>
-public static class RoomLink
-{
+public static class RoomLink {
     /// <summary>Every peer, host and directory connection must present this key.</summary>
     public const string ConnectionKey = "CSharpCraft-Room-V2";
 

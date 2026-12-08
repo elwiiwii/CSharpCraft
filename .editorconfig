@@ -1,8 +1,22 @@
+root = true
+
 [*.cs]
 
-# IDE0002: Simplify Member Access
-dotnet_diagnostic.IDE0002.severity = none
-[*.cs]
+# --- Brace style: K&R (Allman overridden) ---
+csharp_new_line_before_open_brace = none
+csharp_new_line_before_else = false
+csharp_new_line_before_catch = false
+csharp_new_line_before_finally = false
 
+# Keep `void M() { Foo(); }` on one line
+csharp_preserve_single_line_blocks = true
+csharp_preserve_single_line_statements = true
+
+# --- Indentation ---
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+# --- Diagnostics ---
 # IDE0002: Simplify Member Access
 dotnet_diagnostic.IDE0002.severity = suggestion

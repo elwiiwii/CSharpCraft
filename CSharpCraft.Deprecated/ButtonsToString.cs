@@ -2,8 +2,7 @@
 
 namespace CSharpCraft;
 
-public class ButtonsToString
-{
+public class ButtonsToString {
     public static readonly Dictionary<Buttons, string> buttonsToString = new()
     {
         { Buttons.DPadUp, "DPadUp" },

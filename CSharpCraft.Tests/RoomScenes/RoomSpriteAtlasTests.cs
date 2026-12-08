@@ -17,8 +17,7 @@ namespace CSharpCraft.Tests.RoomScenes;
 /// is checked automatically and the list cannot drift out of date.
 /// </remarks>
 [Collection("Fna")]
-public sealed class RoomSpriteAtlasTests(FnaFixture fixture)
-{
+public sealed class RoomSpriteAtlasTests(FnaFixture fixture) {
     /// <summary>The atlas is authored to at least this size: the lowest, right-most art ends here.</summary>
     private const int MinimumSheetWidth = 78;
     private const int MinimumSheetHeight = 51;
@@ -28,27 +27,22 @@ public sealed class RoomSpriteAtlasTests(FnaFixture fixture)
         AppContext.BaseDirectory, "..", "..", "..", "..", "CSharpCraft", "Content", "Graphics",
         "Spritesheet_Custom.png"));
 
-    private Texture2D LoadSheet()
-    {
+    private Texture2D LoadSheet() {
         using var stream = File.OpenRead(SheetPath);
         return Texture2D.FromStream(fixture.GraphicsDevice, stream);
     }
 
     /// <summary>Every sprite the atlas and the arrow table declare, mono and colour alike.</summary>
-    private static IEnumerable<MenuSprite> AllSprites()
-    {
-        foreach (Type type in new[] { typeof(RoomSpriteAtlas), typeof(RoomArrows) })
-        {
+    private static IEnumerable<MenuSprite> AllSprites() {
+        foreach (Type type in new[] { typeof(RoomSpriteAtlas), typeof(RoomArrows) }) {
             const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
-            foreach (FieldInfo field in type.GetFields(flags))
-            {
+            foreach (FieldInfo field in type.GetFields(flags)) {
                 object? value = field.GetValue(null);
 
                 if (value is MenuSprite sprite) yield return sprite;
 
-                if (value is MenuSpritePair pair)
-                {
+                if (value is MenuSpritePair pair) {
                     yield return pair.Mono;
                     yield return pair.Color;
                 }
@@ -61,8 +55,7 @@ public sealed class RoomSpriteAtlasTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Sheet_IsAtLeastAsBigAsTheAtlasNeeds()
-    {
+    public void Sheet_IsAtLeastAsBigAsTheAtlasNeeds() {
         using Texture2D sheet = LoadSheet();
 
         sheet.Width.Should().BeGreaterThanOrEqualTo(MinimumSheetWidth);
@@ -76,12 +69,10 @@ public sealed class RoomSpriteAtlasTests(FnaFixture fixture)
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void EveryAtlasSprite_FitsInsideTheSheet()
-    {
+    public void EveryAtlasSprite_FitsInsideTheSheet() {
         using Texture2D sheet = LoadSheet();
 
-        foreach (MenuSprite sprite in AllSprites())
-        {
+        foreach (MenuSprite sprite in AllSprites()) {
             sprite.Sx.Should().BeGreaterThanOrEqualTo(0);
             sprite.Sy.Should().BeGreaterThanOrEqualTo(0);
             sprite.Width.Should().BePositive();
@@ -95,8 +86,7 @@ public sealed class RoomSpriteAtlasTests(FnaFixture fixture)
     }
 
     [Fact]
-    public void Atlas_DeclaresSprites()
-    {
+    public void Atlas_DeclaresSprites() {
         AllSprites().Should().NotBeEmpty();
     }
 
@@ -105,8 +95,7 @@ public sealed class RoomSpriteAtlasTests(FnaFixture fixture)
     /// that a mono sprite and its colour sprite are the same size.
     /// </summary>
     [Fact]
-    public void Atlas_PairsEveryMonoSpriteWithAColourSpriteOfTheSameSize()
-    {
+    public void Atlas_PairsEveryMonoSpriteWithAColourSpriteOfTheSameSize() {
         var act = () => _ = RoomSpriteAtlas.ListStyle;
 
         act.Should().NotThrow();

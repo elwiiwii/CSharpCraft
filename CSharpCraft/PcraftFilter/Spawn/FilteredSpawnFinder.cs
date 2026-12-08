@@ -10,8 +10,7 @@ namespace CSharpCraft.PcraftFilter.Spawn;
 /// If no spawn can be found inside the candidate area, a fallback coast bias is
 /// applied to the cheapest unspawnable cells and the search is retried once.
 /// </summary>
-internal static class FilteredSpawnFinder
-{
+internal static class FilteredSpawnFinder {
     private const int MaxCandidates = 500;
     private const double Epsilon = 0.001;
 
@@ -22,8 +21,7 @@ internal static class FilteredSpawnFinder
         int gridSx,
         int gridSy,
         SpawnConstraintFilter? filter,
-        IFilterDiagnosticSink? sink = null)
-    {
+        IFilterDiagnosticSink? sink = null) {
         ArgumentNullException.ThrowIfNull(classifier);
         ArgumentNullException.ThrowIfNull(biases);
 
@@ -56,8 +54,7 @@ internal static class FilteredSpawnFinder
         MapClassifier classifier,
         SpawnConstraintFilter filter,
         int gridSx,
-        int gridSy)
-    {
+        int gridSy) {
         // Start with the union of AllowedZones.
         HashSet<(int x, int y)> area = filter.AllowedZones
             .SelectMany(z => z.Cells(gridSx, gridSy))
@@ -75,8 +72,7 @@ internal static class FilteredSpawnFinder
         MapClassifier classifier,
         TileClusterProximity proximity,
         int gridSx,
-        int gridSy)
-    {
+        int gridSy) {
         // Collect all cells of the cluster tile type.
         HashSet<(int, int)> tileCells = [];
         for (int x = 0; x < gridSx; x++)
@@ -88,8 +84,7 @@ internal static class FilteredSpawnFinder
         HashSet<(int, int)> visited = [];
         HashSet<(int x, int y)> expanded = [];
 
-        foreach ((int, int) seed in tileCells)
-        {
+        foreach ((int, int) seed in tileCells) {
             if (visited.Contains(seed)) continue;
 
             HashSet<(int, int)> cluster = BfsCluster(seed, tileCells, visited);
@@ -97,8 +92,7 @@ internal static class FilteredSpawnFinder
 
             foreach ((int cx, int cy) in cluster)
                 for (int dx = -proximity.MaxDistance; dx <= proximity.MaxDistance; dx++)
-                    for (int dy = -proximity.MaxDistance; dy <= proximity.MaxDistance; dy++)
-                    {
+                    for (int dy = -proximity.MaxDistance; dy <= proximity.MaxDistance; dy++) {
                         int nx = cx + dx, ny = cy + dy;
                         if ((uint)nx < (uint)gridSx && (uint)ny < (uint)gridSy)
                             _ = expanded.Add((nx, ny));
@@ -111,15 +105,13 @@ internal static class FilteredSpawnFinder
     private static HashSet<(int, int)> BfsCluster(
         (int, int) seed,
         HashSet<(int, int)> allCells,
-        HashSet<(int, int)> visited)
-    {
+        HashSet<(int, int)> visited) {
         HashSet<(int, int)> cluster = [];
         Queue<(int, int)> queue = new();
         queue.Enqueue(seed);
         _ = visited.Add(seed);
 
-        while (queue.Count > 0)
-        {
+        while (queue.Count > 0) {
             (int, int) cur = queue.Dequeue();
             _ = cluster.Add(cur);
             foreach ((int x, int y) n in Neighbours4(cur.Item1, cur.Item2))
@@ -139,16 +131,14 @@ internal static class FilteredSpawnFinder
         MapClassifier classifier,
         HashSet<(int x, int y)> candidateArea,
         int gridSx,
-        int gridSy)
-    {
+        int gridSy) {
         int spawnHash = "spawn".GetHashCode();
         int minX = gridSx / 8, maxX = gridSx * 6 / 8;
         int minY = gridSy / 8, maxY = gridSy * 6 / 8;
         int rangeX = maxX - minX + 1;
         int rangeY = maxY - minY + 1;
 
-        for (int k = 0; k < MaxCandidates; k++)
-        {
+        for (int k = 0; k < MaxCandidates; k++) {
             Random rng = new(HashCode.Combine(masterSeed.GetHashCode(), k, spawnHash));
             int x = minX + rng.Next(rangeX);
             int y = minY + rng.Next(rangeY);
@@ -169,10 +159,8 @@ internal static class FilteredSpawnFinder
     private static void ApplySpawnFallback(
         MapClassifier classifier,
         BiasLayers biases,
-        HashSet<(int x, int y)> candidateArea)
-    {
-        foreach ((int x, int y) in candidateArea)
-        {
+        HashSet<(int x, int y)> candidateArea) {
+        foreach ((int x, int y) in candidateArea) {
             (double coast, double _, double _) = classifier.GetIntermediate(x, y);
             coast += biases.GetCoast(x, y);
 
@@ -190,8 +178,7 @@ internal static class FilteredSpawnFinder
     /// Applies <see cref="BiasLayers"/> on top of any <see cref="MapClassifier"/>
     /// by reading raw intermediates from the base then adding bias offsets.
     /// </summary>
-    private sealed class WrapClassifier : MapClassifier
-    {
+    private sealed class WrapClassifier : MapClassifier {
         private readonly MapClassifier _base;
         private readonly BiasLayers _biases;
 
@@ -199,14 +186,12 @@ internal static class FilteredSpawnFinder
             : base(new NullGrid(), new NullGrid(), new NullGrid(), new NullGrid(),
                    b.GridSx, b.GridSy,
                    b.TileA, b.TileB, b.TileC, b.TileD, b.TileE,
-                   b.GenerateHole)
-        {
+                   b.GenerateHole) {
             _base = b;
             _biases = biases;
         }
 
-        internal override int ClassifyTile(int i, int j)
-        {
+        internal override int ClassifyTile(int i, int j) {
             if (FixedTileAt(i, j) is { } f) return f;
             (double coast, double v2, double v3) = _base.GetIntermediate(i, j);
             coast += _biases.GetCoast(i, j);
@@ -216,17 +201,14 @@ internal static class FilteredSpawnFinder
         }
     }
 
-    private sealed class NullGrid : SeededNoiseGrid
-    {
+    private sealed class NullGrid : SeededNoiseGrid {
         internal NullGrid() : base(0L, 64, 64, 64, 0.0, 0.0, 0) { }
-        internal override double GetValue(int x, int y)
-        {
+        internal override double GetValue(int x, int y) {
             return 0.5;
         }
     }
 
-    private static IEnumerable<(int x, int y)> Neighbours4(int x, int y)
-    {
+    private static IEnumerable<(int x, int y)> Neighbours4(int x, int y) {
         yield return (x - 1, y);
         yield return (x + 1, y);
         yield return (x, y - 1);

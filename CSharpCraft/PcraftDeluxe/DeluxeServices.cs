@@ -4,10 +4,8 @@ using CSharpCraft.PcraftDeluxe.Map;
 
 namespace CSharpCraft.PcraftDeluxe;
 
-internal class DeluxeServices : PcraftServices
-{
-    internal DeluxeServices()
-    {
+internal class DeluxeServices : PcraftServices {
+    internal DeluxeServices() {
         SetServices(this);
     }
 

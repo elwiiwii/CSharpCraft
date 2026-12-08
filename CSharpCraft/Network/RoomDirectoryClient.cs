@@ -20,8 +20,7 @@ namespace CSharpCraft.Network;
 /// the link rather than sending a message and why a dropped link unlists the room on its own.
 /// </para>
 /// </remarks>
-internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
-{
+internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable {
     /// <summary>
     /// How long a silent directory is given before it is called unreachable - both while waiting for an
     /// answer to our handshake and, once connected, while waiting for a keepalive. Shorter than the room
@@ -43,8 +42,7 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
     private bool _started;
     private long _lastAttemptMs;
 
-    internal RoomDirectoryClient(string? host, int port)
-    {
+    internal RoomDirectoryClient(string? host, int port) {
         _host = string.IsNullOrWhiteSpace(host) ? null : host;
         _port = port;
 
@@ -70,16 +68,14 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
     #region Requests
     // --------------------------------------------------------------------------
 
-    public void RequestListings()
-    {
+    public void RequestListings() {
         if (Status is RoomDirectoryStatus.NotConfigured) return;
 
         _pendingListRequest = true;
         Flush();
     }
 
-    public void Publish(RoomAdvertisement room)
-    {
+    public void Publish(RoomAdvertisement room) {
         if (Status is RoomDirectoryStatus.NotConfigured) return;
 
         _pendingPublish = room;
@@ -90,8 +86,7 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
         Flush();
     }
 
-    public void Withdraw()
-    {
+    public void Withdraw() {
         _pendingPublish = null;
         _pendingListRequest = false;
         Listings = [];
@@ -106,8 +101,7 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
         _lastAttemptMs = 0;
     }
 
-    public void Poll()
-    {
+    public void Poll() {
         if (_started) _manager.PollEvents();
 
         long now = Environment.TickCount64;
@@ -136,8 +130,7 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
     /// also follows a failed attempt, which is what keeps a failure observable instead of being erased by
     /// the next attempt in the same frame.
     /// </summary>
-    private void Connect()
-    {
+    private void Connect() {
         if (Status is RoomDirectoryStatus.Connecting or RoomDirectoryStatus.Connected) return;
 
         long now = Environment.TickCount64;
@@ -148,8 +141,7 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
         // A previous attempt may have left a socket behind, and Start refuses to reuse one.
         Stop();
 
-        if (!_manager.Start(0))
-        {
+        if (!_manager.Start(0)) {
             FailLink("could not open a socket for the room directory.");
             return;
         }
@@ -158,28 +150,23 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
         Status = RoomDirectoryStatus.Connecting;
         FailureReason = null;
 
-        try
-        {
+        try {
             _manager.Connect(_host!, _port, RoomLink.ConnectionKey);
-        }
-        catch (Exception exception) when (exception is SocketException or ArgumentException)
-        {
+        } catch (Exception exception) when (exception is SocketException or ArgumentException) {
             // An unresolvable or malformed address - worth reporting rather than retrying forever.
             FailLink($"'{_host}' is not a usable room directory address.");
         }
     }
 
     /// <summary>Gives up on the link and closes the socket, leaving the retry wait to run out first.</summary>
-    private void FailLink(string reason)
-    {
+    private void FailLink(string reason) {
         _lastAttemptMs = Environment.TickCount64;
         Stop();
         Status = RoomDirectoryStatus.Failed;
         FailureReason = reason;
     }
 
-    private void Stop()
-    {
+    private void Stop() {
         if (!_started) return;
 
         // Cleared before stopping: the stop itself raises a disconnect, and a deliberate close must
@@ -189,19 +176,16 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
     }
 
     /// <summary>Sends whatever is waiting, if a directory is listening for it.</summary>
-    private void Flush()
-    {
+    private void Flush() {
         if (_manager.ConnectedPeersCount == 0 || _manager.FirstPeer is not { } peer) return;
 
-        if (_pendingPublish is { } room)
-        {
+        if (_pendingPublish is { } room) {
             _pendingPublish = null;
             DirectoryProtocol.WriteRegister(_writer, room);
             peer.Send(_writer, 0, DeliveryMethod.ReliableOrdered);
         }
 
-        if (_pendingListRequest)
-        {
+        if (_pendingListRequest) {
             _pendingListRequest = false;
             DirectoryProtocol.WriteListRooms(_writer);
             peer.Send(_writer, 0, DeliveryMethod.ReliableOrdered);
@@ -213,8 +197,7 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
     #region Transport events
     // --------------------------------------------------------------------------
 
-    private void OnPeerConnected(NetPeer peer)
-    {
+    private void OnPeerConnected(NetPeer peer) {
         Status = RoomDirectoryStatus.Connected;
         FailureReason = null;
 
@@ -222,16 +205,14 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
         Flush();
     }
 
-    private void OnPeerDisconnected(NetPeer peer, DisconnectInfo info)
-    {
+    private void OnPeerDisconnected(NetPeer peer, DisconnectInfo info) {
         // Withdraw and Dispose stop the manager first, so a disconnect here is always a real loss.
         if (!_started) return;
 
         FailLink($"lost the room directory ({info.Reason}).");
     }
 
-    private void OnNetworkError(IPEndPoint endPoint, SocketError error)
-    {
+    private void OnNetworkError(IPEndPoint endPoint, SocketError error) {
         // Only worth acting on before the link is up: that is the "nothing is listening" case. Once
         // connected, a stray socket error is not a reason to tear down a link carrying rooms. The
         // socket is left alone here because this runs inside event dispatch.
@@ -242,22 +223,19 @@ internal sealed class RoomDirectoryClient : IRoomDirectory, IDisposable
         FailureReason = $"could not reach the room directory ({error}).";
     }
 
-    private void OnNetworkReceive(NetDataReader reader)
-    {
+    private void OnNetworkReceive(NetDataReader reader) {
         // Dispatch on the peeked type: the TryRead* helpers consume bytes before they can tell a
         // message is not theirs, so trying them in turn would corrupt the stream.
         if (!DirectoryProtocol.TryPeekType(reader, out byte type)) return;
 
         if (type == DirectoryProtocol.RoomListType
-            && DirectoryProtocol.TryReadRoomList(reader, out IReadOnlyList<RoomAdvertisement> rooms))
-        {
+            && DirectoryProtocol.TryReadRoomList(reader, out IReadOnlyList<RoomAdvertisement> rooms)) {
             Listings = rooms;
             return;
         }
 
         if (type == DirectoryProtocol.RegisterRejectedType
-            && DirectoryProtocol.TryReadRegisterRejected(reader))
-        {
+            && DirectoryProtocol.TryReadRegisterRejected(reader)) {
             PublishRejected = true;
             FailureReason = "the room directory is full, so this room is not listed.";
         }

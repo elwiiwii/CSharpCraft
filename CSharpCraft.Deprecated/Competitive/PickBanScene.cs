@@ -7,8 +7,7 @@ using RaceServer;
 
 namespace CSharpCraft.Competitive;
 
-public class PickBanScene : IScene, IDisposable
-{
+public class PickBanScene : IScene, IDisposable {
     public string SceneName { get => "1"; }
     public double Fps { get => 60.0; }
     public (int w, int h) Resolution { get => (192, 128); }
@@ -31,8 +30,7 @@ public class PickBanScene : IScene, IDisposable
     private List<SeedTypeUI> seedTypes = [];
     private SeedPickButton gentlemenButton;
 
-    private class Game
-    {
+    private class Game {
         public string? Time { get; set; } = null;
         public double? Percentage { get; set; } = null;
         public int? SurfaceType { get; set; } = null;
@@ -43,18 +41,15 @@ public class PickBanScene : IScene, IDisposable
         public bool LowerWin { get; set; } = false;
     }
 
-    public async void Init(Pico8Functions pico8)
-    {
+    public async void Init(Pico8Functions pico8) {
         if (isInitializing) return;
         isInitializing = true;
 
-        try
-        {
+        try {
             p8 = pico8;
 
             await AccountHandler.ConnectToServer();
-            if (!AccountHandler._isLoggedIn)
-            {
+            if (!AccountHandler._isLoggedIn) {
                 p8.ScheduleScene(() => new LoginScene(new CompetitiveScene()));
                 return;
             }
@@ -64,16 +59,14 @@ public class PickBanScene : IScene, IDisposable
             cursorX = prevMouseState.X - ((p8.Window.ClientBounds.Width - p8.Batch.GraphicsDevice.Viewport.Width) / 2.0f);
             cursorY = prevMouseState.Y - ((p8.Window.ClientBounds.Height - p8.Batch.GraphicsDevice.Viewport.Height) / 2.0f);
 
-            for (int i = 0; i < 5; i++)
-            {
+            for (int i = 0; i < 5; i++) {
                 seedTypes.Add(new(p8, (141, 2 + i * 23), true, i + 1, false));
                 seedTypes.Add(new(p8, (166, 2 + i * 23), false, i + 1, false));
             }
 
             gentlemenButton = new(p8, (144, 117), "gentlemen");
 
-            higherSeed = new RoomUser
-            {
+            higherSeed = new RoomUser {
                 Name = "__higher__seed__",
                 Role = Role.Player,
                 Host = false,
@@ -81,8 +74,7 @@ public class PickBanScene : IScene, IDisposable
                 Seed = 1
             };
 
-            lowerSeed = new RoomUser
-            {
+            lowerSeed = new RoomUser {
                 Name = "__lower___seed__",
                 Role = Role.Player,
                 Host = false,
@@ -95,8 +87,7 @@ public class PickBanScene : IScene, IDisposable
             gameCount = 7;
             advantage = (0, 0);
 
-            games.Add(new Game
-            {
+            games.Add(new Game {
                 Time = "4:00.00",
                 Percentage = 80,
                 SurfaceType = 1,
@@ -106,8 +97,7 @@ public class PickBanScene : IScene, IDisposable
                 HigherWin = true
             });
 
-            games.Add(new Game
-            {
+            games.Add(new Game {
                 Time = "4:00.00",
                 Percentage = 80,
                 SurfaceType = 2,
@@ -117,8 +107,7 @@ public class PickBanScene : IScene, IDisposable
                 LowerWin = true
             });
 
-            games.Add(new Game
-            {
+            games.Add(new Game {
                 Time = "4:00.00",
                 Percentage = 80,
                 SurfaceType = 3,
@@ -128,8 +117,7 @@ public class PickBanScene : IScene, IDisposable
                 HigherWin = true
             });
 
-            games.Add(new Game
-            {
+            games.Add(new Game {
                 Time = "4:00.00",
                 Percentage = 80,
                 SurfaceType = 3,
@@ -138,9 +126,8 @@ public class PickBanScene : IScene, IDisposable
                 CavePicker = 1,
                 LowerWin = true
             });
-            
-            games.Add(new Game
-            {
+
+            games.Add(new Game {
                 Time = "4:00.00",
                 Percentage = 80,
                 SurfaceType = 4,
@@ -150,8 +137,7 @@ public class PickBanScene : IScene, IDisposable
                 HigherWin = true
             });
 
-            games.Add(new Game
-            {
+            games.Add(new Game {
                 Time = "4:00.00",
                 Percentage = 80,
                 SurfaceType = 5,
@@ -161,8 +147,7 @@ public class PickBanScene : IScene, IDisposable
                 LowerWin = true
             });
 
-            games.Add(new Game
-            {
+            games.Add(new Game {
                 CaveType = 4,
                 CavePicker = 1,
             });
@@ -170,28 +155,21 @@ public class PickBanScene : IScene, IDisposable
             sel = Math.Max(0, gameCount - 5);
 
             isInitialized = true;
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error initializing CompetitiveScene: {ex.Message}");
-            if (ex.InnerException is not null)
-            {
+            if (ex.InnerException is not null) {
                 Console.WriteLine($"Inner exception: {ex.InnerException.Message}");
             }
             p8.ScheduleScene(() => new LoginScene(this));
-        }
-        finally
-        {
+        } finally {
             isInitializing = false;
         }
     }
 
-    public async void Update()
-    {
+    public async void Update() {
         if (!isInitialized || isInitializing) return;
 
-        if (RoomHandler._myself is null)
-        {
+        if (RoomHandler._myself is null) {
             p8.ScheduleScene(() => new PrivateScene(new CompetitiveScene()));
             return;
         }
@@ -202,18 +180,14 @@ public class PickBanScene : IScene, IDisposable
         cursorY = mouseState.Y - ((p8.Window.ClientBounds.Height - p8.Batch.GraphicsDevice.Viewport.Height) / 2.0f);
 
         //if (cursorX > 0 * p8.Cell.Width && cursorX < 135 * p8.Cell.Width && cursorY > 0 * p8.Cell.Height && cursorY < 103 * p8.Cell.Height)
-        
-        if (mouseState.ScrollWheelValue > prevMouseState.ScrollWheelValue)
-        {
+
+        if (mouseState.ScrollWheelValue > prevMouseState.ScrollWheelValue) {
             sel = Math.Max(0, sel - 1);
-        }
-        else if (mouseState.ScrollWheelValue < prevMouseState.ScrollWheelValue)
-        {
+        } else if (mouseState.ScrollWheelValue < prevMouseState.ScrollWheelValue) {
             sel = Math.Min(Math.Max(0, gameCount - 5), sel + 1);
         }
-        
-        foreach (SeedTypeUI seedType in seedTypes)
-        {
+
+        foreach (SeedTypeUI seedType in seedTypes) {
             seedType.Update(mouseState, prevMouseState);
         }
         gentlemenButton.Update(cursorX, cursorY);
@@ -222,8 +196,7 @@ public class PickBanScene : IScene, IDisposable
         prevMouseState = mouseState;
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         p8.Batch.GraphicsDevice.Clear(Color.Black);
 
         p8.Rectfill(0, 0, 191, 127, 17);
@@ -233,16 +206,12 @@ public class PickBanScene : IScene, IDisposable
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
         Vector2 halfSize = new(p8.Cell.Width / 2f, p8.Cell.Height / 2f);
 
-        for (int i = 0; i < 5; i ++)
-        {
-            if (sel + i < Math.Min(gameCount, games.Count))
-            {
-                if (games[sel + i].SurfaceType is not null && games[sel + i].SurfaceType > 0 && games[sel + i].SurfaceType <= 5)
-                {
+        for (int i = 0; i < 5; i++) {
+            if (sel + i < Math.Min(gameCount, games.Count)) {
+                if (games[sel + i].SurfaceType is not null && games[sel + i].SurfaceType > 0 && games[sel + i].SurfaceType <= 5) {
                     p8.Batch.Draw(p8.TextureDictionary[$"Surface{games[sel + i].SurfaceType}Test"], new Vector2(3 * p8.Cell.Width, (3 + i * 20) * p8.Cell.Height), new Rectangle(0, 0, 10, 18), Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
                 }
-                if (games[sel + i].CaveType is not null && games[sel + i].CaveType > 0 && games[sel + i].CaveType <= 5)
-                {
+                if (games[sel + i].CaveType is not null && games[sel + i].CaveType > 0 && games[sel + i].CaveType <= 5) {
                     p8.Batch.Draw(p8.TextureDictionary[$"Cave{games[sel + i].CaveType}Test"], new Vector2(13 * p8.Cell.Width, (3 + i * 20) * p8.Cell.Height), new Rectangle(10, 0, 8, 18), Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
                 }
 
@@ -256,32 +225,24 @@ public class PickBanScene : IScene, IDisposable
 
                 p8.Print($"game {sel + i + 1}", 24, 6 + i * 20, 7);
                 if (games[sel + i].Time is not null) p8.Print(games[sel + i].Time, 24, 13 + i * 20, 7);
-                if (games[sel + i].HigherWin && !games[sel + i].LowerWin)
-                {
+                if (games[sel + i].HigherWin && !games[sel + i].LowerWin) {
                     Shared.Printc(p8, higherSeed.Name, 93, 6 + i * 20, 24);
                     if (games[sel + i].Percentage is not null) Shared.Printr(p8, $"{games[sel + i].Percentage}%", 124, 13 + i * 20, 28);
                     p8.Print("victory", 79, 13 + i * 20, 7);
-                }
-                else if (!games[sel + i].HigherWin && games[sel + i].LowerWin)
-                {
+                } else if (!games[sel + i].HigherWin && games[sel + i].LowerWin) {
                     Shared.Printc(p8, lowerSeed.Name, 93, 6 + i * 20, 28);
                     if (games[sel + i].Percentage is not null) Shared.Printr(p8, $"{games[sel + i].Percentage}%", 124, 13 + i * 20, 24);
                     p8.Print("victory", 79, 13 + i * 20, 7);
-                }
-                else if (games[sel + i].HigherWin && games[sel + i].LowerWin)
-                {
+                } else if (games[sel + i].HigherWin && games[sel + i].LowerWin) {
                     Shared.Printc(p8, "tied", 93, 6 + i * 20, 7);
                     Shared.Printc(p8, "game", 93, 13 + i * 20, 7);
-                }
-                else
-                {
+                } else {
                     p8.Print("picking...", 79, 13 + i * 20, 7);
                 }
             }
         }
 
-        foreach (SeedTypeUI seedType in seedTypes)
-        {
+        foreach (SeedTypeUI seedType in seedTypes) {
             seedType.Draw();
         }
         gentlemenButton.Draw();
@@ -311,8 +272,7 @@ public class PickBanScene : IScene, IDisposable
     public string MapData => @"";
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
 
     }
 }

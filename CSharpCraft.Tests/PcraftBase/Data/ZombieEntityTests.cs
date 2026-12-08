@@ -4,23 +4,20 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase.Data;
 
-public sealed class ZombieEntityTests
-{
+public sealed class ZombieEntityTests {
     // --------------------------------------------------------------------------
     #region Constructor
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_SetsPosition()
-    {
+    public void Constructor_SetsPosition() {
         ZombieEntity sut = new(F32.FromInt(50), F32.FromInt(60));
         _ = sut.X.Should().Be(F32.FromInt(50));
         _ = sut.Y.Should().Be(F32.FromInt(60));
     }
 
     [Fact]
-    public void Constructor_DefaultsVelocityToZero()
-    {
+    public void Constructor_DefaultsVelocityToZero() {
         ZombieEntity sut = new(F32.Zero, F32.Zero);
         _ = sut.Vx.Should().Be(F32.Zero);
         _ = sut.Vy.Should().Be(F32.Zero);
@@ -32,8 +29,7 @@ public sealed class ZombieEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void IsCharacterEntity()
-    {
+    public void IsCharacterEntity() {
         _ = new ZombieEntity(F32.Zero, F32.Zero).Should().BeAssignableTo<CharacterEntity>();
     }
 
@@ -43,8 +39,7 @@ public sealed class ZombieEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void AiFields_DefaultToZero()
-    {
+    public void AiFields_DefaultToZero() {
         ZombieEntity sut = new(F32.Zero, F32.Zero);
         _ = sut.Life.Should().Be(F32.Zero);
         _ = sut.Prot.Should().Be(F32.Zero);
@@ -65,10 +60,8 @@ public sealed class ZombieEntityTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Fields_CanBeMutated()
-    {
-        ZombieEntity sut = new(F32.Zero, F32.Zero)
-        {
+    public void Fields_CanBeMutated() {
+        ZombieEntity sut = new(F32.Zero, F32.Zero) {
             Life = F32.FromInt(10),
             Step = EnStep.Chase,
             Ox = F32.FromFloat(0.4f)

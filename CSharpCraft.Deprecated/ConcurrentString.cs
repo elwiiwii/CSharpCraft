@@ -1,29 +1,22 @@
 ﻿
 namespace CSharpCraft;
 
-public class ConcurrentString
-{
+public class ConcurrentString {
     private string value;
     private readonly Lock stringLock = new();
 
-    public ConcurrentString(string initialValue = "")
-    {
+    public ConcurrentString(string initialValue = "") {
         value = initialValue;
     }
 
-    public string Value
-    {
-        get
-        {
-            lock (stringLock)
-            {
+    public string Value {
+        get {
+            lock (stringLock) {
                 return value;
             }
         }
-        set
-        {
-            lock (stringLock)
-            {
+        set {
+            lock (stringLock) {
                 this.value = value;
             }
         }

@@ -5,8 +5,7 @@ using Xunit;
 
 namespace RoomServer.Tests;
 
-public sealed class RoomRegistryTests
-{
+public sealed class RoomRegistryTests {
     private const int Capacity = 3;
     private static readonly TimeSpan Ttl = TimeSpan.FromSeconds(30);
     private static readonly DateTimeOffset Start = new(2026, 9, 16, 12, 0, 0, TimeSpan.Zero);
@@ -24,8 +23,7 @@ public sealed class RoomRegistryTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Constructor_Throws_WhenCapacityIsNotPositive(int capacity)
-    {
+    public void Constructor_Throws_WhenCapacityIsNotPositive(int capacity) {
         var act = () => new RoomRegistry(capacity, Ttl);
 
         act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("capacity");
@@ -34,8 +32,7 @@ public sealed class RoomRegistryTests
     [Theory]
     [InlineData(0)]
     [InlineData(-30)]
-    public void Constructor_Throws_WhenTimeToLiveIsNotPositive(int seconds)
-    {
+    public void Constructor_Throws_WhenTimeToLiveIsNotPositive(int seconds) {
         var act = () => new RoomRegistry(Capacity, TimeSpan.FromSeconds(seconds));
 
         act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeToLive");
@@ -48,8 +45,7 @@ public sealed class RoomRegistryTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void TryRegister_PublishesTheRoom()
-    {
+    public void TryRegister_PublishesTheRoom() {
         RoomRegistry sut = Registry();
 
         sut.TryRegister(Room(), Start).Should().BeTrue();
@@ -59,8 +55,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void TryRegister_ReplacesTheEntry_WhenTheSameTokenRegistersAgain()
-    {
+    public void TryRegister_ReplacesTheEntry_WhenTheSameTokenRegistersAgain() {
         RoomRegistry sut = Registry();
         sut.TryRegister(Room(players: 1), Start);
 
@@ -71,8 +66,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void TryRegister_ReturnsFalse_ForAMalformedRoom()
-    {
+    public void TryRegister_ReturnsFalse_ForAMalformedRoom() {
         RoomRegistry sut = Registry();
 
         // More players than the room can hold.
@@ -81,8 +75,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void TryRegister_ReturnsFalse_WhenFullAndTheTokenIsNew()
-    {
+    public void TryRegister_ReturnsFalse_WhenFullAndTheTokenIsNew() {
         RoomRegistry sut = Registry();
         for (int i = 0; i < Capacity; i++) sut.TryRegister(Room(token: $"room{i}"), Start).Should().BeTrue();
 
@@ -91,8 +84,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void TryRegister_RefreshesAnExistingRoom_EvenWhenFull()
-    {
+    public void TryRegister_RefreshesAnExistingRoom_EvenWhenFull() {
         RoomRegistry sut = Registry();
         for (int i = 0; i < Capacity; i++) sut.TryRegister(Room(token: $"room{i}"), Start);
 
@@ -102,8 +94,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void TryRegister_Succeeds_WhenFullButAStaleRoomMadeRoom()
-    {
+    public void TryRegister_Succeeds_WhenFullButAStaleRoomMadeRoom() {
         RoomRegistry sut = Registry();
         for (int i = 0; i < Capacity; i++) sut.TryRegister(Room(token: $"room{i}"), Start);
 
@@ -115,8 +106,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void TryRegister_ExtendsTheLease_SoARefreshedRoomSurvivesTheSweep()
-    {
+    public void TryRegister_ExtendsTheLease_SoARefreshedRoomSurvivesTheSweep() {
         RoomRegistry sut = Registry();
         sut.TryRegister(Room(), Start);
 
@@ -133,8 +123,7 @@ public sealed class RoomRegistryTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void TryUnregister_RemovesTheRoom()
-    {
+    public void TryUnregister_RemovesTheRoom() {
         RoomRegistry sut = Registry();
         sut.TryRegister(Room(), Start);
 
@@ -144,8 +133,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void TryUnregister_ReturnsFalse_WhenTheRoomWasNeverPublished()
-    {
+    public void TryUnregister_ReturnsFalse_WhenTheRoomWasNeverPublished() {
         RoomRegistry sut = Registry();
 
         sut.TryUnregister("abc123").Should().BeFalse();
@@ -158,14 +146,12 @@ public sealed class RoomRegistryTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void List_ReturnsNothing_WhenNoRoomsArePublished()
-    {
+    public void List_ReturnsNothing_WhenNoRoomsArePublished() {
         Registry().List(Start).Should().BeEmpty();
     }
 
     [Fact]
-    public void List_PutsTheFullestRoomsFirst_ThenOrdersByName()
-    {
+    public void List_PutsTheFullestRoomsFirst_ThenOrdersByName() {
         RoomRegistry sut = Registry();
         sut.TryRegister(Room(token: "quiet", name: "zebra", players: 1), Start);
         sut.TryRegister(Room(token: "busy-b", name: "beta", players: 3), Start);
@@ -175,8 +161,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void List_DropsRoomsThatWentStale()
-    {
+    public void List_DropsRoomsThatWentStale() {
         RoomRegistry sut = Registry();
         sut.TryRegister(Room(), Start);
 
@@ -191,8 +176,7 @@ public sealed class RoomRegistryTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Prune_ReturnsZero_WhenEveryRoomIsFresh()
-    {
+    public void Prune_ReturnsZero_WhenEveryRoomIsFresh() {
         RoomRegistry sut = Registry();
         sut.TryRegister(Room(), Start);
 
@@ -201,8 +185,7 @@ public sealed class RoomRegistryTests
     }
 
     [Fact]
-    public void Prune_RemovesOnlyTheStaleRooms()
-    {
+    public void Prune_RemovesOnlyTheStaleRooms() {
         RoomRegistry sut = Registry();
         sut.TryRegister(Room(token: "old"), Start);
         sut.TryRegister(Room(token: "fresh"), Start + TimeSpan.FromSeconds(29));

@@ -19,8 +19,7 @@ namespace CSharpCraft.Tests.PcraftFilter;
 // --------------------------------------------------------------------------
 
 [Collection("Fna")]
-public sealed class FilteredSeededServicesTests(FnaFixture fixture)
-{
+public sealed class FilteredSeededServicesTests(FnaFixture fixture) {
     private const long Seed = 12345L;
     private const int Radius = 4;
     private static FilterSet Empty => new([]);
@@ -29,8 +28,7 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
     #region Helpers
     // -----------------------------------------------------------------------
 
-    private GameOrchestrator BuildOrchestrator()
-    {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
             ".",
             ".",
@@ -41,8 +39,7 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
             fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -61,8 +58,7 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenFiltersIsNull()
-    {
+    public void Constructor_ThrowsArgumentNullException_WhenFiltersIsNull() {
         Action act = () => _ = new FilteredSeededServices(Seed, filters: null!);
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("filters");
     }
@@ -74,14 +70,12 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void ResetLevel_SpawnTile_MatchesFilteredWorldSampler_WithEmptyFilterSet()
-    {
+    public void ResetLevel_SpawnTile_MatchesFilteredWorldSampler_WithEmptyFilterSet() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
         _ = new FilteredSeededServices(Seed, Empty);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
@@ -95,9 +89,7 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
                 because: "island spawn X must match FilteredWorldSampler for the same seed and empty filters");
             _ = spawnTileY.Should().Be(sample.SpawnTileY,
                 because: "island spawn Y must match FilteredWorldSampler for the same seed and empty filters");
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
     }
@@ -109,14 +101,12 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void ResetLevel_IslandTiles_MatchFilteredWorldSampler_WithEmptyFilterSet()
-    {
+    public void ResetLevel_IslandTiles_MatchFilteredWorldSampler_WithEmptyFilterSet() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
         _ = new FilteredSeededServices(Seed, Empty);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
@@ -131,8 +121,7 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
 
             int side = (2 * Radius) + 1;
             for (int i = 0; i < side; i++)
-                for (int j = 0; j < side; j++)
-                {
+                for (int j = 0; j < side; j++) {
                     int tileX = sample.CenterTileX - Radius + i;
                     int tileY = sample.CenterTileY - Radius + j;
 
@@ -144,9 +133,7 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
                     _ = actual.Should().Be(expected,
                         because: $"tile ({tileX},{tileY}) must match FilteredWorldSampler output for seed {Seed}");
                 }
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
     }
@@ -158,8 +145,7 @@ public sealed class FilteredSeededServicesTests(FnaFixture fixture)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void FilteredSeededServices_IsSubclassOf_SeededServices()
-    {
+    public void FilteredSeededServices_IsSubclassOf_SeededServices() {
         _ = typeof(FilteredSeededServices).Should().BeDerivedFrom<SeededServices>(
             because: "FilteredSeededServices must inherit seeded level creation from SeededServices");
     }

@@ -6,8 +6,7 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace CSharpCraft.Competitive;
 
-public class CompetitiveScene : IScene
-{
+public class CompetitiveScene : IScene {
     public string SceneName { get => "competitive"; }
     public double Fps { get => 60.0; }
     public (int w, int h) Resolution { get => (128, 128); }
@@ -32,18 +31,15 @@ public class CompetitiveScene : IScene
     private float cursorY;
     private MouseState prevState;
 
-    public async void Init(Pico8Functions pico8)
-    {
+    public async void Init(Pico8Functions pico8) {
         if (isInitializing) return;
         isInitializing = true;
-        
-        try
-        {
+
+        try {
             p8 = pico8;
 
             await AccountHandler.ConnectToServer();
-            if (!AccountHandler._isLoggedIn)
-            {
+            if (!AccountHandler._isLoggedIn) {
                 p8.ScheduleScene(() => new LoginScene(this));
                 return;
             }
@@ -65,22 +61,17 @@ public class CompetitiveScene : IScene
             prevState = Mouse.GetState();
             cursorX = prevState.X - ((p8.Window.ClientBounds.Width - p8.Batch.GraphicsDevice.Viewport.Width) / 2.0f);
             cursorY = prevState.Y - ((p8.Window.ClientBounds.Height - p8.Batch.GraphicsDevice.Viewport.Height) / 2.0f);
-            
+
             isInitialized = true;
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Console.WriteLine($"Error initializing CompetitiveScene: {ex.Message}");
             p8.ScheduleScene(() => new LoginScene(this));
-        }
-        finally
-        {
+        } finally {
             isInitializing = false;
         }
     }
 
-    public void Update()
-    {
+    public void Update() {
         if (!isInitialized || isInitializing) return;
 
         MouseState state = Mouse.GetState();
@@ -93,8 +84,7 @@ public class CompetitiveScene : IScene
         prevState = state;
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         p8.Batch.GraphicsDevice.Clear(Color.Black);
 
         p8.Rectfill(0, 0, 127, 127, 17);
@@ -107,8 +97,7 @@ public class CompetitiveScene : IScene
 
         Shared.DrawIcons(p8, icons, cursorX, cursorY);
 
-        if (curIcon is not null) { labelLength = curIcon.Label.Length * 4; }
-        else { labelLength = Math.Max(labelLength - labelLength / 4, 0); }
+        if (curIcon is not null) { labelLength = curIcon.Label.Length * 4; } else { labelLength = Math.Max(labelLength - labelLength / 4, 0); }
         p8.Batch.Draw(p8.TextureDictionary["12pxHighlightCenter"], new((63 - labelLength / 2) * p8.Cell.Width, 108 * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, new Vector2(p8.Cell.Width * (labelLength + 1), p8.Cell.Height), SpriteEffects.None, 0);
         p8.Batch.Draw(p8.TextureDictionary["12pxHighlightEdge"], new((63 - 5 - labelLength / 2 - 1) * p8.Cell.Width, 108 * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
         p8.Batch.Draw(p8.TextureDictionary["12pxHighlightEdge"], new((63 + labelLength / 2 + 1) * p8.Cell.Width, 108 * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.FlipHorizontally, 0);
@@ -123,8 +112,7 @@ public class CompetitiveScene : IScene
     public string MapData => @"";
     public Dictionary<string, List<SongInst>> Music => new();
     public Dictionary<string, Dictionary<int, string>> Sfx => new();
-    public void Dispose()
-    {
+    public void Dispose() {
         AccountHandler.DisconnectFromServer();
     }
 

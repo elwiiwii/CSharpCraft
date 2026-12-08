@@ -4,8 +4,7 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftBase;
 
-public sealed class PcraftMathTests
-{
+public sealed class PcraftMathTests {
     private const float Eps = 0.0001f;
 
     // --------------------------------------------------------------------------
@@ -13,23 +12,20 @@ public sealed class PcraftMathTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetLen_IsSafe_ForZeroVector()
-    {
+    public void GetLen_IsSafe_ForZeroVector() {
         // Lua: sqrt(0+0+0.001) — must not divide by zero.
         // F32 represents 0.001 as 65/65536 ≈ 0.000991, so use wider tolerance.
         _ = PcraftMath.GetLen(F32.Zero, F32.Zero).Float.Should().BeApproximately(MathF.Sqrt(0.001f), precision: 0.001f);
     }
 
     [Fact]
-    public void GetLen_ReturnsCorrectLength_ForUnitVector()
-    {
+    public void GetLen_ReturnsCorrectLength_ForUnitVector() {
         // sqrt(1+0+0.001) ≈ 1.0005
         _ = PcraftMath.GetLen(F32.One, F32.Zero).Float.Should().BeApproximately(MathF.Sqrt(1.001f), Eps);
     }
 
     [Fact]
-    public void GetLen_ReturnsCorrectLength_ForDiagonalVector()
-    {
+    public void GetLen_ReturnsCorrectLength_ForDiagonalVector() {
         _ = PcraftMath.GetLen(F32.FromInt(3), F32.FromInt(4)).Float.Should().BeApproximately(MathF.Sqrt(25.001f), Eps);
     }
 
@@ -39,15 +35,13 @@ public sealed class PcraftMathTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void GetInvLen_IsReciprocalOfGetLen()
-    {
+    public void GetInvLen_IsReciprocalOfGetLen() {
         F32 x = F32.FromInt(3), y = F32.FromInt(4);
         _ = PcraftMath.GetInvLen(x, y).Should().Be(F32.One / PcraftMath.GetLen(x, y));
     }
 
     [Fact]
-    public void GetInvLen_IsSafe_ForZeroVector()
-    {
+    public void GetInvLen_IsSafe_ForZeroVector() {
         // Should not throw
         Func<F32> act = () => PcraftMath.GetInvLen(F32.Zero, F32.Zero);
         _ = act.Should().NotThrow();
@@ -66,14 +60,12 @@ public sealed class PcraftMathTests
     [InlineData(0f, 1f, 0.75f)]    // down: dx=0,dy=1 → (0+3)*0.25 = 0.75
     [InlineData(-1f, 0f, 0.5f)]     // left: dx=-1,dy=0 → (-1+3)*0.25 = 0.5
     [InlineData(0f, -1f, 0.25f)]    // up: dx=0,dy=-1 → (1-0)*0.25 = 0.25
-    public void GetRot_ReturnsExpected_ForCardinalDx_Dy(float dx, float dy, float expected)
-    {
+    public void GetRot_ReturnsExpected_ForCardinalDx_Dy(float dx, float dy, float expected) {
         _ = PcraftMath.GetRot(F32.FromFloat(dx), F32.FromFloat(dy)).Float.Should().BeApproximately(expected, Eps);
     }
 
     [Fact]
-    public void GetRot_TreatsZeroDy_AsDyGreaterOrEqualZero()
-    {
+    public void GetRot_TreatsZeroDy_AsDyGreaterOrEqualZero() {
         // dy==0 uses the dy>=0 branch: dy=0, dx=0 → (0+3)*0.25 = 0.75
         _ = PcraftMath.GetRot(F32.Zero, F32.Zero).Float.Should().BeApproximately(0.75f, Eps);
     }
@@ -100,8 +92,7 @@ public sealed class PcraftMathTests
     [InlineData(0.70f, 1, 1)]   // [0.625, 0.825)
     [InlineData(0.85f, 0, 1)]   // [0.825, 1.0]
     [InlineData(0.99f, 0, 1)]   // near 1.0
-    public void Mirror_ReturnsExpectedFlipPair(float rot, int expectedFlipX, int expectedFlipY)
-    {
+    public void Mirror_ReturnsExpectedFlipPair(float rot, int expectedFlipX, int expectedFlipY) {
         (int flipX, int flipY) = PcraftMath.Mirror(F32.FromFloat(rot));
         _ = flipX.Should().Be(expectedFlipX);
         _ = flipY.Should().Be(expectedFlipY);
@@ -113,16 +104,14 @@ public sealed class PcraftMathTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void UpRot_SmoothlylLerps_WhenDifferenceIsSmall()
-    {
+    public void UpRot_SmoothlylLerps_WhenDifferenceIsSmall() {
         // target=0.8, current=0.5 → diff=0.3 <0.5, no wrap
         // lerp(0.5, 0.8, 0.4) = 0.5*0.6 + 0.8*0.4 = 0.3 + 0.32 = 0.62
         _ = PcraftMath.UpRot(grot: F32.FromFloat(0.8f), rot: F32.FromFloat(0.5f)).Float.Should().BeApproximately(0.62f, Eps);
     }
 
     [Fact]
-    public void UpRot_WrapsAroundSeam_WhenCurrentGreaterThanTarget()
-    {
+    public void UpRot_WrapsAroundSeam_WhenCurrentGreaterThanTarget() {
         // target=0.1, current=0.9 → diff=0.8>0.5; rot(0.9)>grot(0.1) → grot+=1 → grot=1.1
         // lerp(0.9, 1.1, 0.4) = 0.9*0.6 + 1.1*0.4 = 0.54 + 0.44 = 0.98
         // ((0.98%1)+1)%1 = 0.98
@@ -130,8 +119,7 @@ public sealed class PcraftMathTests
     }
 
     [Fact]
-    public void UpRot_WrapsAroundSeam_WhenCurrentLessThanTarget()
-    {
+    public void UpRot_WrapsAroundSeam_WhenCurrentLessThanTarget() {
         // target=0.9, current=0.1 → diff=0.8>0.5; rot(0.1)<grot(0.9) → grot-=1 → grot=-0.1
         // lerp(0.1, -0.1, 0.4) = 0.1*0.6 + (-0.1)*0.4 = 0.06 - 0.04 = 0.02
         // ((0.02%1)+1)%1 = 0.02
@@ -139,15 +127,13 @@ public sealed class PcraftMathTests
     }
 
     [Fact]
-    public void UpRot_ResultIsInZeroToOneRange()
-    {
+    public void UpRot_ResultIsInZeroToOneRange() {
         F32 result = PcraftMath.UpRot(grot: F32.FromFloat(0.95f), rot: F32.FromFloat(0.05f));
         _ = result.Float.Should().BeGreaterThanOrEqualTo(0f).And.BeLessThan(1f);
     }
 
     [Fact]
-    public void UpRot_ReturnsTarget_WhenCurrentEqualsTarget()
-    {
+    public void UpRot_ReturnsTarget_WhenCurrentEqualsTarget() {
         // No movement needed — lerp(0.4, 0.4, 0.4) = 0.4
         _ = PcraftMath.UpRot(grot: F32.FromFloat(0.4f), rot: F32.FromFloat(0.4f)).Float.Should().BeApproximately(0.4f, Eps);
     }

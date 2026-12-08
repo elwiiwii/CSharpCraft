@@ -9,11 +9,9 @@ namespace CSharpCraft.Tests.RoomScenes;
 /// The browser's view of a published room. The projection is where a listing would quietly lose the
 /// token it needs to be joined, or swap the counts it displays, so it is tested on its own.
 /// </summary>
-public sealed class RoomListingTests
-{
+public sealed class RoomListingTests {
     [Fact]
-    public void From_KeepsEveryFieldOfThePublishedRoom()
-    {
+    public void From_KeepsEveryFieldOfThePublishedRoom() {
         RoomAdvertisement room = new(
             Token: "abc123", Name: "friday race", PlayerCount: 3, MaxPlayers: 8, RequiresCode: false);
 
@@ -24,8 +22,7 @@ public sealed class RoomListingTests
     }
 
     [Fact]
-    public void From_ProjectsEveryRoom_InOrder()
-    {
+    public void From_ProjectsEveryRoom_InOrder() {
         RoomAdvertisement[] rooms =
         [
             new("aaaaaa", "first", 1, 8, RequiresCode: false),
@@ -40,8 +37,7 @@ public sealed class RoomListingTests
     }
 
     [Fact]
-    public void From_ReturnsNothing_ForNoRooms()
-    {
+    public void From_ReturnsNothing_ForNoRooms() {
         RoomListing.From([]).Should().BeEmpty();
     }
 }

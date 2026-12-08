@@ -6,8 +6,7 @@ using System.Threading.Tasks;
 
 namespace CSharpCraft.Pcraft;
 
-public static class RankedFilters
-{
+public static class RankedFilters {
     private static List<DensityCheck> Surface1Checks { get; } = [
         new() {
             IsCave = false,

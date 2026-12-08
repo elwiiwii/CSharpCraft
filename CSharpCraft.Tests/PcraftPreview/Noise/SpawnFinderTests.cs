@@ -4,35 +4,30 @@ using Xunit;
 
 namespace CSharpCraft.Tests.PcraftPreview.Noise;
 
-public sealed class SpawnFinderTests
-{
+public sealed class SpawnFinderTests {
     // --------------------------------------------------------------------------
     #region Helpers
     // --------------------------------------------------------------------------
 
     // FixedGrid always returns the same double value regardless of coordinates.
     // Allows deterministic control of MapClassifier output in tests.
-    private sealed class FixedGrid : SeededNoiseGrid
-    {
+    private sealed class FixedGrid : SeededNoiseGrid {
         private readonly double _value;
 
         internal FixedGrid(double value, int gridSx = 64, int gridSy = 64)
             : base(masterSeed: 0L, gridSx: gridSx, gridSy: gridSy,
-                   featStep: 999, startScale: 0.0, scaleMod: 0.0, layerIndex: 0)
-        {
+                   featStep: 999, startScale: 0.0, scaleMod: 0.0, layerIndex: 0) {
             _value = value;
         }
 
-        internal override double GetValue(int x, int y)
-        {
+        internal override double GetValue(int x, int y) {
             return _value;
         }
     }
 
     // Classifier where every tile classifies to id=0 (base/water):
     // FixedGrid(0.5) for all four → v = 0 → coast = -4×dist⁴ ≤ 0 < 0.3 → id = a = 0.
-    private static MapClassifier AllBaseClassifier(int gridSx = 64, int gridSy = 64)
-    {
+    private static MapClassifier AllBaseClassifier(int gridSx = 64, int gridSy = 64) {
         FixedGrid g = new(0.5, gridSx, gridSy);
         return new MapClassifier(g, g, g, g, gridSx, gridSy, a: 0, b: 1, c: 2, d: 3, e: 4);
     }
@@ -41,8 +36,7 @@ public sealed class SpawnFinderTests
     // v = 1.0 → coast = 4 - 4×dist⁴. Worst spawn-range edge for 64×64 grid:
     // dist⁴ = 0.75⁴ ≈ 0.316, coast ≈ 2.73 >> 0.6 → id = c = 2.
     // v2 = 0, v3 = 0 → no d/e override.
-    private static MapClassifier AllRareClassifier(int gridSx = 64, int gridSy = 64)
-    {
+    private static MapClassifier AllRareClassifier(int gridSx = 64, int gridSy = 64) {
         FixedGrid cur = new(1.0, gridSx, gridSy);
         FixedGrid cur2 = new(0.0, gridSx, gridSy);
         FixedGrid cur3 = new(1.0, gridSx, gridSy);
@@ -52,8 +46,7 @@ public sealed class SpawnFinderTests
 
     // Classifier where every tile in the spawn range classifies to id=3 (stone/d):
     // v = 1.0 → coast > 0.3; v2 = 1.0 > 0.5 → d-rule fires → id = d = 3.
-    private static MapClassifier AllStoneClassifier(int gridSx = 64, int gridSy = 64)
-    {
+    private static MapClassifier AllStoneClassifier(int gridSx = 64, int gridSy = 64) {
         FixedGrid cur = new(1.0, gridSx, gridSy);
         FixedGrid cur2 = new(0.0, gridSx, gridSy);
         FixedGrid cur3 = new(0.0, gridSx, gridSy); // v2 = 1.0 > 0.5 → d = 3
@@ -63,8 +56,7 @@ public sealed class SpawnFinderTests
 
     // Classifier where every tile in the spawn range classifies to id=4 (tree/e):
     // coast > 0.6 → c; v2 = 0 ≤ 0.5 → no d; v3 = 1.0 > 0.5 → e-rule fires → id = e = 4.
-    private static MapClassifier AllTreeClassifier(int gridSx = 64, int gridSy = 64)
-    {
+    private static MapClassifier AllTreeClassifier(int gridSx = 64, int gridSy = 64) {
         FixedGrid cur = new(1.0, gridSx, gridSy);
         FixedGrid cur2 = new(0.0, gridSx, gridSy);
         FixedGrid cur3 = new(1.0, gridSx, gridSy); // v2 = 0 → no d override
@@ -79,8 +71,7 @@ public sealed class SpawnFinderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FindSpawn_ThrowsArgumentNullException_WhenClassifierIsNull()
-    {
+    public void FindSpawn_ThrowsArgumentNullException_WhenClassifierIsNull() {
         Func<(int tileX, int tileY)?> act = () => SpawnFinder.FindSpawn(0L, classifier: null!, gridSx: 64, gridSy: 64);
 
         _ = act.Should().Throw<ArgumentNullException>().WithParameterName("classifier");
@@ -93,8 +84,7 @@ public sealed class SpawnFinderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FindSpawn_ReturnsNull_WhenAllTilesAreBaseTile()
-    {
+    public void FindSpawn_ReturnsNull_WhenAllTilesAreBaseTile() {
         // id = 0 (base/water): not in the valid spawn set {1, 2}.
         (int tileX, int tileY)? result = SpawnFinder.FindSpawn(0L, AllBaseClassifier(), gridSx: 64, gridSy: 64);
 
@@ -102,8 +92,7 @@ public sealed class SpawnFinderTests
     }
 
     [Fact]
-    public void FindSpawn_ReturnsNull_WhenAllTilesAreStoneTile()
-    {
+    public void FindSpawn_ReturnsNull_WhenAllTilesAreStoneTile() {
         // id = 3 (stone/d): not in the valid spawn set {1, 2}.
         (int tileX, int tileY)? result = SpawnFinder.FindSpawn(0L, AllStoneClassifier(), gridSx: 64, gridSy: 64);
 
@@ -111,8 +100,7 @@ public sealed class SpawnFinderTests
     }
 
     [Fact]
-    public void FindSpawn_ReturnsNull_WhenAllTilesAreTreeTile()
-    {
+    public void FindSpawn_ReturnsNull_WhenAllTilesAreTreeTile() {
         // id = 4 (tree/e): not in the valid spawn set {1, 2}.
         (int tileX, int tileY)? result = SpawnFinder.FindSpawn(0L, AllTreeClassifier(), gridSx: 64, gridSy: 64);
 
@@ -120,8 +108,7 @@ public sealed class SpawnFinderTests
     }
 
     [Fact]
-    public void FindSpawn_ReturnsNull_AfterExhaustingAllCandidates_WithNoValidTile()
-    {
+    public void FindSpawn_ReturnsNull_AfterExhaustingAllCandidates_WithNoValidTile() {
         // Verifies the algorithm terminates (does not loop forever) when no tile qualifies.
         // AllStoneClassifier returns id=3 for every tile, so all 500 candidates are rejected.
         (int tileX, int tileY)? result = SpawnFinder.FindSpawn(999L, AllStoneClassifier(), gridSx: 64, gridSy: 64);
@@ -141,16 +128,14 @@ public sealed class SpawnFinderTests
     [InlineData(42L)]
     [InlineData(-1L)]
     [InlineData(long.MaxValue)]
-    public void FindSpawn_ReturnsNonNull_WhenAllTilesAreId2(long masterSeed)
-    {
+    public void FindSpawn_ReturnsNonNull_WhenAllTilesAreId2(long masterSeed) {
         // Every tile in the spawn range classifies to id=2 → a spawn must always be found.
         _ = SpawnFinder.FindSpawn(masterSeed, AllRareClassifier(), 64, 64)
             .Should().NotBeNull(because: $"seed {masterSeed}: all tiles are id=2, so a spawn must be found");
     }
 
     [Fact]
-    public void FindSpawn_ReturnsNonNull_WhenAllTilesAreId1()
-    {
+    public void FindSpawn_ReturnsNonNull_WhenAllTilesAreId1() {
         // id=1 (sand/b) must be accepted as a valid spawn. Re-use AllRareClassifier geometry
         // (coast >> 0.6 everywhere in spawn range) but remap c → 1 via custom tile ids.
         FixedGrid cur = new(1.0);
@@ -171,8 +156,7 @@ public sealed class SpawnFinderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FindSpawn_ReturnedTile_IsWithinExpectedBounds()
-    {
+    public void FindSpawn_ReturnedTile_IsWithinExpectedBounds() {
         // Spawn candidates must be drawn from [gridSx/8, gridSx*7/8] × [gridSy/8, gridSy*7/8].
         const int GridSx = 64;
         const int GridSy = 64;
@@ -195,8 +179,7 @@ public sealed class SpawnFinderTests
     [InlineData(7L)]
     [InlineData(99L)]
     [InlineData(256L)]
-    public void FindSpawn_ReturnedTile_NeverExceedsOuterEighthMargin(long seed)
-    {
+    public void FindSpawn_ReturnedTile_NeverExceedsOuterEighthMargin(long seed) {
         const int GridSx = 64;
         const int GridSy = 64;
 
@@ -220,8 +203,7 @@ public sealed class SpawnFinderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FindSpawn_ReturnedTileId_IsInValidSpawnSet()
-    {
+    public void FindSpawn_ReturnedTileId_IsInValidSpawnSet() {
         // ClassifyTile of the returned coordinates must resolve to an id ∈ {1, 2}.
         MapClassifier classifier = AllRareClassifier();
         (int tileX, int tileY)? result = SpawnFinder.FindSpawn(0L, classifier, 64, 64);
@@ -233,13 +215,11 @@ public sealed class SpawnFinderTests
     }
 
     [Fact]
-    public void FindSpawn_ReturnedTileId_IsInValidSpawnSet_AcrossMultipleSeeds()
-    {
+    public void FindSpawn_ReturnedTileId_IsInValidSpawnSet_AcrossMultipleSeeds() {
         // Verify the validity contract holds for many seeds.
         MapClassifier classifier = AllRareClassifier();
 
-        for (int s = 0; s < 10; s++)
-        {
+        for (int s = 0; s < 10; s++) {
             (int tileX, int tileY)? result = SpawnFinder.FindSpawn(s, classifier, 64, 64);
             _ = result.Should().NotBeNull(because: $"seed {s}: all tiles valid, a spawn must be found");
             int tileId = classifier.ClassifyTile(result!.Value.tileX, result.Value.tileY);
@@ -255,8 +235,7 @@ public sealed class SpawnFinderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FindSpawn_IsIdempotent_ForSameSeed()
-    {
+    public void FindSpawn_IsIdempotent_ForSameSeed() {
         // Multiple invocations with the same seed and same classifier must produce the same result.
         MapClassifier classifier = AllRareClassifier();
 
@@ -268,8 +247,7 @@ public sealed class SpawnFinderTests
     }
 
     [Fact]
-    public void FindSpawn_ProducesDifferentResults_ForDifferentSeeds()
-    {
+    public void FindSpawn_ProducesDifferentResults_ForDifferentSeeds() {
         // 20 consecutive seeds must produce at least 2 distinct spawn positions.
         // (The probability of all 20 landing on the same tile by chance is negligible.)
         MapClassifier classifier = AllRareClassifier();
@@ -294,8 +272,7 @@ public sealed class SpawnFinderTests
     [Theory]
     [InlineData(1)] // sand tile
     [InlineData(2)] // rare tile
-    public void FindSpawn_AcceptsTileId_WhenIdIsInSpawnSet(int validId)
-    {
+    public void FindSpawn_AcceptsTileId_WhenIdIsInSpawnSet(int validId) {
         // All five tile ids are remapped to validId so the classifier always returns validId.
         FixedGrid cur = new(1.0);
         FixedGrid cur2 = new(0.0);
@@ -314,8 +291,7 @@ public sealed class SpawnFinderTests
     [InlineData(0)] // base/water — not a spawn
     [InlineData(3)] // stone — not a spawn
     [InlineData(4)] // tree — not a spawn
-    public void FindSpawn_RejectsTileId_WhenIdIsNotInSpawnSet(int invalidId)
-    {
+    public void FindSpawn_RejectsTileId_WhenIdIsNotInSpawnSet(int invalidId) {
         // All five tile ids are remapped to invalidId → every candidate is rejected → null.
         FixedGrid cur = new(1.0);
         FixedGrid cur2 = new(0.0);
@@ -335,8 +311,7 @@ public sealed class SpawnFinderTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void FindSpawn_WithRealNoiseGrids_ReturnsValidSpawnOrNull()
-    {
+    public void FindSpawn_WithRealNoiseGrids_ReturnsValidSpawnOrNull() {
         // End-to-end sanity check using production-equivalent noise parameters.
         // The result can be null (no spawn found), but if non-null it must be within bounds
         // and have a valid tile id.
@@ -349,8 +324,7 @@ public sealed class SpawnFinderTests
 
         (int tileX, int tileY)? result = SpawnFinder.FindSpawn(42L, classifier, 64, 64);
 
-        if (result is not null)
-        {
+        if (result is not null) {
             _ = result.Value.tileX.Should().BeInRange(64 / 8, 64 * 7 / 8,
                 because: "returned x must be within spawn bounds");
             _ = result.Value.tileY.Should().BeInRange(64 / 8, 64 * 7 / 8,
@@ -365,8 +339,7 @@ public sealed class SpawnFinderTests
     [InlineData(2L)]
     [InlineData(3L)]
     [InlineData(100L)]
-    public void FindSpawn_WithRealNoiseGrids_WhenResultIsNonNull_IsWithinBoundsAndValid(long seed)
-    {
+    public void FindSpawn_WithRealNoiseGrids_WhenResultIsNonNull_IsWithinBoundsAndValid(long seed) {
         // Across a range of seeds, any non-null result must always satisfy both constraints.
         SeededNoiseGrid cur = new(seed, 64, 64, 64, 0.9, 0.2, 0);
         SeededNoiseGrid cur2 = new(seed, 64, 64, 8, 0.9, 0.4, 1);

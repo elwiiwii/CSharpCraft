@@ -7,8 +7,7 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace CSharpCraft.Pcraft;
 
-public class PcraftFilter : PcraftBase, IDisposable
-{
+public class PcraftFilter : PcraftBase, IDisposable {
     public override string SceneName => "seed filter";
 
     private SavedMap curMap = new();
@@ -38,14 +37,12 @@ public class PcraftFilter : PcraftBase, IDisposable
 
     private CancellationTokenSource cts = new();
 
-    private class SavedMap
-    {
+    private class SavedMap {
         public int[] Map { get; set; } = new int[8192];
         public bool Saved { get; set; } = false;
     }
 
-    private class Button
-    {
+    private class Button {
         public string Text { get; set; }
         public (int X, int Y) Pos { get; set; }
         public int OutCol { get; set; }
@@ -54,8 +51,7 @@ public class PcraftFilter : PcraftBase, IDisposable
         public Action Function { get; set; }
     }
 
-    private async Task<Level> CreateLevelAsync(int xx, int yy, int sizex, int sizey, bool IsUnderground, CancellationToken ct)
-    {
+    private async Task<Level> CreateLevelAsync(int xx, int yy, int sizex, int sizey, bool IsUnderground, CancellationToken ct) {
         Level l = new() { X = xx, Y = yy, Sx = sizex, Sy = sizey, IsUnder = IsUnderground, Ent = [], Ene = [], Dat = new F32[8192] };
         SetLevel(l);
         levelUnder = IsUnderground;
@@ -66,15 +62,12 @@ public class PcraftFilter : PcraftBase, IDisposable
         return l;
     }
 
-    private F32[][] Noise(int sx, int sy, F32 startscale, F32 scalemod, int featstep, Random? random = null)
-    {
+    private F32[][] Noise(int sx, int sy, F32 startscale, F32 scalemod, int featstep, Random? random = null) {
         F32[][] n = new F32[sx + 1][];
 
-        for (int i = 0; i <= sx; i++)
-        {
+        for (int i = 0; i <= sx; i++) {
             n[i] = new F32[sy + 1];
-            for (int j = 0; j <= sy; j++)
-            {
+            for (int j = 0; j <= sy; j++) {
                 n[i][j] = F32.Half;
             }
         }
@@ -82,15 +75,12 @@ public class PcraftFilter : PcraftBase, IDisposable
         int step = sx;
         F32 scale = startscale;
 
-        while (step > 1)
-        {
+        while (step > 1) {
             F32 cscal = scale;
             if (step == featstep) { cscal = F32.One; }
 
-            for (int i = 0; i < sx; i += step)
-            {
-                for (int j = 0; j < sy; j += step)
-                {
+            for (int i = 0; i < sx; i += step) {
+                for (int j = 0; j < sy; j += step) {
                     F32 c1 = n[i][j];
                     F32 c2 = n[i + step][j];
                     F32 c3 = n[i][j + step];
@@ -99,10 +89,8 @@ public class PcraftFilter : PcraftBase, IDisposable
                 }
             }
 
-            for (int i = 0; i < sx; i += step)
-            {
-                for (int j = 0; j < sy; j += step)
-                {
+            for (int i = 0; i < sx; i += step) {
+                for (int j = 0; j < sy; j += step) {
                     F32 c1 = n[i][j];
                     F32 c2 = n[i + step][j];
                     F32 c3 = n[i][j + step];
@@ -118,27 +106,22 @@ public class PcraftFilter : PcraftBase, IDisposable
         return n;
     }
 
-    private async Task CreateMapAsync(CancellationToken ct)
-    {
+    private async Task CreateMapAsync(CancellationToken ct) {
         bool needmap = true;
 
-        while (needmap)
-        {
+        while (needmap) {
             needmap = false;
-            
-            if (levelUnder)
-            {
+
+            if (levelUnder) {
                 List<DensityCheck> caveDensityChecks = densityChecks.Where(check => check.IsCave).ToList();
                 List<DensityComparison> caveDensityComparisons = densityComparisons.Where(check => check.IsCave).ToList();
                 (level, typeCount, _) = await SeedFilter.CreateMapStepCheck(caveDensityChecks, caveDensityComparisons, levelsx, levelsy, 3, 8, 1, 9, 10, Noise, random.Next(int.MaxValue), ct);
-                
+
                 if (typeCount[8] < 30) { needmap = true; }
                 if (typeCount[9] < 20) { needmap = true; }
                 if (typeCount[10] < 15) { needmap = true; }
                 //if (needmap) caveFailCount++;
-            }
-            else
-            {
+            } else {
                 List<DensityCheck> surfaceDensityChecks = densityChecks.Where(check => !check.IsCave).ToList();
                 List<DensityComparison> surfaceDensityComparisons = densityComparisons.Where(check => !check.IsCave).ToList();
                 (level, typeCount, _) = await SeedFilter.CreateMapStepCheck(surfaceDensityChecks, surfaceDensityComparisons, levelsx, levelsy, 0, 1, 2, 3, 4, Noise, random.Next(int.MaxValue), ct);
@@ -148,32 +131,27 @@ public class PcraftFilter : PcraftBase, IDisposable
                 //if (needmap) surfaceFailCount++;
             }
 
-            if (!needmap)
-            {
+            if (!needmap) {
                 plx = F32.Neg1;
                 ply = F32.Neg1;
 
                 List<(int x, int y)> spawnableTiles = [];
 
-                for (int i = -4; i <= 4; i++)
-                {
+                for (int i = -4; i <= 4; i++) {
                     if (i == 0) { continue; }
-                    for (int j = -4; j <= 4; j++)
-                    {
+                    for (int j = -4; j <= 4; j++) {
                         if (j == 0) { continue; }
                         int depx = levelsx / 2 + i;
                         int depy = levelsy / 2 + j;
                         F32 c = level[depx][depy];
 
-                        if (c == 1 || c == 2)
-                        {
+                        if (c == 1 || c == 2) {
                             spawnableTiles.Add((depx, depy));
                         }
                     }
                 }
 
-                if (spawnableTiles.Count > 0)
-                {
+                if (spawnableTiles.Count > 0) {
                     int indx = random.Next(spawnableTiles.Count);
                     (int x, int y) tile = spawnableTiles[indx];
 
@@ -181,18 +159,15 @@ public class PcraftFilter : PcraftBase, IDisposable
                     ply = F32.FromInt(tile.y * 16 + 8);
                 }
 
-                if (plx < 0)
-                {
+                if (plx < 0) {
                     needmap = true;
                     //surfaceFailCount++;
                 }
             }
         }
-        
-        for (int i = 0; i < levelsx; i++)
-        {
-            for (int j = 0; j < levelsy; j++)
-            {
+
+        for (int i = 0; i < levelsx; i++) {
+            for (int j = 0; j < levelsy; j++) {
                 p8.Mset(i + levelx, j + levely, level[i][j].Double);
             }
         }
@@ -200,10 +175,8 @@ public class PcraftFilter : PcraftBase, IDisposable
         holex = levelsx / 2 + levelx;
         holey = levelsy / 2 + levely;
 
-        for (int i = -1; i <= 1; i++)
-        {
-            for (int j = -1; j <= 1; j++)
-            {
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
                 p8.Mset(holex + i, holey + j, levelUnder ? 1 : 3);
             }
         }
@@ -217,8 +190,7 @@ public class PcraftFilter : PcraftBase, IDisposable
         cmy = ply;
     }
 
-    private async Task ResetLevelAsync(CancellationToken ct)
-    {
+    private async Task ResetLevelAsync(CancellationToken ct) {
         p8.Reload();
         p8.Memcpy(0x1000, 0x2000, 0x1000);
 
@@ -246,11 +218,9 @@ public class PcraftFilter : PcraftBase, IDisposable
         canSwitchLevel = false;
         menuInvent = Cmenu(inventary, invent);
 
-        for (int i = 0; i <= 15; i++)
-        {
+        for (int i = 0; i <= 15; i++) {
             Rndwat[i] = new F32[16];
-            for (int j = 0; j <= 15; j++)
-            {
+            for (int j = 0; j <= 15; j++) {
                 Rndwat[i][j] = p8.Rnd(100);
             }
         }
@@ -266,8 +236,7 @@ public class PcraftFilter : PcraftBase, IDisposable
         p8.Add(invent, Inst(pickuptool));
     }
 
-    public override void Init(Pico8Functions pico8)
-    {
+    public override void Init(Pico8Functions pico8) {
         base.Init(pico8);
         camoffy = 0;
         menuY = 0;
@@ -283,17 +252,13 @@ public class PcraftFilter : PcraftBase, IDisposable
         cts = new();
     }
 
-    private void AddButtons()
-    {
-        void Generate()
-        {
-            foreach (var check in densityChecks)
-            {
+    private void AddButtons() {
+        void Generate() {
+            foreach (var check in densityChecks) {
                 check.FailCount = 0;
                 check.TryCount = 0;
             }
-            foreach (var check in densityComparisons)
-            {
+            foreach (var check in densityComparisons) {
                 check.FailCount = 0;
                 check.TryCount = 0;
             }
@@ -315,149 +280,110 @@ public class PcraftFilter : PcraftBase, IDisposable
         //}
         //buttonRow1.Add(new() { Text = "load", Pos = (89, 5), OutCol = 7, MidCol = 2, TextCol = 7, Function = () => Load() });
 
-        void NewSurfaceDensity()
-        {
+        void NewSurfaceDensity() {
             densityChecks.Add(new() { IsCave = false });
         }
         buttonRow2.Add(new() { Text = "new surface density", Pos = (5, 15), OutCol = 7, MidCol = 1, TextCol = 6, Function = () => NewSurfaceDensity() });
 
-        void ClearSurfaceDensity()
-        {
+        void ClearSurfaceDensity() {
             densityChecks.RemoveAll(check => !check.IsCave);
         }
         buttonRow2.Add(new() { Text = "clear", Pos = (85, 15), OutCol = 7, MidCol = 1, TextCol = 6, Function = () => ClearSurfaceDensity() });
 
-        void NewSurfaceComp()
-        {
+        void NewSurfaceComp() {
             densityComparisons.Add(new() { IsCave = false });
         }
         buttonRow3.Add(new() { Text = "new surface comp", Pos = (5, 25), OutCol = 7, MidCol = 1, TextCol = 6, Function = () => NewSurfaceComp() });
 
-        void ClearSurfaceComp()
-        {
+        void ClearSurfaceComp() {
             densityComparisons.RemoveAll(check => !check.IsCave);
         }
         buttonRow3.Add(new() { Text = "clear", Pos = (73, 25), OutCol = 7, MidCol = 1, TextCol = 6, Function = () => ClearSurfaceComp() });
 
-        void NewCaveDensity()
-        {
+        void NewCaveDensity() {
             densityChecks.Add(new() { IsCave = true });
         }
         buttonRow4.Add(new() { Text = "new cave density", Pos = (5, 35), OutCol = 7, MidCol = 1, TextCol = 6, Function = () => NewCaveDensity() });
 
-        void ClearCaveDensity()
-        {
+        void ClearCaveDensity() {
             densityChecks.RemoveAll(check => check.IsCave);
         }
         buttonRow4.Add(new() { Text = "clear", Pos = (73, 35), OutCol = 7, MidCol = 1, TextCol = 6, Function = () => ClearCaveDensity() });
 
-        void NewCaveComp()
-        {
+        void NewCaveComp() {
             densityComparisons.Add(new() { IsCave = true });
         }
         buttonRow5.Add(new() { Text = "new cave comp", Pos = (5, 45), OutCol = 7, MidCol = 1, TextCol = 6, Function = () => NewCaveComp() });
 
-        void ClearCaveComp()
-        {
+        void ClearCaveComp() {
             densityComparisons.RemoveAll(check => check.IsCave);
         }
         buttonRow5.Add(new() { Text = "clear", Pos = (61, 45), OutCol = 7, MidCol = 1, TextCol = 6, Function = () => ClearCaveComp() });
     }
 
-    public override void Update()
-    {
-        if (curMenu is not null)
-        {
-            if (curMenu.Spr is not null && curMenu == mainMenu)
-            {
+    public override void Update() {
+        if (curMenu is not null) {
+            if (curMenu.Spr is not null && curMenu == mainMenu) {
                 if (menuY > buttonRows.Count + densityChecks.Count + densityComparisons.Count * 2 - 1) { menuY = buttonRows.Count + densityChecks.Count + densityComparisons.Count * 2 - 1; }
-                if (menuY < buttonRows.Count)
-                {
+                if (menuY < buttonRows.Count) {
                     if (menuX > buttonRows[menuY].Count - 1) { menuX = buttonRows[menuY].Count - 1; }
                     buttonRows[menuY][menuX].OutCol = 7;
                 }
 
-                if (menuY < buttonRows.Count)
-                {
+                if (menuY < buttonRows.Count) {
                     if (p8.Btnp(0)) { menuX = Math.Max(0, menuX - 1); }
                     if (p8.Btnp(1)) { menuX = Math.Min(buttonRows[menuY].Count - 1, menuX + 1); }
                     if (p8.Btnp(2)) { menuY = Math.Max(0, menuY - 1); menuX = 0; }
                     if (p8.Btnp(3)) { menuY += 1; menuX = 0; }
                     if (menuY > buttonRows.Count - 1 && densityChecks.Count + densityComparisons.Count == 0) { menuY = buttonRows.Count - 1; }
-                    if (menuY < buttonRows.Count)
-                    {
+                    if (menuY < buttonRows.Count) {
                         if (menuX > buttonRows[menuY].Count - 1) { menuX = buttonRows[menuY].Count - 1; }
                         buttonRows[menuY][menuX].OutCol = 9;
                         if (p8.Btnp(4)) { buttonRows[menuY][menuX].Function(); }
                     }
-                }
-                else if (menuY > buttonRows.Count - 1)
-                {
+                } else if (menuY > buttonRows.Count - 1) {
                     if ((p8.Btnp(4) || p8.Btnp(5)) && menuY - buttonRows.Count < densityChecks.Count && menuX == 5) { densityChecks.RemoveAt(menuY - buttonRows.Count); return; }
                     if ((p8.Btnp(4) || p8.Btnp(5)) && (menuY - buttonRows.Count - densityChecks.Count) / 2 < densityComparisons.Count && (menuY - buttonRows.Count - densityChecks.Count) % 2 == 0 && menuX == 6) { densityComparisons.RemoveAt((menuY - buttonRows.Count - densityChecks.Count) / 2); return; }
                     if ((p8.Btnp(4) || p8.Btnp(5)) && (menuY - buttonRows.Count - densityChecks.Count) / 2 < densityComparisons.Count && (menuY - buttonRows.Count - densityChecks.Count) % 2 == 1 && menuX == 2) { densityComparisons.RemoveAt((menuY - buttonRows.Count - densityChecks.Count) / 2); return; }
-                    
-                    if (p8.Btn(4) || p8.Btn(5))
-                    {
-                        if (menuY - buttonRows.Count < densityChecks.Count)
-                        {
+
+                    if (p8.Btn(4) || p8.Btn(5)) {
+                        if (menuY - buttonRows.Count < densityChecks.Count) {
                             DensityCheckUpdate();
-                        }
-                        else
-                        {
+                        } else {
                             DensityCompUpdate();
                         }
-                    }
-                    else
-                    {
-                        if (p8.Btnp(0))
-                        {
+                    } else {
+                        if (p8.Btnp(0)) {
                             menuX = Math.Max(menuX - 1, 0);
                             tileIndex = 0;
                         }
-                        if (p8.Btnp(1))
-                        {
-                            if (menuY - buttonRows.Count < densityChecks.Count)
-                            {
+                        if (p8.Btnp(1)) {
+                            if (menuY - buttonRows.Count < densityChecks.Count) {
                                 menuX = Math.Min(menuX + 1, 5);
-                            }
-                            else if ((menuY - buttonRows.Count - densityChecks.Count) / 2 < densityComparisons.Count)
-                            {
+                            } else if ((menuY - buttonRows.Count - densityChecks.Count) / 2 < densityComparisons.Count) {
                                 menuX = Math.Min(menuX + 1, (menuY - buttonRows.Count - densityChecks.Count) % 2 == 0 ? 6 : 2);
                             }
                             tileIndex = 0;
                         }
-                        if (p8.Btnp(2))
-                        {
+                        if (p8.Btnp(2)) {
                             if (((menuY - buttonRows.Count < densityChecks.Count && menuX == 2) ||
-                                menuY - buttonRows.Count >= densityChecks.Count && (menuX == 2 || menuX == 5)) && tileIndex > 0)
-                            {
+                                menuY - buttonRows.Count >= densityChecks.Count && (menuX == 2 || menuX == 5)) && tileIndex > 0) {
                                 tileIndex -= 1;
-                            }
-                            else
-                            {
+                            } else {
                                 tileIndex = 0;
                                 menuY -= 1;
                                 menuX = 0;
                             }
                         }
-                        if (p8.Btnp(3))
-                        {
+                        if (p8.Btnp(3)) {
                             int group = (menuY - buttonRows.Count - densityChecks.Count) / 2;
-                            if (menuY - buttonRows.Count < densityChecks.Count && menuX == 2 && tileIndex < densityChecks[menuY - buttonRows.Count].Tiles.Count)
-                            {
+                            if (menuY - buttonRows.Count < densityChecks.Count && menuX == 2 && tileIndex < densityChecks[menuY - buttonRows.Count].Tiles.Count) {
                                 tileIndex += 1;
-                            }
-                            else if (menuY - buttonRows.Count >= densityChecks.Count && menuX == 2 && tileIndex < densityComparisons[group].Tiles1.Count)
-                            {
+                            } else if (menuY - buttonRows.Count >= densityChecks.Count && menuX == 2 && tileIndex < densityComparisons[group].Tiles1.Count) {
                                 tileIndex += 1;
-                            }
-                            else if (menuY - buttonRows.Count >= densityChecks.Count && menuX == 5 && tileIndex < densityComparisons[group].Tiles2.Count)
-                            {
+                            } else if (menuY - buttonRows.Count >= densityChecks.Count && menuX == 5 && tileIndex < densityComparisons[group].Tiles2.Count) {
                                 tileIndex += 1;
-                            }
-                            else
-                            {
+                            } else {
                                 tileIndex = 0;
                                 menuY = Math.Min(buttonRows.Count + densityChecks.Count + densityComparisons.Count * 2 - 1, menuY + 1);
                                 menuX = 0;
@@ -470,21 +396,18 @@ public class PcraftFilter : PcraftBase, IDisposable
                 camoffy += (prevState.ScrollWheelValue - mouseState.ScrollWheelValue) / 10;
                 int heightTotal = 0;
                 int yIndex = 0;
-                foreach (var row in buttonRows)
-                {
+                foreach (var row in buttonRows) {
                     if (yIndex == menuY && (p8.Btnp(2) || p8.Btnp(3))) { camoffy = 0; }
                     heightTotal += 10;
                     yIndex++;
                 }
-                foreach (var check in densityChecks)
-                {
+                foreach (var check in densityChecks) {
                     if (yIndex == menuY && (p8.Btnp(2) || p8.Btnp(3))) { camoffy = heightTotal; }
                     heightTotal += 27;
                     heightTotal += check.Tiles.Count * 6;
                     yIndex++;
                 }
-                foreach (var check in densityComparisons)
-                {
+                foreach (var check in densityComparisons) {
                     if ((yIndex == menuY || yIndex + 1 == menuY) && (p8.Btnp(2) || p8.Btnp(3))) { camoffy = heightTotal; }
                     heightTotal += 47;
                     heightTotal += Math.Max(check.Tiles1.Count, check.Tiles2.Count) * 6;
@@ -493,39 +416,28 @@ public class PcraftFilter : PcraftBase, IDisposable
                 camoffy = Math.Min(Math.Max(5 + heightTotal - 128, 0), Math.Max(camoffy, 0));
                 prevState = mouseState;
                 return;
-            }
-            else if (curMenu.Spr is not null && curMenu == introMenu)
-            {
-                if (ResetLevelTask.Status == TaskStatus.RanToCompletion)
-                {
-                    if (p8.Btnp(4) && !lb4)
-                    {
+            } else if (curMenu.Spr is not null && curMenu == introMenu) {
+                if (ResetLevelTask.Status == TaskStatus.RanToCompletion) {
+                    if (p8.Btnp(4) && !lb4) {
                         curMenu = null;
                         p8.Music(1);
 
                         prevMap = curMap.DeepClone();
                         curMap = new() { Map = p8._map, Saved = false };
 
-                        void SaveSeed(SavedMap map)
-                        {
-                            using (var image = new Image<Rgba32>(128, 64))
-                            {
-                                for (int x = 0; x < 128; x++)
-                                {
-                                    for (int y = 0; y < 64; y++)
-                                    {
+                        void SaveSeed(SavedMap map) {
+                            using (var image = new Image<Rgba32>(128, 64)) {
+                                for (int x = 0; x < 128; x++) {
+                                    for (int y = 0; y < 64; y++) {
                                         var col = p8.Colors[map.Map[x + y * 128] % 16];
                                         image[x, y] = new Rgba32(col.R, col.G, col.B, col.A);
                                     }
                                 }
 
                                 string path = Path.Combine($"{AppContext.BaseDirectory}Seeds", $"{DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss")}.png");
-                                try 
-                                {
+                                try {
                                     image.SaveAsPng(path);
-                                }
-                                catch (DirectoryNotFoundException)
-                                {
+                                } catch (DirectoryNotFoundException) {
                                     Directory.CreateDirectory(Path.Combine($"{AppContext.BaseDirectory}Seeds"));
                                     image.SaveAsPng(path);
                                 }
@@ -538,11 +450,8 @@ public class PcraftFilter : PcraftBase, IDisposable
                     lb4 = p8.Btn(4);
                 }
                 return;
-            }
-            else if (curMenu.Spr is not null)
-            {
-                if (p8.Btnp(4) && !lb4)
-                {
+            } else if (curMenu.Spr is not null) {
+                if (p8.Btnp(4) && !lb4) {
                     ResetLevel();
                     curMenu = null;
                     p8.Music(1);
@@ -553,57 +462,43 @@ public class PcraftFilter : PcraftBase, IDisposable
 
             Entity intMenu = curMenu;
             Entity othMenu = menuInvent;
-            if (curMenu.Type == chest)
-            {
+            if (curMenu.Type == chest) {
                 if (p8.Btnp(0)) { toogleMenu -= 1; p8.Sfx(18, 3); }
                 if (p8.Btnp(1)) { toogleMenu += 1; p8.Sfx(18, 3); }
                 toogleMenu = (toogleMenu % 2 + 2) % 2;
-                if (toogleMenu == 1)
-                {
+                if (toogleMenu == 1) {
                     intMenu = menuInvent;
                     othMenu = curMenu;
                 }
             }
 
-            if (intMenu.List.Count > 0)
-            {
+            if (intMenu.List.Count > 0) {
                 if (p8.Btnp(2)) { intMenu.Sel -= 1; p8.Sfx(18, 3); }
                 if (p8.Btnp(3)) { intMenu.Sel += 1; p8.Sfx(18, 3); }
 
                 intMenu.Sel = Loop(intMenu.Sel, intMenu.List);
 
-                if (p8.Btnp(5) && !lb5)
-                {
-                    if (curMenu.Type == chest)
-                    {
+                if (p8.Btnp(5) && !lb5) {
+                    if (curMenu.Type == chest) {
                         p8.Sfx(16, 3);
                         Entity el = intMenu.List[intMenu.Sel];
                         p8.Del(intMenu.List, el);
                         AddItemInList(othMenu.List, el, othMenu.Sel);
                         if (intMenu.List.Count > 0 && intMenu.Sel > intMenu.List.Count - 1) { intMenu.Sel -= 1; }
-                        if (intMenu == menuInvent && curItem == el)
-                        {
+                        if (intMenu == menuInvent && curItem == el) {
                             curItem = null;
                         }
-                    }
-                    else if (curMenu.Type.BeCraft)
-                    {
-                        if (curMenu.Sel >= 0 && curMenu.Sel < intMenu.List.Count)
-                        {
+                    } else if (curMenu.Type.BeCraft) {
+                        if (curMenu.Sel >= 0 && curMenu.Sel < intMenu.List.Count) {
                             Entity rec = curMenu.List[curMenu.Sel];
-                            if (CanCraft(rec))
-                            {
+                            if (CanCraft(rec)) {
                                 Craft(rec);
                                 p8.Sfx(16, 3);
-                            }
-                            else
-                            {
+                            } else {
                                 p8.Sfx(17, 3);
                             }
                         }
-                    }
-                    else
-                    {
+                    } else {
                         curItem = curMenu.List[curMenu.Sel];
                         p8.Del(curMenu.List, curItem);
                         AddItemInList(curMenu.List, curItem, 0);
@@ -615,8 +510,7 @@ public class PcraftFilter : PcraftBase, IDisposable
                 }
             }
 
-            if (p8.Btnp(4) && !lb4)
-            {
+            if (p8.Btnp(4) && !lb4) {
                 curMenu = null;
                 p8.Sfx(17, 3);
             }
@@ -625,10 +519,8 @@ public class PcraftFilter : PcraftBase, IDisposable
             return;
         }
 
-        if (switchLevel)
-        {
-            if (currentLevel == cave) { SetLevel(island); }
-            else { SetLevel(cave); }
+        if (switchLevel) {
+            if (currentLevel == cave) { SetLevel(island); } else { SetLevel(cave); }
             plx = currentLevel.Stx;
             ply = currentLevel.Sty;
             FillEne(currentLevel);
@@ -637,8 +529,7 @@ public class PcraftFilter : PcraftBase, IDisposable
             p8.Music(currentLevel == cave ? 2 : 1);
         }
 
-        if (curItem is not null)
-        {
+        if (curItem is not null) {
             if (HowMany(invent, curItem) <= 0) { curItem = null; }
         }
 
@@ -648,12 +539,9 @@ public class PcraftFilter : PcraftBase, IDisposable
         if (playHit != lastGround && playHit == grwater) { p8.Sfx(11, 3); }
         lastGround = playHit;
         int s = playHit == grwater || pstam <= 0 ? 1 : 2;
-        if (playHit == grhole)
-        {
+        if (playHit == grhole) {
             switchLevel = switchLevel || canSwitchLevel;
-        }
-        else
-        {
+        } else {
             canSwitchLevel = true;
         }
 
@@ -670,13 +558,10 @@ public class PcraftFilter : PcraftBase, IDisposable
         dx *= dl;
         dy *= dl;
 
-        if (F32.Abs(dx) > 0 || F32.Abs(dy) > 0)
-        {
+        if (F32.Abs(dx) > 0 || F32.Abs(dy) > 0) {
             lrot = GetRot(dx, dy);
             panim += F32.FromDouble(1.0 / 33.0);
-        }
-        else
-        {
+        } else {
             panim = F32.Zero;
         }
 
@@ -704,16 +589,14 @@ public class PcraftFilter : PcraftBase, IDisposable
         llife += F32.Max(F32.Neg1, F32.Min(F32.One, plife - llife));
         lstam += F32.Max(F32.Neg1, F32.Min(F32.One, pstam - lstam));
 
-        if (p8.Btn(5) && !block5 && canAct)
-        {
+        if (p8.Btn(5) && !block5 && canAct) {
             F32 bx = p8.Cos(prot);
             F32 by = p8.Sin(prot);
             F32 hitx = plx + bx * 8;
             F32 hity = ply + by * 8;
             Ground hit = GetGr(hitx, hity);
 
-            if (!lb5 && curItem is not null && curItem.Type.Drop && (hit == grsand || hit == grgrass))
-            {
+            if (!lb5 && curItem is not null && curItem.Type.Drop && (hit == grsand || hit == grgrass)) {
                 if (curItem.List is null) { curItem.List = []; }
                 curItem.HasCol = true;
 
@@ -725,8 +608,7 @@ public class PcraftFilter : PcraftBase, IDisposable
                 RemInList(invent, curItem);
                 canAct = false;
             }
-            if (banim == 0 && pstam > 0 && canAct)
-            {
+            if (banim == 0 && pstam > 0 && canAct) {
                 banim = F32.FromInt(8);
                 stamCost = 20;
                 UpHit(hitx, hity, hit);
@@ -734,25 +616,21 @@ public class PcraftFilter : PcraftBase, IDisposable
             }
         }
 
-        if (banim > 0)
-        {
+        if (banim > 0) {
             banim -= 1;
         }
 
-        if (pstam < 100)
-        {
+        if (pstam < 100) {
             pstam = F32.Min(F32.FromInt(100), pstam + 1);
         }
 
         int m = 16;
         F32 msp = F32.FromInt(4);
 
-        if (F32.Abs(cmx - plx) > m)
-        {
+        if (F32.Abs(cmx - plx) > m) {
             coffx += dx * F32.FromDouble(0.4);
         }
-        if (F32.Abs(cmy - ply) > m)
-        {
+        if (F32.Abs(cmy - ply) > m) {
             coffy += dy * F32.FromDouble(0.4);
         }
 
@@ -774,23 +652,20 @@ public class PcraftFilter : PcraftBase, IDisposable
         cly = F32.Max(cmy - m, cly);
         cly = F32.Min(cmy + m, cly);
 
-        if (p8.Btnp(4) && !lb4)
-        {
+        if (p8.Btnp(4) && !lb4) {
             curMenu = menuInvent;
             p8.Sfx(13, 3);
         }
 
         lb4 = p8.Btn(4);
         lb5 = p8.Btn(5);
-        if (!p8.Btn(5))
-        {
+        if (!p8.Btn(5)) {
             block5 = false;
         }
 
         time += F32.FromDouble(1.0 / 30.0);
 
-        if (plife <= 0)
-        {
+        if (plife <= 0) {
             p8.Reload();
             p8.Memcpy(0x1000, 0x2000, 0x1000);
             curMenu = deathMenu;
@@ -798,53 +673,38 @@ public class PcraftFilter : PcraftBase, IDisposable
         }
     }
 
-    private void DensityCheckUpdate()
-    {
-        switch (menuX)
-        {
+    private void DensityCheckUpdate() {
+        switch (menuX) {
             case 0:
                 var temp0 = densityChecks[menuY - buttonRows.Count].Radius;
-                if (p8.Btnp(0) || p8.Btn(3)) { temp0.Lb -= temp0.Lb > 1 ? 1 : 0; }
-                else if (p8.Btnp(1) || p8.Btn(2)) { temp0.Lb += temp0.Lb < temp0.Ub - 1 ? 1 : 0; }
+                if (p8.Btnp(0) || p8.Btn(3)) { temp0.Lb -= temp0.Lb > 1 ? 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp0.Lb += temp0.Lb < temp0.Ub - 1 ? 1 : 0; }
                 densityChecks[menuY - buttonRows.Count].Radius = temp0;
                 break;
             case 1:
                 var temp1 = densityChecks[menuY - buttonRows.Count].Radius;
-                if (p8.Btnp(0) || p8.Btn(3)) { temp1.Ub -= temp1.Ub > temp1.Lb + 1 ? 1 : 0; }
-                else if (p8.Btnp(1) || p8.Btn(2)) { temp1.Ub += temp1.Ub <= (densityChecks[menuY - buttonRows.Count].IsCave ? 16 : 32) ? 1 : 0; }
+                if (p8.Btnp(0) || p8.Btn(3)) { temp1.Ub -= temp1.Ub > temp1.Lb + 1 ? 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp1.Ub += temp1.Ub <= (densityChecks[menuY - buttonRows.Count].IsCave ? 16 : 32) ? 1 : 0; }
                 densityChecks[menuY - buttonRows.Count].Radius = temp1;
                 break;
             case 2:
                 var temp2 = densityChecks[menuY - buttonRows.Count].Tiles;
-                if (p8.Btnp(0) || p8.Btn(3))
-                {
-                    if (tileIndex >= temp2.Count)
-                    {
+                if (p8.Btnp(0) || p8.Btn(3)) {
+                    if (tileIndex >= temp2.Count) {
                         densityChecks[menuY - buttonRows.Count].Tiles.Add(densityChecks[menuY - buttonRows.Count].IsCave ? 10 : 4);
-                    }
-                    else
-                    {
+                    } else {
                         temp2[tileIndex] -= 1;
-                        if (densityChecks[menuY - buttonRows.Count].IsCave)
-                        {
+                        if (densityChecks[menuY - buttonRows.Count].IsCave) {
                             if (temp2[tileIndex] == 7) { temp2[tileIndex] = 3; }
                             if (temp2[tileIndex] == 2) { temp2[tileIndex] = 1; }
                         }
                         if (temp2[tileIndex] < 0) { temp2.RemoveAt(tileIndex); }
                         densityChecks[menuY - buttonRows.Count].Tiles = temp2;
                     }
-                }
-                else if (p8.Btnp(1) || p8.Btn(2))
-                {
-                    if (tileIndex >= temp2.Count)
-                    {
+                } else if (p8.Btnp(1) || p8.Btn(2)) {
+                    if (tileIndex >= temp2.Count) {
                         densityChecks[menuY - buttonRows.Count].Tiles.Add(0);
-                    }
-                    else
-                    {
+                    } else {
                         temp2[tileIndex] += 1;
-                        if (densityChecks[menuY - buttonRows.Count].IsCave)
-                        {
+                        if (densityChecks[menuY - buttonRows.Count].IsCave) {
                             if (temp2[tileIndex] == 4) { temp2[tileIndex] = 8; }
                             if (temp2[tileIndex] == 2) { temp2[tileIndex] = 3; }
                         }
@@ -855,15 +715,13 @@ public class PcraftFilter : PcraftBase, IDisposable
                 break;
             case 3:
                 var temp3 = densityChecks[menuY - buttonRows.Count].Density;
-                if (p8.Btnp(0) || p8.Btn(3)) { temp3.Lb -= temp3.Lb > 0 ? temp3.Lb <= 1 ? 0.1 : 1 : 0; }
-                else if (p8.Btnp(1) || p8.Btn(2)) { temp3.Lb += temp3.Lb < 100 ? temp3.Lb < 1 ? 0.1 : 1 : 0; }
+                if (p8.Btnp(0) || p8.Btn(3)) { temp3.Lb -= temp3.Lb > 0 ? temp3.Lb <= 1 ? 0.1 : 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp3.Lb += temp3.Lb < 100 ? temp3.Lb < 1 ? 0.1 : 1 : 0; }
                 temp3.Lb = Math.Round(temp3.Lb, 1);
                 densityChecks[menuY - buttonRows.Count].Density = temp3;
                 break;
             case 4:
                 var temp4 = densityChecks[menuY - buttonRows.Count].Density;
-                if (p8.Btnp(0) || p8.Btn(3)) { temp4.Ub -= temp4.Ub > 0 ? temp4.Ub <= 1 ? 0.1 : 1 : 0; }
-                else if (p8.Btnp(1) || p8.Btn(2)) { temp4.Ub += temp4.Ub < 100 ? temp4.Ub < 1 ? 0.1 : 1 : 0; }
+                if (p8.Btnp(0) || p8.Btn(3)) { temp4.Ub -= temp4.Ub > 0 ? temp4.Ub <= 1 ? 0.1 : 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp4.Ub += temp4.Ub < 100 ? temp4.Ub < 1 ? 0.1 : 1 : 0; }
                 temp4.Ub = Math.Round(temp4.Ub, 1);
                 densityChecks[menuY - buttonRows.Count].Density = temp4;
                 break;
@@ -872,80 +730,53 @@ public class PcraftFilter : PcraftBase, IDisposable
         }
     }
 
-    private void DensityCompUpdate()
-    {
+    private void DensityCompUpdate() {
         int group = (menuY - buttonRows.Count - densityChecks.Count) / 2;
-        switch (menuX)
-        {
+        switch (menuX) {
             case 0:
-                if ((menuY - buttonRows.Count - densityChecks.Count) % 2 == 0)
-                {
+                if ((menuY - buttonRows.Count - densityChecks.Count) % 2 == 0) {
                     var temp0 = densityComparisons[group].Radius1;
-                    if (p8.Btnp(0) || p8.Btn(3)) { temp0.Lb -= temp0.Lb > 1 ? 1 : 0; }
-                    else if (p8.Btnp(1) || p8.Btn(2)) { temp0.Lb += temp0.Lb < temp0.Ub - 1 ? 1 : 0; }
+                    if (p8.Btnp(0) || p8.Btn(3)) { temp0.Lb -= temp0.Lb > 1 ? 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp0.Lb += temp0.Lb < temp0.Ub - 1 ? 1 : 0; }
                     densityComparisons[group].Radius1 = temp0;
-                }
-                else
-                {
+                } else {
                     var temp0 = densityComparisons[group].Mag;
-                    if (p8.Btnp(0) || p8.Btn(3)) { temp0 -= temp0 > 0 ? 1 : 0; }
-                    else if (p8.Btnp(1) || p8.Btn(2)) { temp0 += temp0 < 100 ? 1 : 0; }
+                    if (p8.Btnp(0) || p8.Btn(3)) { temp0 -= temp0 > 0 ? 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp0 += temp0 < 100 ? 1 : 0; }
                     densityComparisons[group].Mag = temp0;
                 }
                 break;
             case 1:
-                if ((menuY - buttonRows.Count - densityChecks.Count) % 2 == 0)
-                {
+                if ((menuY - buttonRows.Count - densityChecks.Count) % 2 == 0) {
                     var temp1 = densityComparisons[group].Radius1;
-                    if (p8.Btnp(0) || p8.Btn(3)) { temp1.Ub -= temp1.Ub > temp1.Lb + 1 ? 1 : 0; }
-                    else if (p8.Btnp(1) || p8.Btn(2)) { temp1.Ub += temp1.Ub <= (densityComparisons[group].IsCave ? 16 : 32) ? 1 : 0; }
+                    if (p8.Btnp(0) || p8.Btn(3)) { temp1.Ub -= temp1.Ub > temp1.Lb + 1 ? 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp1.Ub += temp1.Ub <= (densityComparisons[group].IsCave ? 16 : 32) ? 1 : 0; }
                     densityComparisons[group].Radius1 = temp1;
-                }
-                else
-                {
-                    if (p8.Btnp(0) || p8.Btn(3))
-                    {
-                        if (densityComparisons[group].Opr == "<") { densityComparisons[group].Opr = "="; }
-                        else if (densityComparisons[group].Opr == "=") { densityComparisons[group].Opr = ">"; }
-                    }
-                    else if (p8.Btnp(1) || p8.Btn(2))
-                    {
-                        if (densityComparisons[group].Opr == ">") { densityComparisons[group].Opr = "="; }
-                        else if (densityComparisons[group].Opr == "=") { densityComparisons[group].Opr = "<"; }
+                } else {
+                    if (p8.Btnp(0) || p8.Btn(3)) {
+                        if (densityComparisons[group].Opr == "<") { densityComparisons[group].Opr = "="; } else if (densityComparisons[group].Opr == "=") { densityComparisons[group].Opr = ">"; }
+                    } else if (p8.Btnp(1) || p8.Btn(2)) {
+                        if (densityComparisons[group].Opr == ">") { densityComparisons[group].Opr = "="; } else if (densityComparisons[group].Opr == "=") { densityComparisons[group].Opr = "<"; }
                     }
                 }
                 break;
             case 2:
                 var temp2 = densityComparisons[group].Tiles1;
-                if (p8.Btnp(0) || p8.Btn(3))
-                {
-                    if (tileIndex >= temp2.Count)
-                    {
+                if (p8.Btnp(0) || p8.Btn(3)) {
+                    if (tileIndex >= temp2.Count) {
                         densityComparisons[group].Tiles1.Add(densityComparisons[group].IsCave ? 10 : 4);
-                    }
-                    else
-                    {
+                    } else {
                         temp2[tileIndex] -= 1;
-                        if (densityComparisons[group].IsCave)
-                        {
+                        if (densityComparisons[group].IsCave) {
                             if (temp2[tileIndex] == 7) { temp2[tileIndex] = 3; }
                             if (temp2[tileIndex] == 2) { temp2[tileIndex] = 1; }
                         }
                         if (temp2[tileIndex] < 0) { temp2.RemoveAt(tileIndex); }
                         densityComparisons[group].Tiles1 = temp2;
                     }
-                }
-                else if (p8.Btnp(1) || p8.Btn(2))
-                {
-                    if (tileIndex >= temp2.Count)
-                    {
+                } else if (p8.Btnp(1) || p8.Btn(2)) {
+                    if (tileIndex >= temp2.Count) {
                         densityComparisons[group].Tiles1.Add(0);
-                    }
-                    else
-                    {
+                    } else {
                         temp2[tileIndex] += 1;
-                        if (densityComparisons[group].IsCave)
-                        {
+                        if (densityComparisons[group].IsCave) {
                             if (temp2[tileIndex] == 4) { temp2[tileIndex] = 8; }
                             if (temp2[tileIndex] == 2) { temp2[tileIndex] = 3; }
                         }
@@ -956,47 +787,34 @@ public class PcraftFilter : PcraftBase, IDisposable
                 break;
             case 3:
                 var temp3 = densityComparisons[group].Radius2;
-                if (p8.Btnp(0) || p8.Btn(3)) { temp3.Lb -= temp3.Lb > 1 ? 1 : 0; }
-                else if (p8.Btnp(1) || p8.Btn(2)) { temp3.Lb += temp3.Lb < temp3.Ub - 1 ? 1 : 0; }
+                if (p8.Btnp(0) || p8.Btn(3)) { temp3.Lb -= temp3.Lb > 1 ? 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp3.Lb += temp3.Lb < temp3.Ub - 1 ? 1 : 0; }
                 densityComparisons[group].Radius2 = temp3;
                 break;
             case 4:
                 var temp4 = densityComparisons[group].Radius2;
-                if (p8.Btnp(0) || p8.Btn(3)) { temp4.Ub -= temp4.Ub > temp4.Lb ? 1 : 0; }
-                else if (p8.Btnp(1) || p8.Btn(2)) { temp4.Ub += temp4.Ub <= (densityComparisons[group].IsCave ? 16 : 32) ? 1 : 0; }
+                if (p8.Btnp(0) || p8.Btn(3)) { temp4.Ub -= temp4.Ub > temp4.Lb ? 1 : 0; } else if (p8.Btnp(1) || p8.Btn(2)) { temp4.Ub += temp4.Ub <= (densityComparisons[group].IsCave ? 16 : 32) ? 1 : 0; }
                 densityComparisons[group].Radius2 = temp4;
                 break;
             case 5:
                 var temp5 = densityComparisons[group].Tiles2;
-                if (p8.Btnp(0) || p8.Btn(3))
-                {
-                    if (tileIndex >= temp5.Count)
-                    {
+                if (p8.Btnp(0) || p8.Btn(3)) {
+                    if (tileIndex >= temp5.Count) {
                         densityComparisons[group].Tiles2.Add(densityComparisons[group].IsCave ? 10 : 4);
-                    }
-                    else
-                    {
+                    } else {
                         temp5[tileIndex] -= 1;
-                        if (densityComparisons[group].IsCave)
-                        {
+                        if (densityComparisons[group].IsCave) {
                             if (temp5[tileIndex] == 7) { temp5[tileIndex] = 3; }
                             if (temp5[tileIndex] == 2) { temp5[tileIndex] = 1; }
                         }
                         if (temp5[tileIndex] < 0) { temp5.RemoveAt(tileIndex); }
                         densityComparisons[group].Tiles2 = temp5;
                     }
-                }
-                else if (p8.Btnp(1) || p8.Btn(2))
-                {
-                    if (tileIndex >= temp5.Count)
-                    {
+                } else if (p8.Btnp(1) || p8.Btn(2)) {
+                    if (tileIndex >= temp5.Count) {
                         densityComparisons[group].Tiles2.Add(0);
-                    }
-                    else
-                    {
+                    } else {
                         temp5[tileIndex] += 1;
-                        if (densityComparisons[group].IsCave)
-                        {
+                        if (densityComparisons[group].IsCave) {
                             if (temp5[tileIndex] == 4) { temp5[tileIndex] = 8; }
                             if (temp5[tileIndex] == 2) { temp5[tileIndex] = 3; }
                         }
@@ -1010,8 +828,7 @@ public class PcraftFilter : PcraftBase, IDisposable
         }
     }
 
-    private void DrawDensityCheck(int index, int x, int y)
-    {
+    private void DrawDensityCheck(int index, int x, int y) {
         DensityCheck check = densityChecks[index];
         int count = check.Tiles.Count * 6;
         bool selected = menuY == buttonRows.Count + index;
@@ -1038,8 +855,7 @@ public class PcraftFilter : PcraftBase, IDisposable
         p8.Rectfill(x + 31, y + 8, x + 51, y + 14, 13);
         p8.Print("tiles", x + 32, y + 9, 7);
         int i = 0;
-        foreach (var tile in check.Tiles)
-        {
+        foreach (var tile in check.Tiles) {
             Printc(SeedFilter.TileNum.FirstOrDefault(val => val.Value == tile).Key, x + 42, y + 18 + i * 6, selected && i == tileIndex && menuX == 2 ? 9 : 7);
             i++;
         }
@@ -1053,13 +869,12 @@ public class PcraftFilter : PcraftBase, IDisposable
         Printc($"{new string(' ', check.Density.Lb.ToString().Length)} {check.Density.Ub}", x + 70, y + 18, selected && menuX == 4 ? 9 : 7);
     }
 
-    private void DrawDensityComparison(int index, int x, int y)
-    {
+    private void DrawDensityComparison(int index, int x, int y) {
         DensityComparison check = densityComparisons[index / 2];
         int count = Math.Max(check.Tiles1.Count, check.Tiles2.Count) * 6;
         bool selected1 = menuY == buttonRows.Count + densityChecks.Count + index;
         bool selected2 = menuY == buttonRows.Count + densityChecks.Count + index + 1;
-        
+
         p8.Rectfill(x, y + 5, x + 114, y + 45 + count, 7);
         p8.Rectfill(x + 1, y + 6, x + 53, y + 24 + count, 1);
         p8.Rectfill(x + 55, y + 6, x + 107, y + 24 + count, 1);
@@ -1091,8 +906,7 @@ public class PcraftFilter : PcraftBase, IDisposable
         p8.Rectfill(x + 31, y + 8, x + 51, y + 14, 13);
         p8.Print("tiles", x + 32, y + 9, 7);
         int i = 0;
-        foreach (var tile in check.Tiles1)
-        {
+        foreach (var tile in check.Tiles1) {
             Printc(SeedFilter.TileNum.FirstOrDefault(val => val.Value == tile).Key, x + 42, y + 18 + i * 6, selected1 && i == tileIndex && menuX == 2 ? 9 : 7);
             i++;
         }
@@ -1109,8 +923,7 @@ public class PcraftFilter : PcraftBase, IDisposable
         p8.Rectfill(x + 85, y + 8, x + 105, y + 14, 13);
         p8.Print("tiles", x + 86, y + 9, 7);
         i = 0;
-        foreach (var tile in check.Tiles2)
-        {
+        foreach (var tile in check.Tiles2) {
             Printc(SeedFilter.TileNum.FirstOrDefault(x => x.Value == tile).Key, x + 96, y + 18 + i * 6, selected1 && i == tileIndex && menuX == 5 ? 9 : 7);
             i++;
         }
@@ -1127,19 +940,14 @@ public class PcraftFilter : PcraftBase, IDisposable
         p8.Print(check.Opr, x + 61, y + 38 + count, selected2 && menuX == 1 ? 9 : 7);
     }
 
-    public override void Draw()
-    {
-        if (curMenu is not null && curMenu.Spr is not null)
-        {
-            if (curMenu == mainMenu)
-            {
+    public override void Draw() {
+        if (curMenu is not null && curMenu.Spr is not null) {
+            if (curMenu == mainMenu) {
                 p8.Cls(12);
                 p8.Camera(F32.Zero, F32.FromInt(camoffy));
                 p8.Palt(0, false);
-                foreach (var row in buttonRows)
-                {
-                    foreach (var button in row)
-                    {
+                foreach (var row in buttonRows) {
+                    foreach (var button in row) {
                         p8.Rectfill(button.Pos.X, button.Pos.Y, button.Pos.X + button.Text.Length * 4 + 2, button.Pos.Y + 8, button.OutCol);
                         p8.Rectfill(button.Pos.X + 1, button.Pos.Y + 1, button.Pos.X + button.Text.Length * 4 + 1, button.Pos.Y + 7, button.MidCol);
                         p8.Print(button.Text, button.Pos.X + 2, button.Pos.Y + 2, button.TextCol);
@@ -1147,15 +955,13 @@ public class PcraftFilter : PcraftBase, IDisposable
                 }
 
                 int y = 55;
-                for (int i = 0; i < densityChecks.Count; i++)
-                {
+                for (int i = 0; i < densityChecks.Count; i++) {
                     DrawDensityCheck(i, 5, y);
                     y += 26 + densityChecks[i].Tiles.Count * 6 + 1;
 
                 }
 
-                for (int i = 0; i < densityComparisons.Count; i++)
-                {
+                for (int i = 0; i < densityComparisons.Count; i++) {
                     DrawDensityComparison(i * 2, 5, y);
                     y += 46 + Math.Max(densityComparisons[i].Tiles1.Count, densityComparisons[i].Tiles2.Count) * 6 + 1;
                 }
@@ -1164,47 +970,39 @@ public class PcraftFilter : PcraftBase, IDisposable
                 p8.Rectfill(125, camoffy + ((double)camoffy / y) * 128 + 1, 126, camoffy + ((double)camoffy / y) * 128 + Math.Min(128, 128.0 / (y / 128.0)) - 2, 13);
 
                 return;
-            }
-            else if (curMenu == introMenu)
-            {
+            } else if (curMenu == introMenu) {
                 p8.Cls(1);
                 p8.Camera();
                 p8.Palt(0, false);
 
                 int ypos = 2;
                 List<DensityCheck> caveChecks = [];
-                foreach (var check in densityChecks)
-                {
+                foreach (var check in densityChecks) {
                     if (check.IsCave) { caveChecks.Add(check); }
                 }
                 List<DensityComparison> caveComps = [];
-                foreach (var check in densityComparisons)
-                {
+                foreach (var check in densityComparisons) {
                     if (check.IsCave) { caveComps.Add(check); }
                 }
                 List<DensityCheck> surfaceChecks = [];
-                foreach (var check in densityChecks)
-                {
+                foreach (var check in densityChecks) {
                     if (!check.IsCave) { surfaceChecks.Add(check); }
                 }
                 List<DensityComparison> surfaceComps = [];
-                foreach (var check in densityComparisons)
-                {
+                foreach (var check in densityComparisons) {
                     if (!check.IsCave) { surfaceComps.Add(check); }
                 }
                 //
                 p8.Print($"cave gen failed - {Math.Max(caveChecks.Count > 0 ? caveChecks.Max(x => x.TryCount) : 0, caveComps.Count > 0 ? caveComps.Max(x => x.TryCount) : 0)}", 2, ypos, 7);
                 ypos += 7;
                 int i = 0;
-                foreach (var check in caveChecks)
-                {
+                foreach (var check in caveChecks) {
                     p8.Print($"check {i} - {check.FailCount}/{check.TryCount} - {(check.FailCount > 0 ? Math.Round((double)check.FailCount / check.TryCount * 100, 2) : 0)}%", 2, ypos, 7);
                     ypos += 7;
                     i++;
                 }
                 i = 0;
-                foreach (var check in caveComps)
-                {
+                foreach (var check in caveComps) {
                     p8.Print($"comp {i} - {check.FailCount}/{check.TryCount} - {(check.FailCount > 0 ? Math.Round((double)check.FailCount / check.TryCount * 100, 2) : 0)}%", 2, ypos, 7);
                     ypos += 7;
                     i++;
@@ -1214,27 +1012,24 @@ public class PcraftFilter : PcraftBase, IDisposable
                 p8.Print($"surface gen failed - {Math.Max(surfaceChecks.Count > 0 ? surfaceChecks.Max(x => x.TryCount) : 0, surfaceComps.Count > 0 ? surfaceComps.Max(x => x.TryCount) : 0)}", 2, ypos, 7);
                 ypos += 7;
                 i = 0;
-                foreach (var check in surfaceChecks)
-                {
+                foreach (var check in surfaceChecks) {
                     p8.Print($"check {i} - {check.FailCount}/{check.TryCount} - {(check.FailCount > 0 ? Math.Round((double)check.FailCount / check.TryCount * 100, 2) : 0)}%", 2, ypos, 7);
                     ypos += 7;
                     i++;
                 }
                 i = 0;
-                foreach (var check in surfaceComps)
-                {
+                foreach (var check in surfaceComps) {
                     p8.Print($"comp {i} - {check.FailCount}/{check.TryCount} - {(check.FailCount > 0 ? Math.Round((double)check.FailCount / check.TryCount * 100, 2) : 0)}%", 2, ypos, 7);
                     ypos += 7;
                     i++;
                 }
                 //
-                if (ResetLevelTask.Status == TaskStatus.RanToCompletion)
-                {
+                if (ResetLevelTask.Status == TaskStatus.RanToCompletion) {
                     Printc("press button 1", 64, 112, F32.FloorToInt(6 + time % 2));
                     time += F32.FromDouble(0.1);
                 }
                 return;
-            } 
+            }
             p8.Camera();
             p8.Palt(0, false);
             p8.Rectfill(0, 0, 128, 46, 12);
@@ -1261,49 +1056,37 @@ public class PcraftFilter : PcraftBase, IDisposable
         Dbar(4, 4, plife, llife, 8, 2);
         Dbar(4, 9, F32.Max(F32.Zero, pstam), lstam, 11, 3);
 
-        if (curItem is not null)
-        {
+        if (curItem is not null) {
             int ix = 35;
             int iy = 3;
             ItemName(ix + 1, iy + 3, curItem, 7);
-            if (curItem.Count is not null)
-            {
+            if (curItem.Count is not null) {
                 string c = $"{curItem.Count}";
                 p8.Print(c, ix + 88 - 16, iy + 3, 7);
             }
         }
 
-        if (curMenu is null)
-        {
+        if (curMenu is null) {
             return;
         }
         p8.Camera();
-        if (curMenu.Type == chest)
-        {
-            if (toogleMenu == 0)
-            {
+        if (curMenu.Type == chest) {
+            if (toogleMenu == 0) {
                 List(menuInvent, 87, 24, 84, 96, 10);
                 List(curMenu, 4, 24, 84, 96, 10);
-            }
-            else
-            {
+            } else {
                 List(curMenu, -44, 24, 84, 96, 10);
                 List(menuInvent, 39, 24, 84, 96, 10);
             }
-        }
-        else if (curMenu.Type.BeCraft == true)
-        {
-            if (curMenu.Sel >= 0 && curMenu.Sel < curMenu.List.Count)
-            {
+        } else if (curMenu.Type.BeCraft == true) {
+            if (curMenu.Sel >= 0 && curMenu.Sel < curMenu.List.Count) {
                 Entity curgoal = curMenu.List[curMenu.Sel];
                 Panel("have", 71, 50, 52, 30);
                 p8.Print($"{HowMany(invent, curgoal)}", 91, 65, 7);
                 RequireList(curgoal, 4, 79, 104, 50);
             }
             List(curMenu, 4, 16, 68, 64, 6);
-        }
-        else
-        {
+        } else {
             List(curMenu, 4, 24, 84, 96, 10);
         }
     }
@@ -1333,8 +1116,7 @@ public class PcraftFilter : PcraftBase, IDisposable
         }
     };
 
-    public override void Dispose()
-    {
+    public override void Dispose() {
         cts.Cancel();
         cts.Dispose();
     }

@@ -16,8 +16,7 @@ namespace CSharpCraft.Tests.PcraftPreview;
 // --------------------------------------------------------------------------
 
 [Collection("Fna")]
-public sealed class SeededConsistencyTests(FnaFixture fixture)
-{
+public sealed class SeededConsistencyTests(FnaFixture fixture) {
     private const long Seed = 12345L;
     private const int Radius = 4;
 
@@ -25,8 +24,7 @@ public sealed class SeededConsistencyTests(FnaFixture fixture)
     #region Helpers
     // -----------------------------------------------------------------------
 
-    private GameOrchestrator BuildOrchestrator()
-    {
+    private GameOrchestrator BuildOrchestrator() {
         return new(
                 ".",
                 ".",
@@ -37,8 +35,7 @@ public sealed class SeededConsistencyTests(FnaFixture fixture)
                 fixture.Window);
     }
 
-    private sealed class NullScene : IScene
-    {
+    private sealed class NullScene : IScene {
         public string? Name => null;
         public void Init(ISceneSetup setup) { }
         public void Update() { }
@@ -57,14 +54,12 @@ public sealed class SeededConsistencyTests(FnaFixture fixture)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void ResetLevel_WithSeededServices_SpawnTile_MatchesPcraftWorldSampler()
-    {
+    public void ResetLevel_WithSeededServices_SpawnTile_MatchesPcraftWorldSampler() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
         _ = new SeededServices(Seed);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
@@ -78,22 +73,18 @@ public sealed class SeededConsistencyTests(FnaFixture fixture)
                 because: "island spawn X must match PcraftWorldSampler for the same seed");
             _ = spawnTileY.Should().Be(sample.SpawnTileY,
                 because: "island spawn Y must match PcraftWorldSampler for the same seed");
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
     }
 
     [Fact]
-    public void ResetLevel_WithSeededServices_IslandTiles_MatchPcraftWorldSampler()
-    {
+    public void ResetLevel_WithSeededServices_IslandTiles_MatchPcraftWorldSampler() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
         _ = new SeededServices(Seed);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
@@ -108,8 +99,7 @@ public sealed class SeededConsistencyTests(FnaFixture fixture)
 
             int side = (2 * Radius) + 1;
             for (int i = 0; i < side; i++)
-                for (int j = 0; j < side; j++)
-                {
+                for (int j = 0; j < side; j++) {
                     int tileX = sample.CenterTileX - Radius + i;
                     int tileY = sample.CenterTileY - Radius + j;
 
@@ -121,22 +111,18 @@ public sealed class SeededConsistencyTests(FnaFixture fixture)
                     _ = actual.Should().Be(expected,
                         because: $"tile ({tileX},{tileY}) must match PcraftWorldSampler output for seed {Seed}");
                 }
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
     }
 
     [Fact]
-    public void ResetLevel_WithSeededServices_WaterTable_MatchesPcraftWorldSampler()
-    {
+    public void ResetLevel_WithSeededServices_WaterTable_MatchesPcraftWorldSampler() {
         using GameOrchestrator orch = BuildOrchestrator();
         Pico8.Initialize(orch);
 
         _ = new SeededServices(Seed);
-        try
-        {
+        try {
             PlayerEntity player = new(F32.Zero, F32.Zero);
             PcraftSession.SetCurrent(new PcraftSession(player));
             PcraftServices.ResetLevel(player);
@@ -149,9 +135,7 @@ public sealed class SeededConsistencyTests(FnaFixture fixture)
                     _ = island.RndWat[i][j].Should().Be(
                         F32.FromDouble(sample.RndWat[i, j]),
                         because: $"RndWat[{i}][{j}] must match PcraftWorldSampler for seed {Seed}");
-        }
-        finally
-        {
+        } finally {
             PcraftServices.SetServices(new PcraftServices());
         }
     }

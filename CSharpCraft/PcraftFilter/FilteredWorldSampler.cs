@@ -12,8 +12,7 @@ namespace CSharpCraft.PcraftFilter;
 /// but accepts a <see cref="FilterSet"/> that shapes the generated world before sampling.
 /// Returns the same <see cref="SampleResult"/> type so it is a drop-in replacement.
 /// </summary>
-internal static class FilteredWorldSampler
-{
+internal static class FilteredWorldSampler {
     private const int GridSx = 64;
     private const int GridSy = 64;
 
@@ -28,8 +27,7 @@ internal static class FilteredWorldSampler
         FilterSet filters,
         int? forceCenterX = null,
         int? forceCenterY = null,
-        IFilterDiagnosticSink? sink = null)
-    {
+        IFilterDiagnosticSink? sink = null) {
         ArgumentNullException.ThrowIfNull(filters);
 
         // --- 1. Noise layers (identical parameters to PcraftWorldSampler) ---

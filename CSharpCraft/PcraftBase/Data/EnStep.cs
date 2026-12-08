@@ -1,7 +1,6 @@
 namespace CSharpCraft.PcraftBase.Data;
 
-internal enum EnStep
-{
+internal enum EnStep {
     Wait = 0,
     Walk = 1,
     Chase = 2,

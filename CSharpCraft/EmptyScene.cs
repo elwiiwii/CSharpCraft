@@ -3,8 +3,7 @@ using PSharp8.Scene;
 
 namespace CSharpCraft;
 
-internal sealed class EmptyScene : IScene
-{
+internal sealed class EmptyScene : IScene {
     public string? Name => null;
     public void Init(ISceneSetup setup) { }
     public void Update() { }

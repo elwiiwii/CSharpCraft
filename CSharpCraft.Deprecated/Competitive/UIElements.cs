@@ -15,8 +15,7 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace CSharpCraft.Competitive;
 
-public class Icon
-{
+public class Icon {
     public (int x, int y) StartPos { get; init; }
     public (int x, int y) EndPos { get; init; }
     public (float x, float y) Offset { get; init; } = (-0.6f, -0.6f);
@@ -26,59 +25,49 @@ public class Icon
     public IScene? Scene { get; init; }
 }
 
-public class SelectorOption
-{
+public class SelectorOption {
     public string Name { get; init; } = string.Empty;
     public (int x1, int x2) Area { get; set; }
     public SelectorOption[]? Options { get; init; } = null;
 }
 
-public class Selector
-{
+public class Selector {
     public (int x, int y) StartPos { get; internal init; }
     public int Sel { get; set; } = 0;
     public SelectorOption[] Options { get; internal init; } = [];
     private Pico8Functions? p8;
 
-    public Selector(Pico8Functions _p8, (int x, int y) startpos, SelectorOption[] options)
-    {
+    public Selector(Pico8Functions _p8, (int x, int y) startpos, SelectorOption[] options) {
         p8 = _p8;
         StartPos = startpos;
         Options = options;
         Update(0, 0);
     }
 
-    public void Update(float x, float y)
-    {
-        for (int i = 0; i < Options.Length; i++)
-        {
-            if (x > Options[i].Area.x1 * p8.Cell.Width && x < Options[i].Area.x2 * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 9) * p8.Cell.Height)
-            {
+    public void Update(float x, float y) {
+        for (int i = 0; i < Options.Length; i++) {
+            if (x > Options[i].Area.x1 * p8.Cell.Width && x < Options[i].Area.x2 * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 9) * p8.Cell.Height) {
                 Sel = i;
             }
         }
         int x1;
         int x2 = StartPos.x;
-        for (int i = 0; i < Options.Length; i++)
-        {
+        for (int i = 0; i < Options.Length; i++) {
             x1 = x2;
             x2 += (Options[i].Name.Length * 4) + 1 + (Sel == i ? 10 : 5);
             Options[i].Area = (x1, x2);
         }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
-        for (int i = 0; i < Options.Length; i++)
-        {
+        for (int i = 0; i < Options.Length; i++) {
             int x = (i == 0 || i == Sel) ? 5 : -4;
             int w = i == Sel ? Options[i].Name.Length * 4 + 1 : Options[i].Name.Length * 4 + 5;
             p8.Batch.Draw(p8.TextureDictionary[$"10px{(i == Sel ? "Highlight" : "Background")}Center"], new((Options[i].Area.x1 + x) * p8.Cell.Width, StartPos.y * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, new Vector2(p8.Cell.Width * w, p8.Cell.Height), SpriteEffects.None, 0);
             p8.Print(Options[i].Name, Options[i].Area.x1 + ((i == 0 || i == Sel) ? 6 : 1), StartPos.y + 2, i == Sel ? 15 : 29);
         }
-        for (int i = 0; i < Options.Length; i++)
-        {
+        for (int i = 0; i < Options.Length; i++) {
             int x = (i == 0 || i == Sel) ? 5 : -4;
             if (Sel >= i) { p8.Batch.Draw(p8.TextureDictionary[$"10px{(i == Sel ? "Highlight" : "Background")}{(i <= 0 ? "" : "Overlap")}Edge"], new((Options[i].Area.x1 + x - 5) * p8.Cell.Width, StartPos.y * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0); }
             if (Sel <= i) { p8.Batch.Draw(p8.TextureDictionary[$"10px{(i == Sel ? "Highlight" : "Background")}{(i >= Options.Length - 1 ? "" : "Overlap")}Edge"], new((Options[i].Area.x2 - 5) * p8.Cell.Width, StartPos.y * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.FlipHorizontally, 0); }
@@ -86,28 +75,22 @@ public class Selector
     }
 }
 
-public class Button(Pico8Functions _p8, (int x, int y) startPos, string label, bool isActive)
-{
+public class Button(Pico8Functions _p8, (int x, int y) startPos, string label, bool isActive) {
     public (int x, int y) StartPos { get; set; } = startPos;
     public string Label { get; set; } = label;
     public bool IsActive { get; set; } = isActive;
     public bool IsHovered { get; internal set; } = false;
     private Pico8Functions? p8 = _p8;
 
-    public void Update(float x, float y)
-    {
-        if (IsActive && x > StartPos.x * p8.Cell.Width && x < (StartPos.x + (Label.Length * 4) + 11) * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 9) * p8.Cell.Height)
-        {
+    public void Update(float x, float y) {
+        if (IsActive && x > StartPos.x * p8.Cell.Width && x < (StartPos.x + (Label.Length * 4) + 11) * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 9) * p8.Cell.Height) {
             IsHovered = true;
-        }
-        else
-        {
+        } else {
             IsHovered = false;
         }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
         p8.Batch.Draw(p8.TextureDictionary[$"10px{(IsHovered ? "Highlight" : "Background")}Center"], new((StartPos.x + 5) * p8.Cell.Width, StartPos.y * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, new Vector2(p8.Cell.Width * (Label.Length * 4 + 1), p8.Cell.Height), SpriteEffects.None, 0);
         p8.Print(Label, StartPos.x + 6, StartPos.y + 2, IsHovered ? 15 : 29);
@@ -116,8 +99,7 @@ public class Button(Pico8Functions _p8, (int x, int y) startPos, string label, b
     }
 }
 
-public class TextBox
-{
+public class TextBox {
     public (int x, int y) StartPos { get; set; }
     public (int min, int max) Size { get; set; }
     public string Label { get; set; } = string.Empty;
@@ -128,8 +110,7 @@ public class TextBox
     private int maxLength;
     private Pico8Functions? p8;
 
-    public TextBox(Pico8Functions _p8, (int x, int y) startPos, (int min, int max) size, string label, Func<char, bool>? validator = null, int maxLength = int.MaxValue, bool isActive = false)
-    {
+    public TextBox(Pico8Functions _p8, (int x, int y) startPos, (int min, int max) size, string label, Func<char, bool>? validator = null, int maxLength = int.MaxValue, bool isActive = false) {
         p8 = _p8;
         StartPos = startPos;
         Size = size;
@@ -141,26 +122,20 @@ public class TextBox
         ActiveUpdate(0, 0);
     }
 
-    public void ActiveUpdate(float x, float y)
-    {
-        if (x > StartPos.x * p8.Cell.Width && x < Math.Max(Math.Min((Label + Text).Length + 1, StartPos.x + Size.max), StartPos.x + Size.min) * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 9) * p8.Cell.Height)
-        {
+    public void ActiveUpdate(float x, float y) {
+        if (x > StartPos.x * p8.Cell.Width && x < Math.Max(Math.Min((Label + Text).Length + 1, StartPos.x + Size.max), StartPos.x + Size.min) * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 9) * p8.Cell.Height) {
             IsActive = true;
             frameCount = 0;
-        }
-        else
-        {
+        } else {
             IsActive = false;
         }
     }
 
-    public void SetText(string text)
-    {
+    public void SetText(string text) {
         Text = text;
     }
 
-    public bool HandleInput(char c)
-    {
+    public bool HandleInput(char c) {
         if (!IsActive) return false;
 
         if (inputValidator is not null && !inputValidator(c)) return false;
@@ -170,21 +145,17 @@ public class TextBox
         return true;
     }
 
-    public bool HandlePaste(string text)
-    {
+    public bool HandlePaste(string text) {
         if (!IsActive) return false;
 
         var validText = new System.Text.StringBuilder();
-        foreach (var c in text)
-        {
-            if (inputValidator is null || inputValidator(c))
-            {
+        foreach (var c in text) {
+            if (inputValidator is null || inputValidator(c)) {
                 validText.Append(c);
             }
         }
 
-        if (validText.Length > 0)
-        {
+        if (validText.Length > 0) {
             Text += validText.ToString();
             return true;
         }
@@ -192,16 +163,14 @@ public class TextBox
         return false;
     }
 
-    public bool HandleBackspace()
-    {
+    public bool HandleBackspace() {
         if (!IsActive || Text.Length == 0) return false;
 
         Text = Text[..^1];
         return true;
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         frameCount++;
         string indicator = " ";
         if (IsActive && frameCount / 30 % 2 == 0) { indicator = "|"; }
@@ -217,8 +186,7 @@ public class TextBox
     }
 }
 
-public class PlayerList(Pico8Functions _p8, string roomName, string roomPassword, int startY)
-{
+public class PlayerList(Pico8Functions _p8, string roomName, string roomPassword, int startY) {
     public int StartY { get; init; } = startY;
     public string RoomName { get; init; } = roomName;
     public string RoomPassword { get; init; } = roomPassword;
@@ -227,35 +195,28 @@ public class PlayerList(Pico8Functions _p8, string roomName, string roomPassword
     private int lBound;
     private int rBound;
 
-    public void Update(MouseState mouseState, MouseState prevMouseState)
-    {
+    public void Update(MouseState mouseState, MouseState prevMouseState) {
         float x = mouseState.X - ((p8.Window.ClientBounds.Width - p8.Batch.GraphicsDevice.Viewport.Width) / 2.0f);
         float y = mouseState.Y - ((p8.Window.ClientBounds.Height - p8.Batch.GraphicsDevice.Viewport.Height) / 2.0f);
 
         int menuWidth = 16;
         if (RoomName.Length > menuWidth) { menuWidth = Math.Min(RoomName.Length, 26); }
-        foreach (var player in RoomHandler._playerDictionary.Values)
-        {
+        foreach (var player in RoomHandler._playerDictionary.Values) {
             if (player.Name.Length + 10 > menuWidth) { menuWidth = Math.Min(player.Name.Length, 16) + 10; }
         }
         lBound = 63 - menuWidth * 2 - 6;
         rBound = 63 + menuWidth * 2 + 6;
 
-        if (x > lBound * p8.Cell.Width && x < rBound * p8.Cell.Width && y > StartY * p8.Cell.Height && y < (StartY + 74) * p8.Cell.Height)
-        {
-            if (mouseState.ScrollWheelValue > prevMouseState.ScrollWheelValue)
-            {
+        if (x > lBound * p8.Cell.Width && x < rBound * p8.Cell.Width && y > StartY * p8.Cell.Height && y < (StartY + 74) * p8.Cell.Height) {
+            if (mouseState.ScrollWheelValue > prevMouseState.ScrollWheelValue) {
                 Sel = Math.Max(0, Sel - 1);
-            }
-            else if (mouseState.ScrollWheelValue < prevMouseState.ScrollWheelValue)
-            {
+            } else if (mouseState.ScrollWheelValue < prevMouseState.ScrollWheelValue) {
                 Sel = Math.Min(Math.Max(0, RoomHandler._playerDictionary.Count - 7), Sel + 1);
             }
         }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
         Vector2 halfSize = new(p8.Cell.Width / 2f, p8.Cell.Height / 2f);
 
@@ -273,18 +234,14 @@ public class PlayerList(Pico8Functions _p8, string roomName, string roomPassword
         Shared.Printc(p8, $"password-{RoomPassword}", 64, StartY + 12, 7);
 
         int i = 0;
-        foreach (RoomUser player in RoomHandler._playerDictionary.Values)
-        {
-            if (i >= Sel && i < Sel + 7)
-            {
+        foreach (RoomUser player in RoomHandler._playerDictionary.Values) {
+            if (i >= Sel && i < Sel + 7) {
                 p8.Batch.Draw(p8.TextureDictionary[$"{player.Role}Icon"], new Vector2((lBound + 5) * p8.Cell.Width, (StartY + (player.Role == Role.Player ? 21 : 20.75f) + (i - Sel) * 7) * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, halfSize, SpriteEffects.None, 0);
                 p8.Print(player.Name, lBound + 16, StartY + 21 + (i - Sel) * 7, 7);
-                if (player.Ready)
-                {
+                if (player.Ready) {
                     p8.Batch.Draw(p8.TextureDictionary["Tick"], new Vector2((lBound + 17 + player.Name.Length * 4) * p8.Cell.Width, (StartY + 21 + (i - Sel) * 7) * p8.Cell.Height), null, p8.Colors[6], 0, Vector2.Zero, size, SpriteEffects.None, 0);
                 }
-                if (player.Host)
-                {
+                if (player.Host) {
                     p8.Print("[", rBound - 29, StartY + 21 + (i - Sel) * 7, 5);
                     p8.Print("host", rBound - 26, StartY + 21 + (i - Sel) * 7, 5);
                     p8.Print("]", rBound - 11, StartY + 21 + (i - Sel) * 7, 5);
@@ -302,16 +259,14 @@ public class PlayerList(Pico8Functions _p8, string roomName, string roomPassword
     }
 }
 
-public class Item(string name, bool active, Func<Task>? onLeftClick = null, Func<Task>? onRightClick = null)
-{
+public class Item(string name, bool active, Func<Task>? onLeftClick = null, Func<Task>? onRightClick = null) {
     public string Name { get; set; } = name;
     public bool Active { get; set; } = active;
     public Func<Task>? OnLeftClick { get; set; } = onLeftClick;
     public Func<Task>? OnRightClick { get; set; } = onRightClick;
 }
 
-public class RoomSettings
-{
+public class RoomSettings {
     public (int x, int y) StartPos { get; init; }
     public string Title { get; init; }
     public List<Item> Items { get; init; }
@@ -320,57 +275,45 @@ public class RoomSettings
     private Pico8Functions p8;
     private int rBound;
 
-    public RoomSettings(Pico8Functions _p8, (int x, int y) startPos, string title, List<Item> items)
-    {
+    public RoomSettings(Pico8Functions _p8, (int x, int y) startPos, string title, List<Item> items) {
         StartPos = startPos;
         Title = title;
         Items = items;
         p8 = _p8;
     }
 
-    public void Update(MouseState mouseState, MouseState prevMouseState)
-    {
+    public void Update(MouseState mouseState, MouseState prevMouseState) {
         float x = mouseState.X - ((p8.Window.ClientBounds.Width - p8.Batch.GraphicsDevice.Viewport.Width) / 2.0f);
         float y = mouseState.Y - ((p8.Window.ClientBounds.Height - p8.Batch.GraphicsDevice.Viewport.Height) / 2.0f);
 
         int menuWidth = 8;
         if (Title.Length + 1 > menuWidth) { menuWidth = Title.Length + 1; }
-        foreach (var item in Items)
-        {
+        foreach (var item in Items) {
             menuWidth = Math.Max(item.Name.Length, menuWidth);
         }
         rBound = StartPos.x + 3 + (menuWidth - 8) * 4 + 40;
 
-        if (x > StartPos.x * p8.Cell.Width && x < rBound * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 40) * p8.Cell.Height)
-        {
-            if (mouseState.ScrollWheelValue > prevMouseState.ScrollWheelValue)
-            {
+        if (x > StartPos.x * p8.Cell.Width && x < rBound * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 40) * p8.Cell.Height) {
+            if (mouseState.ScrollWheelValue > prevMouseState.ScrollWheelValue) {
                 scrollIndex = Math.Max(0, scrollIndex - 1);
-            }
-            else if (mouseState.ScrollWheelValue < prevMouseState.ScrollWheelValue)
-            {
+            } else if (mouseState.ScrollWheelValue < prevMouseState.ScrollWheelValue) {
                 scrollIndex = Math.Min(Math.Max(0, Items.Count - 4), scrollIndex + 1);
             }
         }
 
         sel = null;
-        if (x > (StartPos.x + 2) * p8.Cell.Width && x < (rBound - 6) * p8.Cell.Width && y > (StartPos.y + 9) * p8.Cell.Height && y < (StartPos.y + 37) * p8.Cell.Height)
-        {
+        if (x > (StartPos.x + 2) * p8.Cell.Width && x < (rBound - 6) * p8.Cell.Width && y > (StartPos.y + 9) * p8.Cell.Height && y < (StartPos.y + 37) * p8.Cell.Height) {
             sel = (int)Math.Floor((y / p8.Cell.Height - StartPos.y - 9) / 7);
             var item = Items[(int)sel + scrollIndex];
-            if (mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released && item.Active && item.OnLeftClick is not null)
-            {
+            if (mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released && item.Active && item.OnLeftClick is not null) {
                 _ = Task.Run(item.OnLeftClick);
-            }
-            else if (mouseState.RightButton == ButtonState.Pressed && prevMouseState.RightButton == ButtonState.Released && item.Active && item.OnRightClick is not null)
-            {
+            } else if (mouseState.RightButton == ButtonState.Pressed && prevMouseState.RightButton == ButtonState.Released && item.Active && item.OnRightClick is not null) {
                 _ = Task.Run(item.OnRightClick);
             }
         }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
 
         p8.Batch.Draw(p8.TextureDictionary["LobbySettingsContainer"], new Vector2(StartPos.x * p8.Cell.Width, StartPos.y * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
@@ -381,12 +324,9 @@ public class RoomSettings
         Shared.Printc(p8, Title, centerX, StartPos.y + 2, 7);
 
         int i = 0;
-        foreach (var item in Items)
-        {
-            if (i >= scrollIndex && i < scrollIndex + 4)
-            {
-                if (sel is not null && sel == i - scrollIndex)
-                {
+        foreach (var item in Items) {
+            if (i >= scrollIndex && i < scrollIndex + 4) {
+                if (sel is not null && sel == i - scrollIndex) {
                     p8.Rectfill(StartPos.x + 2, StartPos.y + 9 + (i - scrollIndex) * 7, rBound - 7, StartPos.y + 9 + (i - scrollIndex) * 7 + 6, 17);
                 }
                 p8.Print(item.Name, StartPos.x + 4, StartPos.y + 10 + (i - scrollIndex) * 7, item.Active ? 7 : 0);
@@ -404,8 +344,7 @@ public class RoomSettings
     }
 }
 
-public class SeedTypeUI(Pico8Functions _p8, (int x, int y) startPos, bool isSurface, int type, bool unbansOn, bool isBanned = false, bool isAvailable = true)
-{
+public class SeedTypeUI(Pico8Functions _p8, (int x, int y) startPos, bool isSurface, int type, bool unbansOn, bool isBanned = false, bool isAvailable = true) {
     public (int x, int y) StartPos { get; init; } = startPos;
     public bool IsSurface { get; set; } = isSurface;
     public int Type { get; set; } = type;
@@ -415,32 +354,25 @@ public class SeedTypeUI(Pico8Functions _p8, (int x, int y) startPos, bool isSurf
     private Pico8Functions p8 = _p8;
     private bool isHovered = false;
 
-    public void Update(MouseState mouseState, MouseState prevMouseState)
-    {
+    public void Update(MouseState mouseState, MouseState prevMouseState) {
         float x = mouseState.X - ((p8.Window.ClientBounds.Width - p8.Batch.GraphicsDevice.Viewport.Width) / 2.0f);
         float y = mouseState.Y - ((p8.Window.ClientBounds.Height - p8.Batch.GraphicsDevice.Viewport.Height) / 2.0f);
 
         isHovered = false;
-        if (x > StartPos.x * p8.Cell.Width && x < (StartPos.x + 22) * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 22) * p8.Cell.Height)
-        {
+        if (x > StartPos.x * p8.Cell.Width && x < (StartPos.x + 22) * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 22) * p8.Cell.Height) {
             isHovered = true;
-            if (mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released)
-            {
+            if (mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released) {
 
-            }
-            else if (mouseState.RightButton == ButtonState.Pressed && prevMouseState.RightButton == ButtonState.Released)
-            {
+            } else if (mouseState.RightButton == ButtonState.Pressed && prevMouseState.RightButton == ButtonState.Released) {
 
             }
         }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
 
-        if (Type > 0 && Type <= 5)
-        {
+        if (Type > 0 && Type <= 5) {
             p8.Batch.Draw(p8.TextureDictionary[$"{(IsSurface ? "Surface" : "Cave")}{Type}Test"], new Vector2((StartPos.x + 2) * p8.Cell.Width, (StartPos.y + 2) * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, size, SpriteEffects.None, 0);
             p8.Batch.Draw(p8.TextureDictionary[$"SeedSelector"], new Vector2(StartPos.x * p8.Cell.Width, StartPos.y * p8.Cell.Height), null, p8.Colors[isHovered && IsAvailable ? 14 : 2], 0, Vector2.Zero, size, SpriteEffects.None, 0);
             if (IsBanned)
@@ -451,28 +383,22 @@ public class SeedTypeUI(Pico8Functions _p8, (int x, int y) startPos, bool isSurf
     }
 }
 
-public class SeedPickButton(Pico8Functions _p8, (int x, int y) startPos, string label, bool isActive = true)
-{
+public class SeedPickButton(Pico8Functions _p8, (int x, int y) startPos, string label, bool isActive = true) {
     public (int x, int y) StartPos { get; set; } = startPos;
     public string Label { get; set; } = label;
     public bool IsActive { get; set; } = isActive;
     public bool IsHovered { get; internal set; } = false;
     private Pico8Functions? p8 = _p8;
 
-    public void Update(float x, float y)
-    {
-        if (IsActive && x > StartPos.x * p8.Cell.Width && x < (StartPos.x + (Label.Length * 4) + 5) * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 9) * p8.Cell.Height)
-        {
+    public void Update(float x, float y) {
+        if (IsActive && x > StartPos.x * p8.Cell.Width && x < (StartPos.x + (Label.Length * 4) + 5) * p8.Cell.Width && y > StartPos.y * p8.Cell.Height && y < (StartPos.y + 9) * p8.Cell.Height) {
             IsHovered = true;
-        }
-        else
-        {
+        } else {
             IsHovered = false;
         }
     }
 
-    public void Draw()
-    {
+    public void Draw() {
         Vector2 size = new(p8.Cell.Width, p8.Cell.Height);
         p8.Batch.Draw(p8.TextureDictionary[$"SeedPick{(IsHovered ? "Highlight" : "Background")}Center"], new((StartPos.x + 2) * p8.Cell.Width, StartPos.y * p8.Cell.Height), null, Color.White, 0, Vector2.Zero, new Vector2(p8.Cell.Width * (Label.Length * 4 + 1), p8.Cell.Height), SpriteEffects.None, 0);
         p8.Print(Label, StartPos.x + 3, StartPos.y + 2, IsHovered ? 15 : 22);

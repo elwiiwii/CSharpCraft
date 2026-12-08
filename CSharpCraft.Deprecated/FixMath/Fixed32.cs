@@ -57,8 +57,7 @@ using System.Runtime.CompilerServices;
 #endif
 
 #if !TRANSPILE
-namespace FixPointCS
-{
+namespace FixPointCS {
 #endif
 
 #if CPP
@@ -66,8 +65,7 @@ namespace FixPointCS
     /// <summary>
     /// Direct fixed point (signed 16.16) functions.
     /// </summary>
-    public static class Fixed32
-    {
+    public static class Fixed32 {
 #endif
         public const int Shift = 16;
         public const int FractionMask = (1 << Shift) - 1;
@@ -90,16 +88,15 @@ namespace FixPointCS
         public const int MaxValue = 2147483647;
 
         // Private constants
-        private const int RCP_LN2       = (int)(0x171547652L >> 16);    // 1.0 / log(2.0) ~= 1.4426950408889634
-        private const int RCP_LOG2_E    = (int)(2977044471L >> 16);     // 1.0 / log2(e) ~= 0.6931471805599453
-        private const int RCP_TWO_PI    = 683565276;                    // 1.0 / (4.0 * 0.5 * pi);  -- the 4.0 factor converts directly to s2.30
+        private const int RCP_LN2 = (int)(0x171547652L >> 16);    // 1.0 / log(2.0) ~= 1.4426950408889634
+        private const int RCP_LOG2_E = (int)(2977044471L >> 16);     // 1.0 / log2(e) ~= 0.6931471805599453
+        private const int RCP_TWO_PI = 683565276;                    // 1.0 / (4.0 * 0.5 * pi);  -- the 4.0 factor converts directly to s2.30
 
         /// <summary>
         /// Converts an integer to a fixed-point value.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int FromInt(int v)
-        {
+        public static int FromInt(int v) {
             return (int)v << Shift;
         }
 
@@ -107,8 +104,7 @@ namespace FixPointCS
         /// Converts a double to a fixed-point value.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int FromDouble(double v)
-        {
+        public static int FromDouble(double v) {
             return (int)(v * 65536.0);
         }
 
@@ -116,8 +112,7 @@ namespace FixPointCS
         /// Converts a float to a fixed-point value.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int FromFloat(float v)
-        {
+        public static int FromFloat(float v) {
             return (int)(v * 65536.0f);
         }
 
@@ -125,8 +120,7 @@ namespace FixPointCS
         /// Converts a fixed-point value into an integer by rounding it up to nearest integer.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int CeilToInt(int v)
-        {
+        public static int CeilToInt(int v) {
             return (int)((v + (One - 1)) >> Shift);
         }
 
@@ -134,8 +128,7 @@ namespace FixPointCS
         /// Converts a fixed-point value into an integer by rounding it down to nearest integer.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int FloorToInt(int v)
-        {
+        public static int FloorToInt(int v) {
             return (int)(v >> Shift);
         }
 
@@ -143,8 +136,7 @@ namespace FixPointCS
         /// Converts a fixed-point value into an integer by rounding it to nearest integer.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int RoundToInt(int v)
-        {
+        public static int RoundToInt(int v) {
             return (int)((v + Half) >> Shift);
         }
 
@@ -152,8 +144,7 @@ namespace FixPointCS
         /// Converts a fixed-point value into a double.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static double ToDouble(int v)
-        {
+        public static double ToDouble(int v) {
             return (double)v * (1.0 / 65536.0);
         }
 
@@ -161,8 +152,7 @@ namespace FixPointCS
         /// Converts a FP value into a float.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static float ToFloat(int v)
-        {
+        public static float ToFloat(int v) {
             return (float)v * (1.0f / 65536.0f);
         }
 
@@ -176,8 +166,7 @@ namespace FixPointCS
             return Double.toString(ToDouble(v));
         }
 #else
-        public static string ToString(int v)
-        {
+        public static string ToString(int v) {
             return ToDouble(v).ToString(CultureInfo.InvariantCulture);
         }
 #endif
@@ -186,8 +175,7 @@ namespace FixPointCS
         /// Returns the absolute (positive) value of x.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Abs(int x)
-        {
+        public static int Abs(int x) {
             // \note fails with MinValue
             int mask = x >> 31;
             return (x + mask) ^ mask;
@@ -197,8 +185,7 @@ namespace FixPointCS
         /// Negative absolute value (returns -abs(x)).
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Nabs(int x)
-        {
+        public static int Nabs(int x) {
             return -Abs(x);
         }
 
@@ -206,8 +193,7 @@ namespace FixPointCS
         /// Round up to nearest integer.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Ceil(int x)
-        {
+        public static int Ceil(int x) {
             return (x + FractionMask) & IntegerMask;
         }
 
@@ -215,8 +201,7 @@ namespace FixPointCS
         /// Round down to nearest integer.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Floor(int x)
-        {
+        public static int Floor(int x) {
             return x & IntegerMask;
         }
 
@@ -224,8 +209,7 @@ namespace FixPointCS
         /// Round to nearest integer.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Round(int x)
-        {
+        public static int Round(int x) {
             return (x + Half) & IntegerMask;
         }
 
@@ -233,8 +217,7 @@ namespace FixPointCS
         /// Returns the fractional part of x. Equal to 'x - floor(x)'.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Fract(int x)
-        {
+        public static int Fract(int x) {
             return x & FractionMask;
         }
 
@@ -242,8 +225,7 @@ namespace FixPointCS
         /// Returns the minimum of the two values.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Min(int a, int b)
-        {
+        public static int Min(int a, int b) {
             return (a < b) ? a : b;
         }
 
@@ -251,8 +233,7 @@ namespace FixPointCS
         /// Returns the maximum of the two values.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Max(int a, int b)
-        {
+        public static int Max(int a, int b) {
             return (a > b) ? a : b;
         }
 
@@ -260,8 +241,7 @@ namespace FixPointCS
         /// Returns the value clamped between min and max.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Clamp(int a, int min, int max)
-        {
+        public static int Clamp(int a, int min, int max) {
             return (a > max) ? max : (a < min) ? min : a;
         }
 
@@ -269,8 +249,7 @@ namespace FixPointCS
         /// Returns the sign of the value (-1 if negative, 0 if zero, 1 if positive).
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Sign(int x)
-        {
+        public static int Sign(int x) {
             // https://stackoverflow.com/questions/14579920/fast-sign-of-integer-in-c/14612418#14612418
 #if JAVA
             return ((x >> 31) | (-x >>> 31));
@@ -283,8 +262,7 @@ namespace FixPointCS
         /// Adds the two FP numbers together.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Add(int a, int b)
-        {
+        public static int Add(int a, int b) {
             return a + b;
         }
 
@@ -292,8 +270,7 @@ namespace FixPointCS
         /// Subtracts the two FP numbers from each other.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Sub(int a, int b)
-        {
+        public static int Sub(int a, int b) {
             return a - b;
         }
 
@@ -301,8 +278,7 @@ namespace FixPointCS
         /// Multiplies two FP values together.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Mul(int a, int b)
-        {
+        public static int Mul(int a, int b) {
             return (int)(((long)a * (long)b) >> Shift);
         }
 
@@ -310,8 +286,7 @@ namespace FixPointCS
         /// Linearly interpolate from a to b by t.
         /// </summary>
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Lerp(int a, int b, int t)
-        {
+        public static int Lerp(int a, int b, int t) {
             long ta = (long)a * (One - (long)t);
             long tb = (long)b * (long)t;
             return (int)((ta + tb) >> Shift);
@@ -324,8 +299,7 @@ namespace FixPointCS
         }
 #else
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        private static int Nlz(uint x)
-        {
+        private static int Nlz(uint x) {
             //return System.Numerics.BitOperations.LeadingZeroCount(x); \note Disabled as this is slower in benchmarks
             int n = 0;
             if (x <= 0x0000FFFF) { n = n + 16; x = x << 16; }
@@ -341,8 +315,7 @@ namespace FixPointCS
         /// <summary>
         /// Divides two FP values.
         /// </summary>
-        public static int DivPrecise(int a, int b)
-        {
+        public static int DivPrecise(int a, int b) {
             if (b == MinValue || b == 0)
                 return 0;
 
@@ -353,10 +326,8 @@ namespace FixPointCS
         /// <summary>
         /// Calculates division approximation.
         /// </summary>
-        public static int Div(int a, int b)
-        {
-            if (b == MinValue || b == 0)
-            {
+        public static int Div(int a, int b) {
+            if (b == MinValue || b == 0) {
                 FixedUtil.InvalidArgument("Fixed32.Div", "b", b);
                 return 0;
             }
@@ -367,10 +338,8 @@ namespace FixPointCS
         /// <summary>
         /// Calculates division approximation.
         /// </summary>
-        public static int DivFast(int a, int b)
-        {
-            if (b == MinValue || b == 0)
-            {
+        public static int DivFast(int a, int b) {
+            if (b == MinValue || b == 0) {
                 FixedUtil.InvalidArgument("Fixed32.DivFast", "b", b);
                 return 0;
             }
@@ -396,10 +365,8 @@ namespace FixPointCS
         /// <summary>
         /// Calculates division approximation.
         /// </summary>
-        public static int DivFastest(int a, int b)
-        {
-            if (b == MinValue || b == 0)
-            {
+        public static int DivFastest(int a, int b) {
+            if (b == MinValue || b == 0) {
                 FixedUtil.InvalidArgument("Fixed32.DivFastest", "b", b);
                 return 0;
             }
@@ -425,10 +392,8 @@ namespace FixPointCS
         /// <summary>
         /// Divides two FP values and returns the modulus.
         /// </summary>
-        public static int Mod(int a, int b)
-        {
-            if (b == 0)
-            {
+        public static int Mod(int a, int b) {
+            if (b == 0) {
                 FixedUtil.InvalidArgument("Fixed32.Mod", "b", b);
                 return 0;
             }
@@ -439,11 +404,9 @@ namespace FixPointCS
         /// <summary>
         /// Calculates the square root of the given number.
         /// </summary>
-        public static int SqrtPrecise(int a)
-        {
+        public static int SqrtPrecise(int a) {
             // Adapted from https://github.com/chmike/fpsqrt
-            if (a <= 0)
-            {
+            if (a <= 0) {
                 if (a < 0)
                     FixedUtil.InvalidArgument("Fixed32.SqrtPrecise", "a", a);
                 return 0;
@@ -470,11 +433,9 @@ namespace FixPointCS
             uint r = (uint)a;
             uint b = 0x40000000;
             uint q = 0;
-            while (b > 0x40)
-            {
+            while (b > 0x40) {
                 uint t = q + b;
-                if (r >= t)
-                {
+                if (r >= t) {
                     r -= t;
                     q = t + b;
                 }
@@ -486,11 +447,9 @@ namespace FixPointCS
 #endif
         }
 
-        public static int Sqrt(int x)
-        {
+        public static int Sqrt(int x) {
             // Return 0 for all non-positive values.
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 if (x < 0)
                     FixedUtil.InvalidArgument("Fixed32.Sqrt", "x", x);
                 return 0;
@@ -515,11 +474,9 @@ namespace FixPointCS
             return FixedUtil.ShiftRight(yr, 14 - offset);
         }
 
-        public static int SqrtFast(int x)
-        {
+        public static int SqrtFast(int x) {
             // Return 0 for all non-positive values.
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 if (x < 0)
                     FixedUtil.InvalidArgument("Fixed32.SqrtFast", "x", x);
                 return 0;
@@ -544,11 +501,9 @@ namespace FixPointCS
             return FixedUtil.ShiftRight(yr, 14 - offset);
         }
 
-        public static int SqrtFastest(int x)
-        {
+        public static int SqrtFastest(int x) {
             // Return 0 for all non-positive values.
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 if (x < 0)
                     FixedUtil.InvalidArgument("Fixed32.SqrtFastest", "x", x);
                 return 0;
@@ -576,11 +531,9 @@ namespace FixPointCS
         /// <summary>
         /// Calculates the reciprocal square root.
         /// </summary>
-        public static int RSqrt(int x)
-        {
+        public static int RSqrt(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.RSqrt", "x", x);
                 return 0;
             }
@@ -607,11 +560,9 @@ namespace FixPointCS
         /// <summary>
         /// Calculates the reciprocal square root.
         /// </summary>
-        public static int RSqrtFast(int x)
-        {
+        public static int RSqrtFast(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.RSqrtFast", "x", x);
                 return 0;
             }
@@ -638,11 +589,9 @@ namespace FixPointCS
         /// <summary>
         /// Calculates the reciprocal square root.
         /// </summary>
-        public static int RSqrtFastest(int x)
-        {
+        public static int RSqrtFastest(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.RSqrtFastest", "x", x);
                 return 0;
             }
@@ -669,10 +618,8 @@ namespace FixPointCS
         /// <summary>
         /// Calculates reciprocal approximation.
         /// </summary>
-        public static int Rcp(int x)
-        {
-            if (x == MinValue || x == 0)
-            {
+        public static int Rcp(int x) {
+            if (x == MinValue || x == 0) {
                 FixedUtil.InvalidArgument("Fixed32.Rcp", "x", x);
                 return 0;
             }
@@ -697,10 +644,8 @@ namespace FixPointCS
         /// <summary>
         /// Calculates reciprocal approximation.
         /// </summary>
-        public static int RcpFast(int x)
-        {
-            if (x == MinValue || x == 0)
-            {
+        public static int RcpFast(int x) {
+            if (x == MinValue || x == 0) {
                 FixedUtil.InvalidArgument("Fixed32.RcpFast", "x", x);
                 return 0;
             }
@@ -726,10 +671,8 @@ namespace FixPointCS
         /// <summary>
         /// Calculates reciprocal approximation.
         /// </summary>
-        public static int RcpFastest(int x)
-        {
-            if (x == MinValue || x == 0)
-            {
+        public static int RcpFastest(int x) {
+            if (x == MinValue || x == 0) {
                 FixedUtil.InvalidArgument("Fixed32.RcpFastest", "x", x);
                 return 0;
             }
@@ -755,8 +698,7 @@ namespace FixPointCS
         /// <summary>
         /// Calculates the base 2 exponent.
         /// </summary>
-        public static int Exp2(int x)
-        {
+        public static int Exp2(int x) {
             // Handle values that would under or overflow.
             if (x >= 15 * One) return MaxValue;
             if (x <= -16 * One) return 0;
@@ -773,8 +715,7 @@ namespace FixPointCS
         /// <summary>
         /// Calculates the base 2 exponent.
         /// </summary>
-        public static int Exp2Fast(int x)
-        {
+        public static int Exp2Fast(int x) {
             // Handle values that would under or overflow.
             if (x >= 15 * One) return MaxValue;
             if (x <= -16 * One) return 0;
@@ -791,8 +732,7 @@ namespace FixPointCS
         /// <summary>
         /// Calculates the base 2 exponent.
         /// </summary>
-        public static int Exp2Fastest(int x)
-        {
+        public static int Exp2Fastest(int x) {
             // Handle values that would under or overflow.
             if (x >= 15 * One) return MaxValue;
             if (x <= -16 * One) return 0;
@@ -806,29 +746,24 @@ namespace FixPointCS
             return FixedUtil.ShiftRight(y, 14 - intPart);
         }
 
-        public static int Exp(int x)
-        {
+        public static int Exp(int x) {
             // e^x == 2^(x / ln(2))
             return Exp2(Mul(x, RCP_LN2));
         }
 
-        public static int ExpFast(int x)
-        {
+        public static int ExpFast(int x) {
             // e^x == 2^(x / ln(2))
             return Exp2Fast(Mul(x, RCP_LN2));
         }
 
-        public static int ExpFastest(int x)
-        {
+        public static int ExpFastest(int x) {
             // e^x == 2^(x / ln(2))
             return Exp2Fastest(Mul(x, RCP_LN2));
         }
 
-        public static int Log(int x)
-        {
+        public static int Log(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.Log", "x", x);
                 return 0;
             }
@@ -846,11 +781,9 @@ namespace FixPointCS
             return offset * RCP_LOG2_E + (y >> 14);
         }
 
-        public static int LogFast(int x)
-        {
+        public static int LogFast(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.LogFast", "x", x);
                 return 0;
             }
@@ -868,11 +801,9 @@ namespace FixPointCS
             return offset * RCP_LOG2_E + (y >> 14);
         }
 
-        public static int LogFastest(int x)
-        {
+        public static int LogFastest(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.LogFastest", "x", x);
                 return 0;
             }
@@ -890,11 +821,9 @@ namespace FixPointCS
             return offset * RCP_LOG2_E + (y >> 14);
         }
 
-        public static int Log2(int x)
-        {
+        public static int Log2(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.Log2", "x", x);
                 return 0;
             }
@@ -912,11 +841,9 @@ namespace FixPointCS
             return (offset << Shift) + (y >> 14);
         }
 
-        public static int Log2Fast(int x)
-        {
+        public static int Log2Fast(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.Log2Fast", "x", x);
                 return 0;
             }
@@ -934,11 +861,9 @@ namespace FixPointCS
             return (offset << Shift) + (y >> 14);
         }
 
-        public static int Log2Fastest(int x)
-        {
+        public static int Log2Fastest(int x) {
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 FixedUtil.InvalidArgument("Fixed32.Log2Fastest", "x", x);
                 return 0;
             }
@@ -959,15 +884,13 @@ namespace FixPointCS
         /// <summary>
         /// Calculates x to the power of the exponent.
         /// </summary>
-        public static int Pow(int x, int exponent)
-        {
+        public static int Pow(int x, int exponent) {
             // n^0 == 1
             if (exponent == 0)
                 return One;
 
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 if (x < 0)
                     FixedUtil.InvalidArgument("Fixed32.Pow", "x", x);
                 return 0;
@@ -979,15 +902,13 @@ namespace FixPointCS
         /// <summary>
         /// Calculates x to the power of the exponent.
         /// </summary>
-        public static int PowFast(int x, int exponent)
-        {
+        public static int PowFast(int x, int exponent) {
             // n^0 == 1
             if (exponent == 0)
                 return One;
 
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 if (x < 0)
                     FixedUtil.InvalidArgument("Fixed32.PowFast", "x", x);
                 return 0;
@@ -999,15 +920,13 @@ namespace FixPointCS
         /// <summary>
         /// Calculates x to the power of the exponent.
         /// </summary>
-        public static int PowFastest(int x, int exponent)
-        {
+        public static int PowFastest(int x, int exponent) {
             // n^0 == 1
             if (exponent == 0)
                 return One;
 
             // Return 0 for invalid values
-            if (x <= 0)
-            {
+            if (x <= 0) {
                 if (x < 0)
                     FixedUtil.InvalidArgument("Fixed32.PowFastest", "x", x);
                 return 0;
@@ -1017,8 +936,7 @@ namespace FixPointCS
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        private static int UnitSin(int z)
-        {
+        private static int UnitSin(int z) {
             // See: http://www.coranac.com/2009/07/sines/
 
             // Handle quadrants 1 and 2 by mirroring the [1, 3] range to [-1, 1] (by calculating 2 - z).
@@ -1039,8 +957,7 @@ namespace FixPointCS
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        private static int UnitSinFast(int z)
-        {
+        private static int UnitSinFast(int z) {
             // See: http://www.coranac.com/2009/07/sines/
 
             // Handle quadrants 1 and 2 by mirroring the [1, 3] range to [-1, 1] (by calculating 2 - z).
@@ -1061,8 +978,7 @@ namespace FixPointCS
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        private static int UnitSinFastest(int z)
-        {
+        private static int UnitSinFastest(int z) {
             // See: http://www.coranac.com/2009/07/sines/
 
             // Handle quadrants 1 and 2 by mirroring the [1, 3] range to [-1, 1] (by calculating 2 - z).
@@ -1082,8 +998,7 @@ namespace FixPointCS
             return res;
         }
 
-        public static int Sin(int x)
-        {
+        public static int Sin(int x) {
             // Map [0, 2pi] to [0, 4] (as s2.30).
             // This also wraps the values into one period.
             int z = Mul(RCP_TWO_PI, x);
@@ -1092,8 +1007,7 @@ namespace FixPointCS
             return UnitSin(z) >> 14;
         }
 
-        public static int SinFast(int x)
-        {
+        public static int SinFast(int x) {
             // Map [0, 2pi] to [0, 4] (as s2.30).
             // This also wraps the values into one period.
             int z = Mul(RCP_TWO_PI, x);
@@ -1102,8 +1016,7 @@ namespace FixPointCS
             return UnitSinFast(z) >> 14;
         }
 
-        public static int SinFastest(int x)
-        {
+        public static int SinFastest(int x) {
             // Map [0, 2pi] to [0, 4] (as s2.30).
             // This also wraps the values into one period.
             int z = Mul(RCP_TWO_PI, x);
@@ -1113,49 +1026,42 @@ namespace FixPointCS
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Cos(int x)
-        {
+        public static int Cos(int x) {
             return Sin(x + PiHalf);
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int CosFast(int x)
-        {
+        public static int CosFast(int x) {
             return SinFast(x + PiHalf);
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int CosFastest(int x)
-        {
+        public static int CosFastest(int x) {
             return SinFastest(x + PiHalf);
         }
 
-        public static int Tan(int x)
-        {
+        public static int Tan(int x) {
             int z = Mul(RCP_TWO_PI, x);
             int sinX = UnitSin(z);
             int cosX = UnitSin(z + (1 << 30));
             return Div(sinX, cosX);
         }
 
-        public static int TanFast(int x)
-        {
+        public static int TanFast(int x) {
             int z = Mul(RCP_TWO_PI, x);
             int sinX = UnitSinFast(z);
             int cosX = UnitSinFast(z + (1 << 30));
             return DivFast(sinX, cosX);
         }
 
-        public static int TanFastest(int x)
-        {
+        public static int TanFastest(int x) {
             int z = Mul(RCP_TWO_PI, x);
             int sinX = UnitSinFastest(z);
             int cosX = UnitSinFastest(z + (1 << 30));
             return DivFastest(sinX, cosX);
         }
 
-        private static int Atan2Div(int y, int x)
-        {
+        private static int Atan2Div(int y, int x) {
             Debug.Assert(y >= 0 && x > 0 && x >= y);
 
             // Normalize input into [1.0, 2.0( range (convert to s2.30).
@@ -1174,12 +1080,10 @@ namespace FixPointCS
             return FixedUtil.Qmul30(yr, oox);
         }
 
-        public static int Atan2(int y, int x)
-        {
+        public static int Atan2(int y, int x) {
             // See: https://www.dsprelated.com/showarticle/1052.php
 
-            if (x == 0)
-            {
+            if (x == 0) {
                 if (y > 0) return PiHalf;
                 if (y < 0) return -PiHalf;
 
@@ -1191,26 +1095,22 @@ namespace FixPointCS
             int ny = Abs(y);
             int negMask = ((x ^ y) >> 31);
 
-            if (nx >= ny)
-            {
+            if (nx >= ny) {
                 int k = Atan2Div(ny, nx);
                 int z = FixedUtil.AtanPoly5Lut8(k);
                 int angle = (negMask ^ (z >> 14)) - negMask;
                 if (x > 0) return angle;
                 if (y >= 0) return angle + Pi;
                 return angle - Pi;
-            }
-            else
-            {
+            } else {
                 int k = Atan2Div(nx, ny);
                 int z = FixedUtil.AtanPoly5Lut8(k);
-                int angle = negMask ^  (z >> 14);
+                int angle = negMask ^ (z >> 14);
                 return ((y > 0) ? PiHalf : -PiHalf) - angle;
             }
         }
 
-        private static int Atan2DivFast(int y, int x)
-        {
+        private static int Atan2DivFast(int y, int x) {
             Debug.Assert(y >= 0 && x > 0 && x >= y);
 
             // Normalize input into [1.0, 2.0( range (convert to s2.30).
@@ -1228,12 +1128,10 @@ namespace FixPointCS
             return FixedUtil.Qmul30(yr, oox);
         }
 
-        public static int Atan2Fast(int y, int x)
-        {
+        public static int Atan2Fast(int y, int x) {
             // See: https://www.dsprelated.com/showarticle/1052.php
 
-            if (x == 0)
-            {
+            if (x == 0) {
                 if (y > 0) return PiHalf;
                 if (y < 0) return -PiHalf;
 
@@ -1245,17 +1143,14 @@ namespace FixPointCS
             int ny = Abs(y);
             int negMask = ((x ^ y) >> 31);
 
-            if (nx >= ny)
-            {
+            if (nx >= ny) {
                 int k = Atan2DivFast(ny, nx);
                 int z = FixedUtil.AtanPoly3Lut8(k);
                 int angle = negMask ^ (z >> 14);
                 if (x > 0) return angle;
                 if (y >= 0) return angle + Pi;
                 return angle - Pi;
-            }
-            else
-            {
+            } else {
                 int k = Atan2DivFast(nx, ny);
                 int z = FixedUtil.AtanPoly3Lut8(k);
                 int angle = negMask ^ (z >> 14);
@@ -1263,8 +1158,7 @@ namespace FixPointCS
             }
         }
 
-        private static int Atan2DivFastest(int y, int x)
-        {
+        private static int Atan2DivFastest(int y, int x) {
             Debug.Assert(y >= 0 && x > 0 && x >= y);
 
             // Normalize input into [1.0, 2.0( range (convert to s2.30).
@@ -1282,12 +1176,10 @@ namespace FixPointCS
             return FixedUtil.Qmul30(yr, oox);
         }
 
-        public static int Atan2Fastest(int y, int x)
-        {
+        public static int Atan2Fastest(int y, int x) {
             // See: https://www.dsprelated.com/showarticle/1052.php
 
-            if (x == 0)
-            {
+            if (x == 0) {
                 if (y > 0) return PiHalf;
                 if (y < 0) return -PiHalf;
 
@@ -1299,17 +1191,14 @@ namespace FixPointCS
             int ny = Abs(y);
             int negMask = ((x ^ y) >> 31);
 
-            if (nx >= ny)
-            {
+            if (nx >= ny) {
                 int k = Atan2DivFastest(ny, nx);
                 int z = FixedUtil.AtanPoly4(k);
                 int angle = negMask ^ (z >> 14);
                 if (x > 0) return angle;
                 if (y >= 0) return angle + Pi;
                 return angle - Pi;
-            }
-            else
-            {
+            } else {
                 int k = Atan2DivFastest(nx, ny);
                 int z = FixedUtil.AtanPoly4(k);
                 int angle = negMask ^ (z >> 14);
@@ -1317,11 +1206,9 @@ namespace FixPointCS
             }
         }
 
-        public static int Asin(int x)
-        {
+        public static int Asin(int x) {
             // Return 0 for invalid values
-            if (x < -One || x > One)
-            {
+            if (x < -One || x > One) {
                 FixedUtil.InvalidArgument("Fixed32.Asin", "x", x);
                 return 0;
             }
@@ -1332,11 +1219,9 @@ namespace FixPointCS
             return (int)(Fixed64.Atan2((long)x << 16, y) >> 16);
         }
 
-        public static int AsinFast(int x)
-        {
+        public static int AsinFast(int x) {
             // Return 0 for invalid values
-            if (x < -One || x > One)
-            {
+            if (x < -One || x > One) {
                 FixedUtil.InvalidArgument("Fixed32.AsinFast", "x", x);
                 return 0;
             }
@@ -1347,11 +1232,9 @@ namespace FixPointCS
             return (int)(Fixed64.Atan2Fast((long)x << 16, y) >> 16);
         }
 
-        public static int AsinFastest(int x)
-        {
+        public static int AsinFastest(int x) {
             // Return 0 for invalid values
-            if (x < -One || x > One)
-            {
+            if (x < -One || x > One) {
                 FixedUtil.InvalidArgument("Fixed32.AsinFastest", "x", x);
                 return 0;
             }
@@ -1362,11 +1245,9 @@ namespace FixPointCS
             return (int)(Fixed64.Atan2Fastest((long)x << 16, y) >> 16);
         }
 
-        public static int Acos(int x)
-        {
+        public static int Acos(int x) {
             // Return 0 for invalid values
-            if (x < -One || x > One)
-            {
+            if (x < -One || x > One) {
                 FixedUtil.InvalidArgument("Fixed32.Acos", "x", x);
                 return 0;
             }
@@ -1377,11 +1258,9 @@ namespace FixPointCS
             return (int)(Fixed64.Atan2(y, (long)x << 16) >> 16);
         }
 
-        public static int AcosFast(int x)
-        {
+        public static int AcosFast(int x) {
             // Return 0 for invalid values
-            if (x < -One || x > One)
-            {
+            if (x < -One || x > One) {
                 FixedUtil.InvalidArgument("Fixed32.AcosFast", "x", x);
                 return 0;
             }
@@ -1392,11 +1271,9 @@ namespace FixPointCS
             return (int)(Fixed64.Atan2Fast(y, (long)x << 16) >> 16);
         }
 
-        public static int AcosFastest(int x)
-        {
+        public static int AcosFastest(int x) {
             // Return 0 for invalid values
-            if (x < -One || x > One)
-            {
+            if (x < -One || x > One) {
                 FixedUtil.InvalidArgument("Fixed32.AcosFastest", "x", x);
                 return 0;
             }
@@ -1408,20 +1285,17 @@ namespace FixPointCS
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int Atan(int x)
-        {
+        public static int Atan(int x) {
             return Atan2(x, One);
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int AtanFast(int x)
-        {
+        public static int AtanFast(int x) {
             return Atan2Fast(x, One);
         }
 
         [MethodImpl(FixedUtil.AggressiveInlining)]
-        public static int AtanFastest(int x)
-        {
+        public static int AtanFastest(int x) {
             return Atan2Fastest(x, One);
         }
 #if CPP

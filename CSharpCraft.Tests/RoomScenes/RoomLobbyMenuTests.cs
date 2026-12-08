@@ -10,12 +10,10 @@ namespace CSharpCraft.Tests.RoomScenes;
 /// The line under the room code. It is the only place a host is told that their room cannot be found,
 /// and joining is done by looking a code up, so a host who is not listed is hosting for nobody.
 /// </summary>
-public sealed class RoomLobbyMenuTests
-{
+public sealed class RoomLobbyMenuTests {
     private static RoomLobbyMenu Lobby(RoomNetworkManager network) => new(network, () => { });
 
-    private static RoomNetworkManager Hosting(FakeRoomDirectory directory)
-    {
+    private static RoomNetworkManager Hosting(FakeRoomDirectory directory) {
         RoomNetworkManager host = new(
             new RoomNetworkSettings(DirectoryHost: "127.0.0.1", DirectoryPort: 1),
             _ => directory);
@@ -29,8 +27,7 @@ public sealed class RoomLobbyMenuTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void StatusLine_TellsTheHost_WhenTheDirectoryRefusedTheRoom()
-    {
+    public void StatusLine_TellsTheHost_WhenTheDirectoryRefusedTheRoom() {
         FakeRoomDirectory directory = new() { PublishRejected = true };
         using RoomNetworkManager host = Hosting(directory);
 
@@ -38,8 +35,7 @@ public sealed class RoomLobbyMenuTests
     }
 
     [Fact]
-    public void StatusLine_TellsTheHost_WhenTheDirectoryCannotBeReached()
-    {
+    public void StatusLine_TellsTheHost_WhenTheDirectoryCannotBeReached() {
         FakeRoomDirectory directory = new(RoomDirectoryStatus.Failed);
         using RoomNetworkManager host = Hosting(directory);
 
@@ -47,8 +43,7 @@ public sealed class RoomLobbyMenuTests
     }
 
     [Fact]
-    public void StatusLine_IsQuiet_WhileTheFirstListingIsStillInFlight()
-    {
+    public void StatusLine_IsQuiet_WhileTheFirstListingIsStillInFlight() {
         // The directory starts out idle, so warning here would flash a message that is about to
         // become untrue.
         FakeRoomDirectory directory = new(RoomDirectoryStatus.Idle);
@@ -58,8 +53,7 @@ public sealed class RoomLobbyMenuTests
     }
 
     [Fact]
-    public void StatusLine_IsQuiet_ForAHostThatIsListed()
-    {
+    public void StatusLine_IsQuiet_ForAHostThatIsListed() {
         FakeRoomDirectory directory = new();
         using RoomNetworkManager host = Hosting(directory);
 

@@ -9,13 +9,11 @@ using CSharpCraft.PcraftSeeded.Noise;
 
 namespace CSharpCraft.PcraftFilter;
 
-internal static class FilteredLevelManager
-{
+internal static class FilteredLevelManager {
     internal static Level CreateLevel(
         long islandSeed, long caveSeed,
         int x, int y, int sx, int sy, LevelTheme theme,
-        PlayerEntity player, FilterSet filters)
-    {
+        PlayerEntity player, FilterSet filters) {
         if (theme == LevelTheme.Cave)
             return SeededLevelManager.CreateLevel(islandSeed, caveSeed, x, y, sx, sy, theme, player);
 

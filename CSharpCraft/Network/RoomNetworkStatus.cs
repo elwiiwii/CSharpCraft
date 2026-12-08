@@ -1,7 +1,6 @@
 namespace CSharpCraft.Network;
 
-internal enum RoomNetworkStatus
-{
+internal enum RoomNetworkStatus {
     Idle,
     Hosting,
     Connecting,

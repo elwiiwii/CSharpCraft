@@ -7,8 +7,7 @@ namespace CSharpCraft.Tests.RoomScenes;
 /// <summary>
 /// Text and formatting the room screens show that the protocol cannot supply yet.
 /// </summary>
-public sealed class RoomDisplayTests
-{
+public sealed class RoomDisplayTests {
     // --------------------------------------------------------------------------
     #region Player counts
     // --------------------------------------------------------------------------
@@ -18,8 +17,7 @@ public sealed class RoomDisplayTests
     [InlineData(0, 10, "00/10")]   // an empty room
     [InlineData(10, 10, "10/10")]  // full, and already two digits
     [InlineData(0, 0, "00/00")]    // a room that is not reporting a capacity yet
-    public void PlayerCount_PadsBothNumbersToTwoDigits(int players, int maxPlayers, string expected)
-    {
+    public void PlayerCount_PadsBothNumbersToTwoDigits(int players, int maxPlayers, string expected) {
         RoomDisplay.PlayerCount(players, maxPlayers).Should().Be(expected);
     }
 
@@ -30,14 +28,12 @@ public sealed class RoomDisplayTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void HiddenCode_ReplacesEveryCharacterOfTheCode()
-    {
+    public void HiddenCode_ReplacesEveryCharacterOfTheCode() {
         RoomDisplay.HiddenCode(6).Should().Be("******");
     }
 
     [Fact]
-    public void HiddenCode_IsEmpty_ForAZeroLengthCode()
-    {
+    public void HiddenCode_IsEmpty_ForAZeroLengthCode() {
         RoomDisplay.HiddenCode(0).Should().BeEmpty();
     }
 
@@ -50,8 +46,7 @@ public sealed class RoomDisplayTests
     [Theory]
     [InlineData(1, "player 1")]   // the host is player 1
     [InlineData(10, "player 10")] // double digits are not padded here
-    public void PlayerLabel_NamesAPlayerByTheirNumber(int number, string expected)
-    {
+    public void PlayerLabel_NamesAPlayerByTheirNumber(int number, string expected) {
         RoomDisplay.PlayerLabel(number).Should().Be(expected);
     }
 
@@ -62,8 +57,7 @@ public sealed class RoomDisplayTests
     // --------------------------------------------------------------------------
 
     [Fact]
-    public void Placeholders_AreSet_SoNoRoomScreenDrawsAnEmptyLabel()
-    {
+    public void Placeholders_AreSet_SoNoRoomScreenDrawsAnEmptyLabel() {
         RoomDisplay.RoomName.Should().NotBeNullOrWhiteSpace();
         RoomDisplay.PlayerName.Should().NotBeNullOrWhiteSpace();
     }

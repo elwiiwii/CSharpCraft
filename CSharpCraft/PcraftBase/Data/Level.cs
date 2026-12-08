@@ -1,7 +1,6 @@
 namespace CSharpCraft.PcraftBase.Data;
 
-internal sealed class Level
-{
+internal sealed class Level {
     internal int X { get; }
     internal int Y { get; }
     internal int Sx { get; }
@@ -15,8 +14,7 @@ internal sealed class Level
     internal F32 Time { get; set; } = F32.Zero;
     internal F32[][] RndWat { get; }
 
-    internal Level(int x, int y, int sx, int sy, LevelTheme theme)
-    {
+    internal Level(int x, int y, int sx, int sy, LevelTheme theme) {
         X = x;
         Y = y;
         Sx = sx;
@@ -28,8 +26,7 @@ internal sealed class Level
             RndWat[i] = new F32[16];
     }
 
-    internal void SetTile(int x, int y, Tile tile)
-    {
+    internal void SetTile(int x, int y, Tile tile) {
         Map[x, y] = tile;
     }
 }
