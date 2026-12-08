@@ -7,7 +7,7 @@ namespace CSharpCraft.RoomScenes;
 internal sealed class RoomLobbyScene : MenuSceneBase {
     public override string Name => "Room Lobby";
 
-    public override string SpritesPath => "Spritesheet_Custom";
+    public override string SpriteData => "Spritesheet_Custom";
 
     private RoomLobbyMenu? _menu;
 

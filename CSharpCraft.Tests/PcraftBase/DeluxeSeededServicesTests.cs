@@ -41,8 +41,8 @@ public sealed class DeluxeSeededServicesTests(FnaFixture fixture) {
         public void Init(ISceneSetup setup) { }
         public void Update() { }
         public void Draw() { }
-        public string? SpritesPath => null;
-        public string? MapPath => null;
+        public string? SpriteData => null;
+        public string? MapData => null;
         public string? FlagData => null;
         public IReadOnlyList<Soundtrack> Music => [];
         public IReadOnlyList<SfxPack> Sfx => [];

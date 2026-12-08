@@ -13,7 +13,7 @@ internal class MainScene : MenuSceneBase {
 
     public override void Draw() => _menu.Draw();
 
-    public override string SpritesPath => "Spritesheet_Main";
+    public override string SpriteData => "Spritesheet_Main";
 
     public override IReadOnlyList<Soundtrack> Music => [
         new(name: "original",

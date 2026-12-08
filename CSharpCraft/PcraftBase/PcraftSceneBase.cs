@@ -41,9 +41,9 @@ internal abstract class PcraftSceneBase : IScene {
         return new PcraftSession(new PlayerEntity(F32.Zero, F32.Zero));
     }
 
-    public virtual string SpritesPath => "pcraft_sprites";
+    public virtual string SpriteData => "pcraft_sprites";
 
-    public virtual string MapPath => "pcraft_map";
+    public virtual string MapData => "pcraft_map";
 
     public virtual string? FlagData => null;
 

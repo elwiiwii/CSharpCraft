@@ -196,9 +196,9 @@ public sealed class RoomSceneRenderTests(FnaFixture fixture) {
     private sealed class ProbeScene(Action draw) : IScene {
         public string? Name => "Probe";
 
-        public string? SpritesPath => "Spritesheet_Custom";
+        public string? SpriteData => "Spritesheet_Custom";
 
-        public string? MapPath => null;
+        public string? MapData => null;
 
         public string? FlagData => null;
 

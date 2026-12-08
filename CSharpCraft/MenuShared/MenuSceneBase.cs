@@ -6,7 +6,7 @@ namespace CSharpCraft.MenuShared;
 internal abstract class MenuSceneBase : IScene {
     public abstract string Name { get; }
 
-    public abstract string SpritesPath { get; }
+    public abstract string SpriteData { get; }
 
     public abstract void Update();
 
@@ -15,7 +15,7 @@ internal abstract class MenuSceneBase : IScene {
     public virtual void Init(ISceneSetup setup)
         => setup.Resolution = (MenuChrome.ScreenWidth, MenuChrome.ScreenHeight);
 
-    public string? MapPath => null;
+    public string? MapData => null;
 
     public string? FlagData => null;
 
