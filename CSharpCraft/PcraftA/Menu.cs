@@ -3,11 +3,11 @@ using PSharp8.Input;
 
 namespace CSharpCraft.PcraftA;
 
-internal class Menu(string title, ref List<IStack> contents, int selY = 0, int offY = 0) {
+internal abstract class Menu(string title, ref List<ItemStack> contents, int selY = 0, int offY = 0) {
     internal int SelY = selY;
     internal int OffY = offY;
     internal string Title = title;
-    internal List<IStack> Contents = contents;
+    internal List<ItemStack> Contents = contents;
     // update
     internal virtual bool HandleInput() {
         if (Pico8.Btnp(PicoButton.Up, repeat: true)) { MenuUp(); }
@@ -45,11 +45,11 @@ internal class Menu(string title, ref List<IStack> contents, int selY = 0, int o
     internal virtual void DrawElements(int left, int top, int right, int rowHeight, int count) {
         for (int i = OffY; i < count; i++) {
             int py = top + (i - OffY) * rowHeight;
-            IStack stack = Contents[i];
+            ItemStack stack = Contents[i];
             DrawStack(left, py, right, stack);
         }
     }
-    internal virtual void DrawStack(int left, int top, int right, IStack stack) {
+    internal virtual void DrawStack(int left, int top, int right, ItemStack stack) {
         Pico8.Pal();
         Item item = stack.Item;
         string name = item.Name;
@@ -68,7 +68,7 @@ internal class Menu(string title, ref List<IStack> contents, int selY = 0, int o
 internal class ChestMenu : Menu {
     internal InventoryMenu[] Panes;
     internal int SelX;
-    internal ChestMenu(ref List<IStack> contents, ref InventoryMenu inventory) : base("chest", ref contents) {
+    internal ChestMenu(ref List<ItemStack> contents, ref InventoryMenu inventory) : base("chest", ref contents) {
         Panes = [new(ref contents, "chest"), inventory];
     }
     // update
@@ -91,7 +91,7 @@ internal class ChestMenu : Menu {
     }
 }
 
-internal class CraftingMenu(List<IStack> recipes, ref List<ItemStack> inventory, string title) : Menu(title, ref recipes) {
+internal class CraftingMenu(List<ItemStack> recipes, ref List<ItemStack> inventory, string title) : Menu(title, ref recipes) {
     internal List<ItemStack> Inventory = inventory;
     // update
     internal override void PrimaryAction() {
@@ -116,45 +116,7 @@ internal class CraftingMenu(List<IStack> recipes, ref List<ItemStack> inventory,
     }
 }
 
-internal class Recipe(Item result, List<ItemStack> ingredients, int count = 1) : ItemStack(result, count) {
-    internal List<ItemStack> Ingredients = ingredients;
-}
-
-internal class Item(string name, int sprite, List<PicoColor> pal) {
-    internal string Name = name;
-    internal int Sprite = sprite;
-    internal List<PicoColor> Pal = pal;
-}
-
-internal interface IStack {
-    internal Item Item { get; }
-    internal int? Count { get; }
-}
-
-internal class ItemStack(Item item, int? count) : IStack {
-    public Item Item { get; } = item;
-    public int? Count { get; } = count;
-}
-
-internal enum Power {
-    Wood = 1,
-    Stone = 2,
-    Iron = 3,
-    Gold = 4,
-    Gem = 5,
-}
-
-internal class ToolStack : ItemStack {
-    internal Power Power;
-    internal ToolStack(Item item, Power power, List<PicoColor> pal) : base(item, null) {
-        Power = power;
-        for (int i = 0; i < pal.Count; i++) {
-            if ((int)pal[i] != i + 1) { item.Pal[i] = pal[i]; }
-        }
-    }
-}
-
-internal class InventoryMenu(ref List<IStack> contents, string title, int selY = 0, int offY = 0) : Menu(title, ref contents, selY, offY) {
+internal class InventoryMenu(ref List<ItemStack> contents, string title, int selY = 0, int offY = 0) : Menu(title, ref contents, selY, offY) {
     // update
     internal override void PrimaryAction() {
         // equip stack
