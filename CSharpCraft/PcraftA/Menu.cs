@@ -3,25 +3,28 @@ using PSharp8.Input;
 
 namespace CSharpCraft.PcraftA;
 
-internal class Menu(string title, List<IStack> contents, int selY = 0, int offY = 0) {
+internal class Menu(string title, ref List<IStack> contents, int selY = 0, int offY = 0) {
     internal int SelY = selY;
     internal int OffY = offY;
     internal string Title = title;
     internal List<IStack> Contents = contents;
-
+    // update
     internal virtual bool HandleInput() {
         if (Pico8.Btnp(PicoButton.Up, repeat: true)) { MenuUp(); }
         if (Pico8.Btnp(PicoButton.Down, repeat: true)) { MenuDown(); }
         if (Pico8.Btnp(PicoButton.Primary, repeat: false)) { PrimaryAction(); }
         return Pico8.Btnp(PicoButton.Secondary, repeat: false) && ExitMenu();
     }
-    internal virtual void MenuUp() { }
-    internal virtual void MenuDown() { }
+    internal virtual void MenuUp() { SelY--; SelY %= Contents.Count; }
+    internal virtual void MenuDown() { SelY++; SelY %= Contents.Count; }
     internal virtual void PrimaryAction() { }
     internal virtual bool ExitMenu() { return true; }
-
+    // draw
     internal virtual void Draw(int left, int top, int right, int bot, int elems) {
         Pico8.Camera();
+        DrawMainPanel(left, top, right, bot, elems);
+    }
+    internal virtual void DrawMainPanel(int left, int top, int right, int bot, int elems) {
         DrawPanel(Title, left, top, right, bot);
         if (Contents.Count < 1) return;
         if (OffY > Math.Max(0, SelY - 4)) { OffY = Math.Max(0, SelY - 4); }
@@ -50,28 +53,25 @@ internal class Menu(string title, List<IStack> contents, int selY = 0, int offY 
         Pico8.Pal();
         Item item = stack.Item;
         string name = item.Name;
-        if (stack is ToolStack tool) {
-            if ((int)tool.Power is >= (int)Power.Wood and <= (int)Power.Gem)
-                _ = name.Insert(0, $"{tool.Power} ");
-        }
+        if (stack is ToolStack tool) _ = name.Insert(0, $"{tool.Power} ");
         if (item.Pal.Count >= 0) Pico8.Pal(item.Pal);
         Pico8.Spr(item.Sprite, left, top - 2);
         Pico8.Pal();
-        Pico8.Print(item.Name, left + 10, top, PicoColor._07White);
+        Pico8.Print(item.Name, left + 10, top, NameColor());
         if (stack.Count is null) return;
         string c = stack.Count.ToString()!;
-        Pico8.Print(c, right - (c.Length * 4) - 10, top, PicoColor._07White);
+        Pico8.Print(c, right - (c.Length * 4) - 10, top, NameColor());
     }
+    internal virtual PicoColor NameColor() { return PicoColor._07White; }
 }
 
 internal class ChestMenu : Menu {
     internal InventoryMenu[] Panes;
     internal int SelX;
-
-    internal ChestMenu(List<IStack> contents, ref InventoryMenu inventory) : base("chest", contents) {
-        Panes = [new(contents, "chest"), inventory];
+    internal ChestMenu(ref List<IStack> contents, ref InventoryMenu inventory) : base("chest", ref contents) {
+        Panes = [new(ref contents, "chest"), inventory];
     }
-
+    // update
     internal override bool HandleInput() {
         if (Pico8.Btnp(PicoButton.Left, repeat: true)) { MenuLeft(); }
         if (Pico8.Btnp(PicoButton.Right, repeat: true)) { MenuRight(); }
@@ -84,15 +84,35 @@ internal class ChestMenu : Menu {
     internal override void PrimaryAction() {
         // swap stack
     }
+    // draw
+    internal override void Draw(int left, int top, int right, int bot, int elems) {
+        base.Draw(left, top, right, bot, elems);
+
+    }
 }
 
-internal class CraftingMenu(List<IStack> recipes, List<ItemStack> inventory, string title) : Menu(title, recipes) {
+internal class CraftingMenu(List<IStack> recipes, ref List<ItemStack> inventory, string title) : Menu(title, ref recipes) {
     internal List<ItemStack> Inventory = inventory;
-
-    internal override void MenuUp() { SelY--; SelY %= Contents.Count; }
-    internal override void MenuDown() { SelY++; SelY %= Contents.Count; }
+    // update
     internal override void PrimaryAction() {
         // craft item
+    }
+    // draw
+    internal override void Draw(int left, int top, int right, int bot, int elems) {
+        base.Draw(left, top, right, bot, elems);
+        DrawRequirePanel(left, top);
+        DrawHavePanel();
+    }
+    internal virtual void DrawRequirePanel(int left, int top) {
+        const int width = 80;
+        const int height = 32;
+        DrawPanel("require", left, top, left + width, top + height);
+    }
+    internal virtual void DrawHavePanel() {
+
+    }
+    internal override PicoColor NameColor() {
+        return CanCraft() ? PicoColor._07White : PicoColor._00Black;
     }
 }
 
@@ -126,7 +146,6 @@ internal enum Power {
 
 internal class ToolStack : ItemStack {
     internal Power Power;
-
     internal ToolStack(Item item, Power power, List<PicoColor> pal) : base(item, null) {
         Power = power;
         for (int i = 0; i < pal.Count; i++) {
@@ -135,9 +154,8 @@ internal class ToolStack : ItemStack {
     }
 }
 
-internal class InventoryMenu(List<IStack> contents, string title, int selY = 0, int offY = 0) : Menu(title, contents, selY, offY) {
-    internal override void MenuUp() { SelY--; SelY %= Contents.Count; }
-    internal override void MenuDown() { SelY++; SelY %= Contents.Count; }
+internal class InventoryMenu(ref List<IStack> contents, string title, int selY = 0, int offY = 0) : Menu(title, ref contents, selY, offY) {
+    // update
     internal override void PrimaryAction() {
         // equip stack
     }

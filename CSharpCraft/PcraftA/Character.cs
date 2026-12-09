@@ -3,22 +3,22 @@ using PSharp8.Input;
 
 namespace CSharpCraft.PcraftA;
 
-internal class Character(int x, int y, int health) {
-    internal F32 X = F32.FromInt(x);
-    internal F32 Y = F32.FromInt(y);
+internal class Character(F32 x, F32 y, int health) {
+    internal F32 X = x;
+    internal F32 Y = y;
     internal F32 Vx = default;
     internal F32 Vy = default;
-    internal F32 Health = F32.FromInt(health);
+    internal int Health = health;
     internal F32 Rotation = default;
     internal F32 LerpRot = default;
     internal F32 WalkFrame = default;
     internal F32 SwingFrame = default;
-    internal InventorySlot? CurItem = null;
+    internal ItemStack? CurItem = null;
     internal Level? CurLevel = null;
-    //internal F32 DeltaX 
-    //internal F32 DeltaY 
-
-    internal void Draw() {
+    // update
+    internal virtual void Update() { }
+    // draw
+    internal virtual void Draw() {
         CharacterPalette palette = GetPalette();
         F32 cosRot = Pico8.Cos(Rotation);
         F32 sinRot = Pico8.Sin(Rotation);
@@ -107,12 +107,10 @@ internal class Character(int x, int y, int health) {
         Pico8.Circfill(x.Double + cosRot.Double * 1.5, y.Double + sinRot.Double * 1.5 - 2, 2.5, palette.Face);
         Pico8.Circfill(x - cosRot, y - sinRot - 3, F32.FromInt(3), palette.Hair);
     }
-
     internal virtual CharacterPalette GetPalette() {
         return new(0, 0, 0, 0, 0, 0, 0, 0);
     }
-
-    internal static (int flipX, int flipY) Mirror(F32 rot) {
+    internal virtual (int flipX, int flipY) Mirror(F32 rot) {
         return rot.Double switch {
             < 0.125 => (0, 1),
             < 0.325 => (0, 0),
@@ -142,26 +140,42 @@ internal class CharacterPalette(
     internal PicoColor Outline = outline;
 }
 
-internal class Player(int x, int y, int health = 100, int stamina = 100) : Character(x, y, health) {
-    internal F32 LastX = F32.FromInt(x);
-    internal F32 LastY = F32.FromInt(y);
-    internal F32 LerpHealth = F32.FromInt(health);
-    internal F32 Stamina = F32.FromInt(stamina);
-    internal F32 LerpStam = F32.FromInt(stamina);
+internal class Player : Character {
+    internal F32 LastX;
+    internal F32 LastY;
+    internal double LerpHealth;
+    internal int Stamina;
+    internal double LerpStam;
     internal GroundType LastGround = default;
-    internal List<InventorySlot> Inventory = [];
-    internal IMenu? CurMenu = null;
+    internal List<IStack> Inventory = [];
+    internal InventoryMenu InventoryMenu;
+    internal Menu? CurMenu;
     internal bool IsSwitchingLevel = false;
-
-    internal virtual void Update() {
+    internal Player(F32 x, F32 y, int health = 100, int stamina = 100) : base(x, y, health) {
+        LastX = x;
+        LastY = y;
+        LerpHealth = health;
+        Stamina = stamina;
+        LerpStam = stamina;
+        InventoryMenu = new(ref Inventory, "inventory");
+    }
+    // update
+    internal override void Update() {
         //if player.try_handle_menu() { return; }
+        if (CurMenu is { } menu) {
+            if (menu.HandleInput()) CurMenu = null; // if exit menu
+            return;
+        }
 
         //try_apply_level_change();
         //try_schedule_level_change();
         //clean_up_held_item();
         //update_ground();
+        Ground curGround = UpdateGround();
+        int speed = (curGround == GrWater || Stamina <= 0) ? 1 : 2;
 
         //player.handle_movement();
+        HandleMovement(speed);
 
         //calculate_movement();
         //update_entities();
@@ -169,26 +183,61 @@ internal class Player(int x, int y, int health = 100, int stamina = 100) : Chara
         //apply_movement();
 
         //player.handle_action();
+        HandleAction();
 
         //try_apply_death();
         //apply_stamina();
         //advance_time();
     }
-
-    internal virtual void HandleMovement() {
-        if (Pico8.Btn(PicoButton.Left)) { MoveLeft(); }
-        if (Pico8.Btn(PicoButton.Right)) { MoveRight(); }
-        if (Pico8.Btn(PicoButton.Up)) { MoveUp(); }
-        if (Pico8.Btn(PicoButton.Down)) { MoveDown(); }
+    internal virtual void HandleMovement(int speed) {
+        F32 deltaX = F32.Zero;
+        F32 deltaY = F32.Zero;
+        if (Pico8.Btn(PicoButton.Left)) deltaX -= speed;
+        if (Pico8.Btn(PicoButton.Right)) deltaX += speed;
+        if (Pico8.Btn(PicoButton.Up)) deltaY -= speed;
+        if (Pico8.Btn(PicoButton.Down)) deltaY += speed;
+        F32 deltaLength = F32.One / GetLength(deltaX, deltaY);
+        deltaX *= deltaLength;
+        deltaY *= deltaLength;
+        (deltaX, deltaY) = ReflectCollision(deltaX, deltaY, F32.Zero); // ground
+        (deltaX, deltaY) = ReflectCollision(deltaX, deltaY, F32.Zero); // bench
+        LastX = X;
+        LastY = Y;
+        X += deltaX;
+        Y += deltaY;
     }
-
+    internal virtual F32 GetLength(F32 x, F32 y) {
+        return F32.Sqrt(x * x + y * y + F32.FromDouble(0.001));
+    }
+    internal virtual (F32 deltaX, F32 deltaY) ReflectCollision(F32 deltaX, F32 deltaY, F32 dampFactor) {
+        F32 newX = X + deltaX;
+        F32 newY = Y + deltaY;
+        bool isColliding = IsColliding(X, Y);
+        bool willHorCollide = IsColliding(newX, Y);
+        bool willVerCollide = IsColliding(X, newY);
+        bool willNewCollide = IsColliding(newX, newY);
+        if (isColliding) return (deltaX, deltaY); // allows you to move freely if inside collision object
+        if (willHorCollide && willVerCollide) { // stops you from moving between diagonally adjacent walls
+            deltaX *= -dampFactor;
+            deltaY *= -dampFactor;
+        } else {
+            if (!willNewCollide) return (deltaX, deltaY); // small corner cutting possible
+            if (willHorCollide) deltaX *= -dampFactor;
+            else deltaY *= -dampFactor; // only vertical delta gets reflected on direct corner collision
+        }
+        return (deltaX, deltaY);
+    }
+    internal virtual bool IsColliding(F32 x, F32 y) {
+        Ground ground = GetGround(x, y);
+        return ground.IsWall() || ground.HasStation().InCollisionRange(x, y);
+    }
     internal virtual void HandleAction() {
         bool canAct = true;
         if (Pico8.Btnp(PicoButton.Primary, repeat: false)) {
             canAct = false; // source of 1f & plunch
-            if (InStationRange()) // uses previous position
-            {
-                if (CurItem == PickupTool) { PickUpStation(); } else { OpenStationMenu(); }
+            if (InStationRange()) { // uses previous position
+                if (CurItem == PickupTool) PickUpStation();
+                else OpenStationMenu();
             } else if (CurItem.IsStation()) {
                 TryPlaceStation();
             } else {
@@ -196,13 +245,14 @@ internal class Player(int x, int y, int health = 100, int stamina = 100) : Chara
             }
         }
         if (canAct && Pico8.Btn(PicoButton.Primary)) {
-            if (InCombatRange()) { HandleCombat(); } else if (InWallRange()) { HandleDamage(); } else { TryAction(); }
+            if (InCombatRange()) HandleCombat();
+            else if (InWallRange()) HandleDamage();
+            else TryAction();
         }
-        if (Pico8.Btnp(PicoButton.Secondary, repeat: false)) {
-            OpenInventory();
-        }
+        if (Pico8.Btnp(PicoButton.Secondary, repeat: false)) OpenInventory();
     }
-
+    internal virtual void OpenInventory() { CurMenu = InventoryMenu; }
+    // draw
     internal override CharacterPalette GetPalette() {
         return new(
             leg: PicoColor._01DarkBlue,
@@ -222,11 +272,11 @@ internal class Zombie(int x, int y, int health = 10) : Character(x, y, health) {
     internal F32 OffsetY = default;
     internal MovePattern MovePattern = default;
     internal F32 MoveTimer = default;
-
-    internal virtual void Update() {
+    // update
+    internal override void Update() {
 
     }
-
+    // draw
     internal override CharacterPalette GetPalette() {
         return new(
             leg: PicoColor._01DarkBlue,
