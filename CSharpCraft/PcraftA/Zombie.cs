@@ -11,7 +11,7 @@ internal class Zombie(F32 x, F32 y, int health = 10) : Character(x, y, health) {
     internal override void Update() { }
     internal override bool IsColliding(F32 x, F32 y) {
         Tile tile = CurLevel.GetTile(x, y);
-        return tile.IsWall() || tile is GrWater;
+        return tile is WallTile or GrWater;
     }
     // draw
     internal override CharacterPalette GetPalette() {

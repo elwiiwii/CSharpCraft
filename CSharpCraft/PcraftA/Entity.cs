@@ -3,7 +3,7 @@ namespace CSharpCraft.PcraftA;
 internal abstract class Entity(F32 x, F32 y) {
     internal F32 X = x;
     internal F32 Y = y;
-    internal Level CurLevel = new();
+    internal Level CurLevel;
     // update
     internal abstract void Update();
     internal virtual (F32 deltaX, F32 deltaY) ReflectCollision(F32 deltaX, F32 deltaY, F32 dampFactor) {
@@ -26,7 +26,7 @@ internal abstract class Entity(F32 x, F32 y) {
     }
     internal virtual bool IsColliding(F32 x, F32 y) {
         Tile tile = CurLevel.GetTile(x, y);
-        return tile.IsWall();
+        return tile is WallTile;
     }
     // draw
     internal abstract void Draw();

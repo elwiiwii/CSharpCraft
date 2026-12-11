@@ -9,34 +9,29 @@ internal abstract class Tile {
         station = Station;
         return true;
     }
-    internal virtual bool IsPlaceable() { return false; }
-    internal virtual bool IsWall() { return false; }
 }
 
 internal abstract class SingleHitTile : Tile {
 
 }
 
-internal abstract class PlaceableTile : SingleHitTile {
-    // update
-    internal override bool IsPlaceable() { return true; }
+internal abstract class SpawnableTile : SingleHitTile {
+
 }
 
 internal abstract class WallTile : Tile {
     internal int Health;
-    // update
-    internal override bool IsWall() { return true; }
 }
 
 internal class GrWater : SingleHitTile {
 
 }
 
-internal class GrSand : PlaceableTile {
+internal class GrSand : SpawnableTile {
 
 }
 
-internal class GrGrass : PlaceableTile {
+internal class GrGrass : SpawnableTile {
 
 }
 

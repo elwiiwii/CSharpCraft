@@ -74,7 +74,7 @@ internal class Player : Character {
     internal override bool IsColliding(F32 x, F32 y) {
         Tile tile = CurLevel.GetTile(x, y);
         bool tileHasStation = tile.TryGetStation(out Station? station);
-        return tile.IsWall() || (tileHasStation && IsCollidingStation(station!));
+        return tile is WallTile || (tileHasStation && IsCollidingStation(station!));
     }
     internal virtual bool IsCollidingStation(Station station) {
         return F32.Max(F32.Abs(station.X - X), F32.Abs(station.Y - Y)) > 8;
